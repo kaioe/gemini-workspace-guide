@@ -1,0 +1,12 @@
+{
+  "name": "gemini-workspace-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive, mobile-first bilingual (EN / PT-BR) guide for connecting Google Gemini with Gmail, Google Calendar, and Google Drive.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
