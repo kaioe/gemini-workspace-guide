@@ -3,140 +3,292 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Gemini × Google Workspace — Interactive Guide</title>
-  <meta name="theme-color" content="#090d16" />
+  <title>Gemini × Google Workspace — Executive Playbook</title>
+  <meta name="description" content="Interactive bilingual playbook for connecting Google Gemini with Gmail, Google Calendar, and Google Drive." />
+  <meta name="theme-color" content="#0A0A0B" />
   <link id="dynamic-manifest" rel="manifest" href="" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Gemini Guide" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Cpath d='M32 14l4.5 13.5L50 32l-13.5 4.5L32 50l-4.5-13.5L14 32l13.5-4.5z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E0D0B' stroke='%23D4AF72' stroke-width='2.5'/%3E%3Cpath d='M32 14l4.2 13.8L50 32l-13.8 4.2L32 50l-4.2-13.8L14 32l13.8-4.2z' fill='%23DEC08D'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'Georgia', 'serif'],
+          },
           colors: {
-            obsidian: '#080e1c',
-            slatecard: '#111a2e',
-            slateborder: '#1e2c4a',
+            obsidian: '#0A0A0B',
+            slatecard: '#121213',
+            slateborder: '#252320',
+            champagne: {
+              50: '#FBF8F1',
+              100: '#F5ECDA',
+              200: '#EAD7B5',
+              300: '#DEC08D',
+              400: '#CFA86A',
+              500: '#B89152',
+              600: '#9A743B',
+              700: '#7A5B2C',
+            },
+            indigo: {
+              50: '#FBF8F1',
+              100: '#F5ECDA',
+              200: '#EAD7B5',
+              300: '#DEC08D',
+              400: '#CFA86A',
+              500: '#B89152',
+              600: '#9A743B',
+              700: '#7A5B2C',
+              800: '#5C4421',
+              900: '#3D2D16',
+              950: '#1D160C',
+            },
+            slate: {
+              50: '#FAF9F6',
+              100: '#F2EFE9',
+              200: '#E2DDD5',
+              300: '#C8C1B6',
+              400: '#9A9388',
+              500: '#756F65',
+              600: '#544F47',
+              700: '#312E2A',
+              800: '#1C1B18',
+              900: '#121110',
+              950: '#09090A',
+            }
           }
         }
       }
     };
   </script>
   <style>
+    :root {
+      --bg-canvas: #0A0A0B;
+      --surface-elevated: #121214;
+      --surface-inset: #0B0B0C;
+      --surface-card: #161514;
+      --surface-card-hover: #1D1B18;
+      --border-hairline: rgba(245, 236, 218, 0.085);
+      --border-gold: rgba(212, 175, 114, 0.34);
+      --gold-light: #E8CFA2;
+      --gold-mid: #CFA86A;
+      --gold-deep: #A67E42;
+    }
+
     html, body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: #090d16;
-      color: #f1f5f9;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: #F2EFE9;
       overflow-x: hidden;
       -webkit-tap-highlight-color: transparent;
-      letter-spacing: -0.008em;
+      letter-spacing: -0.006em;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
+
+    /* Subtle tactile film grain for depth */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.028;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .font-editorial {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-monogram {
+      background: linear-gradient(145deg, #1B1916 0%, #0E0D0C 100%);
+      border: 1px solid rgba(212, 175, 114, 0.42);
+      box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.14), 0 4px 14px rgba(0, 0, 0, 0.38);
+      color: #E5C794;
+    }
+
     .glass {
-      background: #0f1523;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(180deg, #141312 0%, #101011 100%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.045), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
     }
     .glass-strong {
-      background: rgba(11, 16, 28, 0.92);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(13, 13, 14, 0.88);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid rgba(245, 236, 218, 0.10);
+      box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.05), 0 20px 50px -15px rgba(0, 0, 0, 0.72);
     }
+
+    /* Warm obsidian overrides for legacy hex utilities */
+    .bg-\[\#090d16\] { background-color: #0B0B0C !important; }
+    .bg-\[\#131b2c\] { background-color: #171614 !important; }
+    .bg-\[\#0f1523\] { background-color: #121213 !important; }
+
+    /* Satin Champagne Gold Primary Action */
     .gemini-gradient {
-      background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+      background: linear-gradient(135deg, #E2C592 0%, #C89E5D 55%, #B08545 100%);
+      color: #0F0D0A !important;
+      border: 1px solid rgba(255, 245, 225, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.45), 0 8px 22px -6px rgba(196, 154, 88, 0.38);
+      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease, box-shadow 0.18s ease;
     }
     .gemini-gradient:hover {
-      background: linear-gradient(135deg, #5b52f0 0%, #7377f5 100%);
+      filter: brightness(1.05);
+      box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.55), 0 12px 28px -6px rgba(196, 154, 88, 0.48);
     }
+    .gemini-gradient span, .gemini-gradient i, .gemini-gradient svg {
+      color: #0F0D0A !important;
+    }
+
     .gemini-text {
-      color: #a5b4fc;
+      color: #DEC08D;
     }
+
     .hero-glow {
-      background: radial-gradient(ellipse 65% 42% at 50% -10%, rgba(99, 102, 241, 0.14), transparent 70%);
+      background:
+        radial-gradient(ellipse 68% 44% at 50% -12%, rgba(207, 168, 106, 0.11), transparent 72%),
+        radial-gradient(ellipse 45% 32% at 85% 18%, rgba(166, 126, 66, 0.06), transparent 65%);
     }
-    .chip-gmail { background: rgba(244, 63, 94, 0.10); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.22); }
-    .chip-calendar { background: rgba(56, 189, 248, 0.10); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.22); }
-    .chip-drive { background: rgba(16, 185, 129, 0.10); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.22); }
-    .fade-in { animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    /* Museum-grade muted semantic chips */
+    .chip-gmail { background: rgba(214, 118, 118, 0.10); color: #E8B0B0; border: 1px solid rgba(214, 118, 118, 0.22); }
+    .chip-calendar { background: rgba(139, 178, 207, 0.10); color: #B8D3E8; border: 1px solid rgba(139, 178, 207, 0.22); }
+    .chip-drive { background: rgba(114, 176, 148, 0.10); color: #A6D4BF; border: 1px solid rgba(114, 176, 148, 0.22); }
+
+    .fade-in { animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .pulse-dot { animation: pulseDot 1.4s ease-in-out infinite; }
+    .pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
     @keyframes pulseDot {
-      0%, 100% { opacity: 0.4; transform: scale(0.9); }
-      50% { opacity: 1; transform: scale(1.15); }
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.1); }
     }
+
     .prof-card-matte {
-      background: #131b2c;
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+      background: linear-gradient(180deg, #171614 0%, #131211 100%);
+      border: 1px solid rgba(245, 236, 218, 0.075);
+      box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.035);
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
     }
     .prof-card-matte:hover {
-      background: #182238;
-      border-color: rgba(129, 140, 248, 0.45);
+      background: linear-gradient(180deg, #1E1C18 0%, #171512 100%);
+      border-color: rgba(212, 175, 114, 0.42);
+      transform: translateY(-1px);
+      box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.07), 0 10px 24px -10px rgba(0, 0, 0, 0.65);
     }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.18); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 114, 0.20); border-radius: 999px; }
 
-    /* Light Mode (Matte Executive Paper) */
-    html.light body { background: #f4f6fa; color: #0f172a; }
-    html.light .glass { background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.10); box-shadow: 0 1px 2px rgba(15,23,42,0.04); }
-    html.light .glass-strong { background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(15, 23, 42, 0.10); }
-    html.light .prof-card-matte { background: #f8fafc; border: 1px solid rgba(15, 23, 42, 0.08); }
-    html.light .prof-card-matte:hover { background: #eef2ff; border-color: rgba(79, 70, 229, 0.45); }
-    html.light .text-white { color: #0f172a !important; }
-    html.light .text-slate-100 { color: #1e293b !important; }
-    html.light .text-slate-200 { color: #334155 !important; }
-    html.light .text-slate-300 { color: #475569 !important; }
-    html.light .text-slate-400 { color: #64748b !important; }
-    html.light .gemini-text { color: #4f46e5 !important; }
-    /* Always keep the dark editorial hero panel text crisp white */
-    html.light .hero-panel-dark .text-white { color: #ffffff !important; }
-    html.light .hero-panel-dark .text-slate-400 { color: #cbd5e1 !important; }
-    html.light .hero-panel-dark .text-indigo-200 { color: #e0e7ff !important; }
-    html.light .hero-panel-dark .gemini-text { color: #a5b4fc !important; }
-    html.light .hero-panel-dark .bg-white\/10 { background-color: rgba(15, 23, 42, 0.55) !important; border-color: rgba(255, 255, 255, 0.22) !important; }
+    /* =====================================================================
+       Light Mode — Alabaster Archival Paper & Burnished Bronze
+       ===================================================================== */
+    html.light body { background: #F6F4EF; color: #161412; }
+    html.light body::before { opacity: 0.02; }
+    html.light .brand-monogram {
+      background: linear-gradient(145deg, #1B1916 0%, #11100E 100%);
+      border: 1px solid rgba(154, 116, 59, 0.45);
+      box-shadow: 0 4px 12px rgba(22, 20, 18, 0.14);
+      color: #E5C794;
+    }
+    html.light .glass {
+      background: #FCFBF8;
+      border: 1px solid rgba(26, 22, 17, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px -12px rgba(26, 22, 17, 0.08);
+    }
+    html.light .glass-strong {
+      background: rgba(252, 251, 248, 0.92);
+      border: 1px solid rgba(26, 22, 17, 0.10);
+      box-shadow: 0 16px 40px -16px rgba(26, 22, 17, 0.14);
+    }
+    html.light .prof-card-matte {
+      background: #F8F6F1;
+      border: 1px solid rgba(26, 22, 17, 0.08);
+      box-shadow: none;
+    }
+    html.light .prof-card-matte:hover {
+      background: #FBF8F1;
+      border-color: rgba(154, 116, 59, 0.48);
+      box-shadow: 0 10px 22px -12px rgba(122, 91, 44, 0.18);
+    }
+    html.light .text-white { color: #161412 !important; }
+    html.light .text-slate-100 { color: #24211D !important; }
+    html.light .text-slate-200 { color: #36322C !important; }
+    html.light .text-slate-300 { color: #4E4941 !important; }
+    html.light .text-slate-400 { color: #6E685F !important; }
+    html.light .gemini-text { color: #8C6A36 !important; }
+
+    /* Deep Espresso Primary CTA in Light Mode for editorial contrast */
+    html.light .gemini-gradient {
+      background: linear-gradient(135deg, #211E1A 0%, #141210 100%) !important;
+      border: 1px solid rgba(154, 116, 59, 0.32) !important;
+      color: #F7F1E5 !important;
+      box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.12), 0 8px 20px -6px rgba(22, 20, 18, 0.28) !important;
+    }
+    html.light .gemini-gradient span, html.light .gemini-gradient i, html.light .gemini-gradient svg {
+      color: #F7F1E5 !important;
+    }
+    html.light #header-share-btn, html.light #header-share-btn span { color: #161412 !important; }
+    html.light .bg-indigo-500, html.light .bg-indigo-500 span {
+      background-color: #1A1815 !important;
+      color: #F7F1E5 !important;
+    }
+
+    /* Always keep the dark editorial hero panel text crisp ivory & gold */
+    html.light .hero-panel-dark .text-white { color: #FAF8F4 !important; }
+    html.light .hero-panel-dark .text-slate-400 { color: #C8C1B6 !important; }
+    html.light .hero-panel-dark .text-indigo-200,
+    html.light .hero-panel-dark .text-indigo-300 { color: #E5C794 !important; }
+    html.light .hero-panel-dark .gemini-text { color: #E2C592 !important; }
+    html.light .hero-panel-dark .bg-white\/10 { background-color: rgba(14, 13, 11, 0.58) !important; border-color: rgba(229, 199, 148, 0.25) !important; }
+
     /* Sharp readable badge & accent colors in Light Mode */
-    html.light .text-indigo-200, html.light .text-indigo-300 { color: #4338ca !important; }
-    html.light .text-sky-200, html.light .text-sky-300 { color: #0369a1 !important; }
-    html.light .text-emerald-200, html.light .text-emerald-300 { color: #047857 !important; }
-    html.light .text-amber-100\/90, html.light .text-amber-200, html.light .text-amber-300 { color: #b45309 !important; }
-    html.light .text-rose-200, html.light .text-rose-300 { color: #be123c !important; }
-    html.light .text-indigo-100 { color: #312e81 !important; }
-    html.light .bg-indigo-500\/10, html.light .bg-indigo-500\/12, html.light .bg-indigo-500\/15 { background-color: #eef2ff !important; }
-    html.light .bg-emerald-500\/10, html.light .bg-emerald-500\/15 { background-color: #ecfdf5 !important; }
-    html.light .bg-amber-500\/10, html.light .bg-amber-500\/15, html.light .bg-amber-500\/\[0\.06\] { background-color: #fffbeb !important; }
-    html.light .bg-sky-500\/15 { background-color: #f0f9ff !important; }
-    html.light .border-indigo-400\/20, html.light .border-indigo-400\/25, html.light .border-indigo-400\/30, html.light .border-indigo-400\/35 { border-color: #c7d2fe !important; }
-    html.light .border-amber-400\/15, html.light .border-amber-400\/20, html.light .border-amber-400\/25, html.light .border-amber-400\/30 { border-color: #fde68a !important; }
-    html.light .border-emerald-400\/25, html.light .border-emerald-400\/30, html.light .border-emerald-500\/25 { border-color: #a7f3d0 !important; }
-    html.light .border-sky-400\/35 { border-color: #bae6fd !important; }
-    html.light .bg-\[\#090d16\] { background-color: #f1f5f9 !important; }
-    html.light .bg-\[\#131b2c\] { background-color: #f8fafc !important; }
-    html.light .bg-slate-800, html.light .bg-slate-800\/80, html.light .bg-slate-800\/90, html.light .bg-slate-900\/70, html.light .bg-slate-900\/90, html.light .bg-slate-950\/90 { background-color: #e8edf5 !important; }
-    html.light .border-white\/10, html.light .border-white\/15, html.light .border-slate-700\/60, html.light .border-slate-700\/70, html.light .border-slate-700\/80 { border-color: rgba(15, 23, 42, 0.12) !important; }
-    html.light .hero-glow { background: radial-gradient(ellipse 65% 42% at 50% -10%, rgba(99, 102, 241, 0.08), transparent 70%); }
-    html.light .gemini-gradient, html.light .gemini-gradient span, html.light #header-share-btn, html.light #header-share-btn span, html.light .bg-indigo-500, html.light .bg-indigo-500 span { color: #ffffff !important; }
-    html.light .chip-gmail { background: #fff1f2; color: #be123c; border-color: #fecdd3; }
-    html.light .chip-calendar { background: #f0f9ff; color: #0369a1; border-color: #bae6fd; }
-    html.light .chip-drive { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    html.light .text-indigo-200, html.light .text-indigo-300 { color: #8A6732 !important; }
+    html.light .text-sky-200, html.light .text-sky-300 { color: #245B7A !important; }
+    html.light .text-emerald-200, html.light .text-emerald-300 { color: #1E6A52 !important; }
+    html.light .text-amber-100\/90, html.light .text-amber-200, html.light .text-amber-300 { color: #8F5B14 !important; }
+    html.light .text-rose-200, html.light .text-rose-300 { color: #9F2B3C !important; }
+    html.light .text-indigo-100 { color: #543D1B !important; }
+    html.light .bg-indigo-500\/10, html.light .bg-indigo-500\/12, html.light .bg-indigo-500\/15, html.light .bg-indigo-500\/20 { background-color: #F5ECDA !important; }
+    html.light .bg-emerald-500\/10, html.light .bg-emerald-500\/15 { background-color: #EDF6F1 !important; }
+    html.light .bg-amber-500\/10, html.light .bg-amber-500\/15, html.light .bg-amber-500\/\[0\.06\] { background-color: #FBF4E4 !important; }
+    html.light .bg-sky-500\/15 { background-color: #EEF5F9 !important; }
+    html.light .border-indigo-400\/20, html.light .border-indigo-400\/25, html.light .border-indigo-400\/30, html.light .border-indigo-400\/35, html.light .border-indigo-400\/45 { border-color: rgba(154, 116, 59, 0.32) !important; }
+    html.light .border-amber-400\/15, html.light .border-amber-400\/20, html.light .border-amber-400\/25, html.light .border-amber-400\/30 { border-color: rgba(168, 116, 36, 0.28) !important; }
+    html.light .border-emerald-400\/25, html.light .border-emerald-400\/30, html.light .border-emerald-500\/25 { border-color: rgba(30, 106, 82, 0.26) !important; }
+    html.light .border-sky-400\/35 { border-color: rgba(36, 91, 122, 0.26) !important; }
+    html.light .bg-\[\#090d16\] { background-color: #F2EFE9 !important; }
+    html.light .bg-\[\#131b2c\] { background-color: #F8F6F1 !important; }
+    html.light .bg-\[\#0f1523\] { background-color: #FCFBF8 !important; }
+    html.light .bg-slate-800, html.light .bg-slate-800\/80, html.light .bg-slate-800\/90, html.light .bg-slate-900\/70, html.light .bg-slate-900\/90, html.light .bg-slate-950\/90 { background-color: #EDE9E0 !important; }
+    html.light .border-white\/10, html.light .border-white\/15, html.light .border-slate-700\/60, html.light .border-slate-700\/70, html.light .border-slate-700\/80 { border-color: rgba(26, 22, 17, 0.11) !important; }
+    html.light .hero-glow { background: radial-gradient(ellipse 65% 42% at 50% -10%, rgba(184, 145, 82, 0.10), transparent 70%); }
+    html.light .chip-gmail { background: #FAF0F0; color: #963038; border-color: #E8CACA; }
+    html.light .chip-calendar { background: #EFF5F9; color: #245B7A; border-color: #C4D9E6; }
+    html.light .chip-drive { background: #EDF6F1; color: #1E6A52; border-color: #C2DFD0; }
 
     /* Clean Print Cheat-Sheet */
     @media print {
       header, nav, #mobile-nav, #workflow-search-input, #toggle-expand-all-btn, #share-modal, #stack-modal, #simulator-modal, #feedback-modal, #toast, .hero-glow, button[data-copy-wf], button[data-sim-wf], button[data-launch-wf], button[data-bookmark-wf] { display: none !important; }
       body { background: #ffffff !important; color: #000000 !important; }
+      body::before { display: none !important; }
       .glass { background: #ffffff !important; border: 1px solid #d1d5db !important; box-shadow: none !important; break-inside: avoid; }
       #main-view { display: block !important; max-width: 100% !important; padding: 0 !important; }
     }
@@ -146,23 +298,23 @@
   <div class="fixed inset-0 hero-glow pointer-events-none"></div>
 
   <!-- Top Sticky Header (Minimal & Calm) -->
-  <header id="app-header" class="hidden sticky top-0 z-40 glass-strong border-x-0 border-t-0 px-3 sm:px-6 lg:px-8 py-2.5">
+  <header id="app-header" class="hidden sticky top-0 z-40 glass-strong border-x-0 border-t-0 px-4 sm:px-6 lg:px-8 py-3">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-lg gemini-gradient flex items-center justify-center shrink-0">
-          <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl brand-monogram flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
         </div>
         <div class="min-w-0">
           <button id="change-profession-btn" type="button" class="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-white hover:text-indigo-200 transition truncate max-w-[190px] sm:max-w-sm">
             <span id="header-profession-label" class="truncate">Profession</span>
             <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
           </button>
-          <div class="text-[10.5px] text-slate-400 leading-tight whitespace-nowrap">Gemini Workspace</div>
+          <div class="text-[10px] uppercase tracking-[0.16em] text-slate-400 leading-tight whitespace-nowrap mt-0.5">Gemini Workspace</div>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0 relative">
-        <button id="header-share-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#131b2c] border border-white/10 text-slate-100 hover:border-indigo-400/40 active:scale-95 transition">
+        <button id="header-share-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#131b2c] border border-white/10 text-slate-100 hover:border-indigo-400/40 active:scale-95 transition">
           <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
           <span class="hidden sm:inline" data-i18n="share">Share</span>
         </button>
@@ -172,7 +324,7 @@
         </button>
 
         <!-- Clean Overflow Menu -->
-        <div id="header-menu-panel" class="hidden absolute right-0 top-11 w-56 glass-strong rounded-2xl p-2 shadow-2xl border-white/10 space-y-1 z-50 fade-in">
+        <div id="header-menu-panel" class="hidden absolute right-0 top-12 w-56 glass-strong rounded-2xl p-2 shadow-2xl border-white/10 space-y-1 z-50 fade-in">
           <div class="flex items-center justify-between px-2.5 py-2">
             <span class="text-xs text-slate-400" data-i18n="menuLanguage">Language</span>
             <div class="inline-flex p-0.5 rounded-full bg-[#090d16] border border-white/10" role="group" aria-label="Language switch">
@@ -206,21 +358,24 @@
   </header>
 
   <!-- ONBOARDING / PROFESSION SELECTOR -->
-  <main id="onboarding-view" class="relative z-10 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 pb-10 sm:pt-6 lg:pt-10">
+  <main id="onboarding-view" class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-12 sm:pt-8 lg:pt-12">
     <!-- Top Utility Bar -->
-    <div class="flex items-center justify-between gap-3 mb-4 sm:mb-6">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg gemini-gradient flex items-center justify-center shrink-0">
-          <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+    <div class="flex items-center justify-between gap-3 mb-5 sm:mb-8">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl brand-monogram flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
         </div>
-        <span class="text-sm font-semibold tracking-tight text-white whitespace-nowrap">Gemini Workspace</span>
+        <div class="flex flex-col">
+          <span class="text-sm font-semibold tracking-tight text-white whitespace-nowrap leading-none">Gemini Workspace</span>
+          <span class="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-1">Executive Playbook</span>
+        </div>
       </div>
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-2">
         <div class="inline-flex p-0.5 rounded-full bg-[#131b2c] border border-white/10" role="group" aria-label="Language switch">
           <button type="button" data-lang="en" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition">EN</button>
           <button type="button" data-lang="pt" class="lang-btn px-2.5 py-1 rounded-full text-[11px] font-semibold transition">PT</button>
         </div>
-        <button id="onboarding-theme-btn" type="button" class="p-1.5 rounded-full bg-[#131b2c] border border-white/10 text-slate-200 hover:border-indigo-400/40 transition" aria-label="Toggle light/dark theme">
+        <button id="onboarding-theme-btn" type="button" class="p-2 rounded-full bg-[#131b2c] border border-white/10 text-slate-200 hover:border-indigo-400/40 transition" aria-label="Toggle light/dark theme">
           <i data-lucide="sun" class="w-3.5 h-3.5"></i>
         </button>
 
@@ -228,42 +383,42 @@
     </div>
 
     <!-- Split Layout: Editorial Hero (Left) + Profession Picker (Right) -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-stretch">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-stretch">
       <!-- Left Editorial Visual Panel -->
-      <div class="hero-panel-dark lg:col-span-5 relative rounded-2xl overflow-hidden border border-white/10 bg-[#0f1523] flex flex-col justify-between min-h-[168px] sm:min-h-[210px] lg:min-h-[460px]">
-        <img src="assets/hero.jpg" alt="Google Gemini connecting Gmail, Google Calendar, and Google Drive" class="absolute inset-0 w-full h-full object-cover object-center opacity-55" />
-        <div class="absolute inset-0 bg-gradient-to-t from-[#090d16] via-[#090d16]/75 to-[#090d16]/25"></div>
-        <div class="relative z-10 p-4 sm:p-6 flex flex-col justify-end h-full">
-          <div class="inline-flex items-center gap-1.5 self-start px-2.5 py-1 rounded-md bg-white/10 backdrop-blur-sm border border-white/15 text-[10px] font-semibold uppercase tracking-wider text-indigo-200 mb-2.5">
-            <i data-lucide="sparkles" class="w-3 h-3"></i>
-            <span data-i18n="heroBadge">Interactive Setup & Workflow Guide</span>
+      <div class="hero-panel-dark lg:col-span-5 relative rounded-2xl overflow-hidden border border-white/10 bg-[#0B0B0C] flex flex-col justify-between min-h-[210px] sm:min-h-[260px] lg:min-h-[500px] shadow-2xl">
+        <img src="assets/hero.jpg" alt="Architectural Nero Marquina marble and brushed champagne gold still life" class="absolute inset-0 w-full h-full object-cover object-center opacity-80" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#0A0A0B] via-[#0A0A0B]/70 to-[#0A0A0B]/10"></div>
+        <div class="relative z-10 p-5 sm:p-7 flex flex-col justify-end h-full">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-5 h-px bg-indigo-300/80"></span>
+            <span class="text-[10px] font-semibold uppercase tracking-[0.2em] text-indigo-200" data-i18n="heroBadge">Interactive Setup & Workflow Guide</span>
           </div>
-          <h1 class="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight text-white leading-tight mb-2">
-            <span data-i18n="heroTitlePrefix">Connect Gemini to</span> <span class="gemini-text" data-i18n="heroTitleApps">Gmail, Calendar & Drive</span>
+          <h1 class="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-medium text-white leading-[1.08] mb-2">
+            <span data-i18n="heroTitlePrefix">Connect Gemini to</span> <span class="gemini-text italic font-normal" data-i18n="heroTitleApps">Gmail, Calendar & Drive</span>
           </h1>
-          <div class="hidden sm:grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/10">
+          <div class="hidden sm:grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/15">
             <div>
-              <div class="text-[11px] font-semibold text-white" data-i18n="trust1Title">One-Tap Prompts</div>
-              <div class="text-[10px] text-slate-400" data-i18n="trust1Sub">Copy or launch live</div>
+              <div class="text-[11px] font-semibold tracking-tight text-white" data-i18n="trust1Title">One-Tap Prompts</div>
+              <div class="text-[10px] text-slate-400 mt-0.5" data-i18n="trust1Sub">Copy or launch live</div>
             </div>
             <div>
-              <div class="text-[11px] font-semibold text-white" data-i18n="trust2Title">Guided Setup</div>
-              <div class="text-[10px] text-slate-400" data-i18n="trust2Sub">Personal & Work</div>
+              <div class="text-[11px] font-semibold tracking-tight text-white" data-i18n="trust2Title">Guided Setup</div>
+              <div class="text-[10px] text-slate-400 mt-0.5" data-i18n="trust2Sub">Personal & Work</div>
             </div>
             <div>
-              <div class="text-[11px] font-semibold text-white" data-i18n="trust3Title">Opt-In Privacy</div>
-              <div class="text-[10px] text-slate-400" data-i18n="trust3Sub">You stay in control</div>
+              <div class="text-[11px] font-semibold tracking-tight text-white" data-i18n="trust3Title">Opt-In Privacy</div>
+              <div class="text-[10px] text-slate-400 mt-0.5" data-i18n="trust3Sub">You stay in control</div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Right Profession Picker Panel -->
-      <section class="lg:col-span-7 glass rounded-2xl p-4 sm:p-6 flex flex-col justify-between">
+      <section class="lg:col-span-7 glass rounded-2xl p-5 sm:p-7 flex flex-col justify-between">
         <div>
-          <div class="mb-3.5 sm:mb-5">
-            <h2 class="text-base sm:text-xl font-semibold tracking-tight text-white" data-i18n="askProfession">What’s your profession?</h2>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1" data-i18n="askProfessionSub">
+          <div class="mb-4 sm:mb-6">
+            <h2 class="font-editorial text-2xl sm:text-[1.85rem] font-semibold leading-tight text-white" data-i18n="askProfession">What’s your profession?</h2>
+            <p class="text-xs sm:text-[13.5px] text-slate-400 mt-1.5 leading-relaxed" data-i18n="askProfessionSub">
               Pick your role below and we’ll pre-configure ready-to-use Gemini prompts and interactive examples tailored to your day.
             </p>
           </div>
@@ -306,21 +461,21 @@
   <!-- MAIN APP VIEW -->
   <div id="main-view" class="hidden relative z-10 max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-3 pb-24 sm:pt-5 sm:pb-12">
     <!-- Desktop/Tablet Segmented Tabs -->
-    <nav class="hidden sm:flex items-center gap-1 p-1 rounded-xl glass mb-5 max-w-xl" aria-label="Guide sections">
-      <button type="button" data-tab="use-cases" class="tab-btn flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition">
-        <i data-lucide="layers" class="w-4 h-4"></i>
+    <nav class="hidden sm:flex items-center gap-1 p-1 rounded-xl glass mb-5 max-w-2xl" aria-label="Guide sections">
+      <button type="button" data-tab="use-cases" class="tab-btn flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+        <i data-lucide="layers" class="w-4 h-4 shrink-0"></i>
         <span data-i18n="tabUseCases">Use Cases</span>
       </button>
-      <button type="button" data-tab="setup" class="tab-btn flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition">
-        <i data-lucide="list-checks" class="w-4 h-4"></i>
+      <button type="button" data-tab="setup" class="tab-btn flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+        <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
         <span data-i18n="tabSetup">Setup Wizard</span>
       </button>
-      <button type="button" data-tab="builder" class="tab-btn flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition">
-        <i data-lucide="wand-2" class="w-4 h-4"></i>
+      <button type="button" data-tab="builder" class="tab-btn flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+        <i data-lucide="wand-2" class="w-4 h-4 shrink-0"></i>
         <span data-i18n="tabBuilder">Prompt Builder</span>
       </button>
-      <button type="button" data-tab="limits" class="tab-btn flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl text-xs font-semibold transition">
-        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+      <button type="button" data-tab="limits" class="tab-btn flex-1 inline-flex items-center justify-center gap-2 py-2.5 px-3.5 rounded-xl text-xs font-semibold whitespace-nowrap transition">
+        <i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i>
         <span data-i18n="tabLimits">Tips & Limits</span>
       </button>
     </nav>
@@ -330,11 +485,11 @@
       <!-- Calm Role Header with Pin-as-PWA-Start Action -->
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pt-1 pb-1">
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span id="role-icon-wrap" class="w-6 h-6 rounded-lg bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-300 shrink-0">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <div class="flex items-center gap-2.5">
+            <span id="role-icon-wrap" class="w-8 h-8 rounded-xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center text-indigo-300 shrink-0">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
             </span>
-            <h2 class="text-lg sm:text-xl font-semibold tracking-tight text-white truncate">
+            <h2 class="font-editorial text-2xl sm:text-[1.9rem] font-semibold leading-none text-white truncate">
               <span id="role-title-name">Your Role</span>
             </h2>
           </div>
@@ -419,12 +574,12 @@
       <div class="lg:col-span-7 glass rounded-2xl p-4 sm:p-6">
         <div class="flex items-start justify-between gap-3 mb-3">
           <div>
-            <h2 class="text-lg font-bold text-white" data-i18n="setupTitle">Interactive Setup Wizard</h2>
-            <p class="text-xs text-slate-300 mt-0.5" data-i18n="setupSub">Follow these 4 quick steps to connect Gemini to your Google Workspace.</p>
+            <h2 class="font-editorial text-2xl sm:text-[1.75rem] font-semibold leading-tight text-white" data-i18n="setupTitle">Interactive Setup Wizard</h2>
+            <p class="text-xs text-slate-300 mt-1" data-i18n="setupSub">Follow these 4 quick steps to connect Gemini to your Google Workspace.</p>
           </div>
           <div class="text-right shrink-0">
-            <div id="setup-percent" class="text-xl font-extrabold gemini-text">0%</div>
-            <div id="setup-count" class="text-[11px] text-slate-400">0 of 4 done</div>
+            <div id="setup-percent" class="font-editorial text-2xl sm:text-3xl font-semibold leading-none gemini-text">0%</div>
+            <div id="setup-count" class="text-[11px] text-slate-400 mt-1">0 of 4 done</div>
           </div>
         </div>
 
@@ -482,8 +637,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-5 items-start">
         <div class="lg:col-span-7 glass rounded-2xl p-4 sm:p-6 space-y-4">
           <div>
-            <h2 class="text-base sm:text-lg font-semibold text-white" data-i18n="builderTitle">Automated Prompt Builder</h2>
-            <p class="text-xs text-slate-400 mt-0.5" data-i18n="builderSub">
+            <h2 class="font-editorial text-2xl sm:text-[1.75rem] font-semibold leading-tight text-white" data-i18n="builderTitle">Automated Prompt Builder</h2>
+            <p class="text-xs text-slate-400 mt-1" data-i18n="builderSub">
               Combine apps, pick a goal, and we’ll craft an exact Gemini prompt that works in a new chat.
             </p>
           </div>
@@ -8807,8 +8962,8 @@
       document.documentElement.lang = state.lang === 'pt' ? 'pt-BR' : 'en';
       document.querySelectorAll('.lang-btn').forEach(btn => {
         const active = btn.dataset.lang === state.lang;
-        btn.className = `lang-btn px-2 sm:px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-bold transition ${
-          active ? 'bg-indigo-500 text-white shadow' : 'text-slate-300 hover:text-white'
+        btn.className = `lang-btn px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-semibold tracking-wide transition ${
+          active ? 'gemini-gradient' : 'text-slate-400 hover:text-white'
         }`;
       });
 
@@ -8967,7 +9122,7 @@
       document.querySelectorAll('.filter-chip').forEach(chip => {
         const active = chip.dataset.filter === state.filterApp;
         chip.className = `filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition inline-flex items-center gap-1.5 ${
-          active ? 'bg-indigo-500 text-white shadow-md shadow-indigo-500/25' : 'bg-slate-800/80 text-slate-300 border border-slate-700/70 hover:text-white'
+          active ? 'gemini-gradient' : 'bg-slate-800/80 text-slate-300 border border-slate-700/70 hover:text-white hover:border-indigo-400/35'
         }`;
       });
 
@@ -9226,7 +9381,7 @@
       document.querySelectorAll('.acct-btn').forEach(btn => {
         const active = btn.dataset.acct === state.accountType;
         btn.className = `acct-btn flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold transition ${
-          active ? 'bg-indigo-500 text-white shadow' : 'text-slate-400 hover:text-slate-200'
+          active ? 'gemini-gradient' : 'text-slate-400 hover:text-slate-200'
         }`;
       });
 
