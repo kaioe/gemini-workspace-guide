@@ -10932,8 +10932,9 @@
         }
       });
 
-      // Capture-phase intercept for workflow bookmark toggle on cards
+      // Capture-phase intercept for workflow bookmark toggle on cards (only when signed in; guests build local stacks without login)
       document.getElementById('use-cases-container')?.addEventListener('click', async (e) => {
+        if (!currentUser) return;
         const btn = e.target.closest('[data-bookmark-wf]');
         if (!btn) return;
         e.stopImmediatePropagation();
@@ -10941,9 +10942,6 @@
         const wfId = btn.dataset.bookmarkWf;
         const wf = bridge.getCurrentWorkflows().find((w) => w.id === wfId);
         if (!wf) return;
-
-        const user = await ensureSignedIn();
-        if (!user) return;
 
         const existing = cloudPrompts.find((p) => p.sourceWorkflowId === wfId);
         if (existing) {
@@ -10962,11 +10960,10 @@
         }
       }, true);
 
-      // Capture-phase intercept for "+ Auto-Pilot Pack" to persist all auto workflows when signed in
+      // Capture-phase intercept for "+ Auto-Pilot Pack" (only when signed in; guests add to local stack without login)
       document.getElementById('add-autopack-btn')?.addEventListener('click', async (e) => {
+        if (!currentUser) return;
         e.stopImmediatePropagation();
-        const user = await ensureSignedIn();
-        if (!user) return;
         const autos = bridge.getCurrentWorkflows().filter((w) => w.mode === 'auto');
         let added = 0;
         for (const wf of autos) {
@@ -11001,6 +10998,30 @@
       renderBuilderSavedList();
     }
 
+    let syncedGuestStackForUid = null;
+
+    async function migrateLocalStackIfAny(user, existingCloudItems) {
+      const bridge = window.__appBridge;
+      if (!bridge || !user || syncedGuestStackForUid === user.uid) return;
+      syncedGuestStackForUid = user.uid;
+      const localIds = Object.keys(bridge.state.savedStack || {}).filter((k) => Boolean(bridge.state.savedStack[k]));
+      if (!localIds.length) return;
+      const allWfs = bridge.getCurrentWorkflows();
+      for (const wfId of localIds) {
+        if (existingCloudItems.some((p) => p.sourceWorkflowId === wfId)) continue;
+        const wf = allWfs.find((w) => w.id === wfId);
+        if (!wf) continue;
+        await createCloudPrompt({
+          title: wf.title,
+          prompt: bridge.resolvePrompt(wf),
+          source: 'preset',
+          sourceWorkflowId: wf.id,
+          professionId: bridge.state.professionId || '',
+          apps: wf.apps || [],
+        });
+      }
+    }
+
     async function initFirebase() {
       try {
         const res = await fetch('/firebase-applet-config.json', { cache: 'no-cache' });
@@ -11024,10 +11045,12 @@
           renderBuilderSavedList();
 
           if (!user) {
+            syncedGuestStackForUid = null;
             window.__appBridge?.renderUseCases();
             return;
           }
 
+          const pendingLocalStack = { ...(window.__appBridge?.state?.savedStack || {}) };
           const q = query(
             collection(db, 'savedPrompts'),
             where('ownerId', '==', user.uid)
@@ -11045,6 +11068,10 @@
                 return tb - ta;
               });
               cloudPrompts = items;
+              if (syncedGuestStackForUid !== user.uid && Object.keys(pendingLocalStack).length) {
+                window.__appBridge.state.savedStack = pendingLocalStack;
+                migrateLocalStackIfAny(user, items);
+              }
               syncPresetBookmarksFromCloud();
               updateAuthButtons();
               window.__appBridge?.renderUseCases();
