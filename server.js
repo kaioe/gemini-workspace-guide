@@ -31,6 +31,10 @@ function resolvePublicFile(urlPath) {
     return path.join(ROOT, "index.html");
   }
 
+  if (decoded === "/firebase-applet-config.json") {
+    return path.join(ROOT, "firebase-applet-config.json");
+  }
+
   if (decoded.startsWith("/assets/")) {
     const resolved = path.resolve(ROOT, "." + decoded);
     if (resolved.startsWith(ASSETS_DIR + path.sep)) {

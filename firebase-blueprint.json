@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "SavedPrompt": {
+      "title": "Saved Prompt",
+      "description": "A user's persistently stored and editable Gemini Workspace prompt saved from a preset workflow or generated in the Prompt Builder.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (immutable).",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Editable title of the saved prompt.",
+          "maxLength": 200
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Editable full Gemini prompt body.",
+          "maxLength": 5000
+        },
+        "source": {
+          "type": "string",
+          "description": "Origin of the prompt: preset, builder, or custom.",
+          "pattern": "^(preset|builder|custom)$"
+        },
+        "sourceWorkflowId": {
+          "type": "string",
+          "description": "Optional preset workflow identifier for bookmark sync.",
+          "maxLength": 120
+        },
+        "professionId": {
+          "type": "string",
+          "description": "Optional profession identifier associated with the prompt.",
+          "maxLength": 100
+        },
+        "apps": {
+          "type": "array",
+          "description": "Optional list of connected Workspace apps (gmail, calendar, drive).",
+          "maxItems": 5
+        },
+        "activated": {
+          "type": "boolean",
+          "description": "Whether the user marked this automation as active in Gemini."
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "Server timestamp when the prompt was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "Server timestamp when the prompt was last edited."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "prompt",
+        "source",
+        "activated",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/savedPrompts/{promptId}": {
+      "schema": "SavedPrompt",
+      "description": "Per-user persistently editable saved prompts and Prompt Builder creations."
+    }
+  }
+}
