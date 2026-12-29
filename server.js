@@ -1,6 +1,7 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const zlib = require("zlib");
 
 const PORT = Number(process.env.PORT) || 8080;
 const ROOT = __dirname;
@@ -18,6 +19,8 @@ const MIME_TYPES = {
   ".webp": "image/webp",
   ".ico": "image/x-icon",
 };
+
+const COMPRESSIBLE_EXTS = new Set([".html", ".css", ".js", ".json", ".svg"]);
 
 function resolvePublicFile(urlPath) {
   let decoded;
@@ -74,15 +77,37 @@ const server = http.createServer((req, res) => {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || "application/octet-stream";
-    const isNoCache = reqUrl.pathname === "/sw.js" || reqUrl.pathname === "/firebase-applet-config.json" || ext === ".js" || ext === ".css";
-    const cacheControl = isNoCache ? "no-cache" : (ext === ".html" ? "public, max-age=300" : "public, max-age=86400");
+    const isNoCache =
+      reqUrl.pathname === "/sw.js" ||
+      reqUrl.pathname === "/firebase-applet-config.json" ||
+      ext === ".html" ||
+      ext === ".js" ||
+      ext === ".css";
+    const cacheControl = isNoCache ? "no-cache" : "public, max-age=86400";
+    const acceptEncoding = String(req.headers["accept-encoding"] || "");
+    const shouldGzip =
+      req.method === "GET" &&
+      COMPRESSIBLE_EXTS.has(ext) &&
+      stats.size > 1024 &&
+      /\bgzip\b/i.test(acceptEncoding);
 
-    res.writeHead(200, {
+    const headers = {
       "Content-Type": contentType,
-      "Content-Length": stats.size,
       "Cache-Control": cacheControl,
       "X-Content-Type-Options": "nosniff",
-    });
+      "X-Frame-Options": "SAMEORIGIN",
+      "Referrer-Policy": "strict-origin-when-cross-origin",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Vary": "Accept-Encoding",
+    };
+
+    if (shouldGzip) {
+      headers["Content-Encoding"] = "gzip";
+    } else {
+      headers["Content-Length"] = stats.size;
+    }
+
+    res.writeHead(200, headers);
 
     if (req.method === "HEAD") {
       res.end();
@@ -96,7 +121,14 @@ const server = http.createServer((req, res) => {
       }
       res.end("Internal Server Error");
     });
-    stream.pipe(res);
+
+    if (shouldGzip) {
+      const gzip = zlib.createGzip({ level: 6 });
+      gzip.on("error", () => res.end());
+      stream.pipe(gzip).pipe(res);
+    } else {
+      stream.pipe(res);
+    }
   });
 });
 

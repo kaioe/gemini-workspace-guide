@@ -62,8 +62,10 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/styles.css)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/vault.js)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/hero.jpg)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/logo.svg)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/sw.js)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/firebase-applet-config.json)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/server.js)" = "404"
+          curl -sI -H "Accept-Encoding: gzip" http://127.0.0.1:18089/ | grep -qi "x-frame-options: SAMEORIGIN"
           kill $SPID 2>/dev/null || true
           echo "All HTTP smoke tests passed."

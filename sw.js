@@ -1,8 +1,9 @@
-const CACHE_NAME = 'gemini-playbook-v2';
+const CACHE_NAME = 'gemini-playbook-v3';
 const CORE_ASSETS = [
   '/',
   '/index.html',
   '/assets/hero.jpg',
+  '/assets/logo.svg',
 ];
 
 self.addEventListener('install', (event) => {
