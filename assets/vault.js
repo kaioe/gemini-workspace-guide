@@ -939,6 +939,7 @@ function syncAuthCopy() {
   set('menu-font-size-label', isPt ? 'Tamanho' : 'Text Size');
   applyGooglePlanUi();
   syncAdvisorySection();
+  window.__aiResearchApi?.syncUi?.();
 }
 
 function updateAuthButtons() {
@@ -1875,6 +1876,509 @@ async function initFirebase() {
   }
 }
 
+// =========================================================================
+// BYOK REAL AI WEB RESEARCH FOR CUSTOM PROFESSIONS (Gemini + Google Search)
+// =========================================================================
+const AI_KEY_STORAGE = 'gemini_ws_byok_api_key';
+const AI_PROF_CACHE_KEY = 'gemini_ws_ai_prof_cache_v1';
+const AI_MODEL = 'gemini-2.5-flash';
+
+let aiResearchStatus = 'idle'; // 'idle' | 'loading' | 'ready' | 'error'
+let aiResearchError = '';
+let aiResearchActiveKey = '';
+let aiResearchAbort = null;
+
+function getByokApiKey() {
+  try { return (localStorage.getItem(AI_KEY_STORAGE) || '').trim(); } catch { return ''; }
+}
+
+function setByokApiKey(key) {
+  try {
+    const clean = String(key || '').trim();
+    if (clean) localStorage.setItem(AI_KEY_STORAGE, clean);
+    else localStorage.removeItem(AI_KEY_STORAGE);
+  } catch {}
+}
+
+function normalizeProfCacheKey(roleName, lang) {
+  const clean = String(roleName || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  return clean ? `${lang === 'pt' ? 'pt' : 'en'}::${clean}` : '';
+}
+
+function loadAiProfCache() {
+  try {
+    const raw = localStorage.getItem(AI_PROF_CACHE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveAiProfCache(cache) {
+  try {
+    const entries = Object.entries(cache || {});
+    entries.sort((a, b) => (b[1]?.generatedAt || 0) - (a[1]?.generatedAt || 0));
+    const trimmed = Object.fromEntries(entries.slice(0, 15));
+    localStorage.setItem(AI_PROF_CACHE_KEY, JSON.stringify(trimmed));
+  } catch {}
+}
+
+function getCachedAiEntry(roleName, lang) {
+  const key = normalizeProfCacheKey(roleName, lang);
+  if (!key) return null;
+  const cache = loadAiProfCache();
+  return cache[key] || null;
+}
+
+function sanitizeAiWorkflows(rawList, roleName, lang) {
+  if (!Array.isArray(rawList)) return [];
+  const isPt = lang === 'pt';
+  const slug = String(roleName || 'custom').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 24) || 'custom';
+  const out = [];
+
+  for (let i = 0; i < rawList.length && out.length < 10; i += 1) {
+    const item = rawList[i];
+    if (!item || typeof item !== 'object') continue;
+    const title = String(item.title || '').trim().slice(0, 140);
+    const template = String(item.template || '').trim().slice(0, 1800);
+    if (!title || !template) continue;
+
+    const mode = item.mode === 'auto' ? 'auto' : 'manual';
+    const rawApps = Array.isArray(item.apps) ? item.apps : [];
+    const apps = [...new Set(rawApps.map((a) => String(a || '').toLowerCase().trim()).filter((a) => ['gmail', 'calendar', 'drive'].includes(a)))];
+    if (!apps.length) apps.push('gmail', 'drive');
+
+    const vars = {};
+    if (item.vars && typeof item.vars === 'object' && !Array.isArray(item.vars)) {
+      for (const [k, v] of Object.entries(item.vars).slice(0, 4)) {
+        const ck = String(k || '').replace(/[^a-zA-Z0-9_]/g, '').slice(0, 32);
+        if (ck && template.includes(`{${ck}}`)) {
+          vars[ck] = String(v || '').trim().slice(0, 100) || ck;
+        }
+      }
+    }
+
+    const simSteps = Array.isArray(item.simSteps)
+      ? item.simSteps.map((s) => String(s || '').trim().slice(0, 120)).filter(Boolean).slice(0, 4)
+      : [isPt ? 'Consulta Gmail, Agenda e Drive' : 'Scans Gmail, Calendar & Drive'];
+
+    const wf = {
+      id: `ai-${slug}-${mode}-${i + 1}`,
+      mode,
+      title,
+      timeSaved: String(item.timeSaved || (mode === 'auto' ? (isPt ? '15 min/dia' : '15 min/day') : '20 min')).trim().slice(0, 30),
+      apps,
+      summary: String(item.summary || '').trim().slice(0, 280),
+      template,
+      vars,
+      simSteps,
+      simOutput: String(item.simOutput || '').trim().slice(0, 500) || title,
+    };
+
+    if (mode === 'auto') {
+      wf.trigger = String(item.trigger || (isPt ? 'Dias úteis · 08h00' : 'Weekdays · 8:00 AM')).trim().slice(0, 40);
+      wf.autoKind = isPt ? 'Ação Agendada' : 'Scheduled Action';
+    }
+
+    out.push(wf);
+  }
+  return out;
+}
+
+function extractJsonArrayFromText(text) {
+  const raw = String(text || '').trim();
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1].trim() : raw;
+  const start = candidate.indexOf('[');
+  const end = candidate.lastIndexOf(']');
+  if (start === -1 || end === -1 || end <= start) return null;
+  return JSON.parse(candidate.slice(start, end + 1));
+}
+
+function extractGroundingSources(apiResponse) {
+  const chunks = apiResponse?.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+  const seen = new Set();
+  const sources = [];
+  for (const ch of chunks) {
+    const uri = ch?.web?.uri;
+    const title = ch?.web?.title;
+    if (typeof uri === 'string' && /^https?:\/\//i.test(uri) && !seen.has(uri)) {
+      seen.add(uri);
+      sources.push({
+        uri,
+        title: String(title || new URL(uri).hostname).trim().slice(0, 60),
+      });
+      if (sources.length >= 6) break;
+    }
+  }
+  return sources;
+}
+
+async function runAiProfessionResearch(roleName, lang, forceRefresh = false) {
+  const bridge = window.__appBridge;
+  if (!bridge) return;
+  const cleanRole = String(roleName || '').trim();
+  if (!cleanRole) return;
+
+  const cacheKey = normalizeProfCacheKey(cleanRole, lang);
+  if (!forceRefresh && getCachedAiEntry(cleanRole, lang)) {
+    aiResearchStatus = 'ready';
+    aiResearchError = '';
+    aiResearchActiveKey = cacheKey;
+    renderAiResearchBanner();
+    bridge.renderUseCases?.();
+    return;
+  }
+
+  const apiKey = getByokApiKey();
+  if (!apiKey) {
+    aiResearchStatus = 'idle';
+    aiResearchError = '';
+    aiResearchActiveKey = cacheKey;
+    renderAiResearchBanner();
+    return;
+  }
+
+  if (aiResearchAbort) {
+    try { aiResearchAbort.abort(); } catch {}
+  }
+  aiResearchAbort = new AbortController();
+  aiResearchStatus = 'loading';
+  aiResearchError = '';
+  aiResearchActiveKey = cacheKey;
+  renderAiResearchBanner();
+
+  const isPt = lang === 'pt';
+  const promptText = isPt
+    ? `Use o Google Search para pesquisar a rotina administrativa real, obrigações, e-mails de clientes/fornecedores, prazos, documentos e desafios práticos da profissão "${cleanRole}".
+
+Com base na pesquisa real, crie EXATAMENTE 8 workflows práticos e altamente específicos para "${cleanRole}" usando Google Gemini conectado ao @Gmail, @Google Calendar e @Google Drive:
+- 5 workflows com "mode": "auto" (Ações Agendadas recorrentes, com "trigger" curto como "Dias úteis · 08h00" ou "Semanal · Sex 14h00")
+- 3 workflows com "mode": "manual" (Sob Demanda, úteis em conta gratuita)
+
+Responda APENAS com um array JSON válido (sem texto extra fora do bloco JSON), onde cada item tem exatamente este formato:
+{
+  "mode": "auto" | "manual",
+  "trigger": "Dias úteis · 08h00",
+  "title": "Título específico da profissão",
+  "timeSaved": "20 min/dia",
+  "apps": ["gmail", "calendar", "drive"],
+  "summary": "Descrição clara em 1 frase",
+  "template": "Prompt completo mencionando @Gmail, @Google Calendar e/ou @Google Drive e usando 1 ou 2 variáveis entre chaves simples como {termo} ou {cliente}",
+  "vars": { "termo": "exemplo realista da profissão" },
+  "simSteps": ["Passo 1", "Passo 2", "Passo 3"],
+  "simOutput": "Exemplo curto e realista de saída em 2-3 linhas"
+}`
+    : `Use Google Search to research the real-world daily office routine, compliance/admin tasks, client/vendor emails, deadlines, and document workflows for the profession "${cleanRole}".
+
+Based on your live research, create EXACTLY 8 practical, deeply specific workflows for "${cleanRole}" using Google Gemini connected to @Gmail, @Google Calendar, and @Google Drive:
+- 5 workflows with "mode": "auto" (recurring Scheduled Actions, with a concise "trigger" like "Weekdays · 8:00 AM" or "Weekly · Fri 2:00 PM")
+- 3 workflows with "mode": "manual" (On-Demand, usable on a free Google account)
+
+Respond ONLY with a valid JSON array (no extra prose outside the JSON block), where each object has this exact shape:
+{
+  "mode": "auto" | "manual",
+  "trigger": "Weekdays · 8:00 AM",
+  "title": "Specific workflow title for this profession",
+  "timeSaved": "20 min/day",
+  "apps": ["gmail", "calendar", "drive"],
+  "summary": "Clear 1-sentence summary",
+  "template": "Complete Gemini prompt mentioning @Gmail, @Google Calendar and/or @Google Drive with 1 or 2 single-brace variables like {keyword} or {client}",
+  "vars": { "keyword": "realistic profession-specific default" },
+  "simSteps": ["Step 1", "Step 2", "Step 3"],
+  "simOutput": "Short realistic 2-3 line preview output"
+}`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${AI_MODEL}:generateContent`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          tools: [{ google_search: {} }],
+          contents: [{ role: 'user', parts: [{ text: promptText }] }],
+          generationConfig: { temperature: 0.4 },
+        }),
+        signal: aiResearchAbort.signal,
+      }
+    );
+
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      try {
+        const errBody = await res.json();
+        if (errBody?.error?.message) msg = errBody.error.message;
+      } catch {}
+      throw new Error(msg);
+    }
+
+    const data = await res.json();
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const textOut = parts.map((p) => p?.text || '').join('\n');
+    const parsed = extractJsonArrayFromText(textOut);
+    const workflows = sanitizeAiWorkflows(parsed, cleanRole, lang);
+    if (!workflows.length) {
+      throw new Error(isPt ? 'Não foi possível estruturar os workflows retornados.' : 'Could not parse structured workflows from Gemini response.');
+    }
+
+    const sources = extractGroundingSources(data);
+    const cache = loadAiProfCache();
+    cache[cacheKey] = { workflows, sources, generatedAt: Date.now() };
+    saveAiProfCache(cache);
+
+    aiResearchStatus = 'ready';
+    aiResearchError = '';
+    renderAiResearchBanner();
+    bridge.renderUseCases?.();
+    bridge.showToast?.(
+      isPt
+        ? `${workflows.length} workflows pesquisados para ${cleanRole}!`
+        : `${workflows.length} tailored workflows researched for ${cleanRole}!`
+    );
+  } catch (err) {
+    if (err?.name === 'AbortError') return;
+    aiResearchStatus = 'error';
+    aiResearchError = String(err?.message || 'Unknown error');
+    renderAiResearchBanner();
+  }
+}
+
+function syncAiKeyUi() {
+  const bridge = window.__appBridge;
+  const isPt = bridge?.state?.lang === 'pt';
+  const hasKey = Boolean(getByokApiKey());
+
+  const menuLabel = document.getElementById('menu-ai-key-label');
+  if (menuLabel) {
+    menuLabel.innerHTML = `<i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-300/80"></i><span>${isPt ? 'Chave API Gemini' : 'Gemini API Key'}</span>`;
+  }
+  const menuStatus = document.getElementById('menu-ai-key-status');
+  if (menuStatus) {
+    menuStatus.textContent = hasKey ? (isPt ? 'Ativa' : 'Active') : (isPt ? 'Configurar' : 'Setup');
+    menuStatus.className = hasKey
+      ? 'px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+      : 'px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-slate-800 text-slate-400 border border-white/10';
+  }
+
+  const onbText = document.getElementById('onboarding-ai-key-text');
+  if (onbText) {
+    onbText.textContent = hasKey
+      ? (isPt ? 'Pesquisa real com IA + Google Search ativa ✓ (gerenciar chave)' : 'Live AI + Google Search research active ✓ (manage key)')
+      : (isPt ? 'Ativar pesquisa real com IA para profissões personalizadas (chave gratuita)' : 'Enable live AI web research for custom professions (free Gemini API key)');
+  }
+
+  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  set('ai-key-modal-eyebrow', isPt ? 'Pesquisa Real com IA' : 'Live AI Web Research');
+  set('ai-key-modal-title', isPt ? 'Chave gratuita do Google AI Studio' : 'Free Google AI Studio Key');
+  set(
+    'ai-key-modal-desc',
+    isPt
+      ? 'Ao conectar sua própria chave gratuita da Gemini API, o app pesquisa na web com Google Search Grounding e cria workflows reais e específicos para qualquer profissão personalizada que você digitar.'
+      : 'Connect your own free Gemini API key so the app researches the web with Google Search Grounding and generates tailored, real-world workflows for any custom profession you enter.'
+  );
+  set('ai-key-input-label', isPt ? 'Sua Gemini API Key' : 'Your Gemini API Key');
+  set('ai-key-get-label', isPt ? 'Gerar chave gratuita no Google AI Studio' : 'Get a free key in Google AI Studio');
+  set(
+    'ai-key-privacy-note',
+    isPt
+      ? 'Privacidade: sua chave fica salva apenas neste navegador (localStorage) e é enviada diretamente do seu navegador para a API oficial do Google — nunca para o nosso servidor.'
+      : 'Privacy: your key is stored only in this browser (localStorage) and sent directly from your browser to Google’s official API — never to our server.'
+  );
+  set('ai-key-remove-btn', isPt ? 'Remover chave' : 'Remove key');
+  set('ai-key-cancel-btn', isPt ? 'Cancelar' : 'Cancel');
+  set('ai-key-save-label', isPt ? 'Salvar chave' : 'Save key');
+
+  const removeBtn = document.getElementById('ai-key-remove-btn');
+  if (removeBtn) removeBtn.classList.toggle('hidden', !hasKey);
+
+  renderAiResearchBanner();
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function renderAiResearchBanner() {
+  const banner = document.getElementById('ai-research-banner');
+  const bridge = window.__appBridge;
+  if (!banner || !bridge) return;
+
+  const s = bridge.state;
+  if (!s.isCustom || !s.customProfessionName) {
+    banner.classList.add('hidden');
+    banner.innerHTML = '';
+    return;
+  }
+
+  const isPt = s.lang === 'pt';
+  const role = bridge.escapeHtml(s.customProfessionName);
+  const hasKey = Boolean(getByokApiKey());
+  const cached = getCachedAiEntry(s.customProfessionName, s.lang);
+  const currentKey = normalizeProfCacheKey(s.customProfessionName, s.lang);
+
+  banner.classList.remove('hidden');
+
+  if (aiResearchStatus === 'loading' && aiResearchActiveKey === currentKey) {
+    banner.innerHTML = `
+      <div class="glass rounded-2xl px-4 py-3.5 border border-amber-400/35 flex items-center gap-3 fade-in">
+        <span class="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0">
+          <i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i>
+        </span>
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-white">${isPt ? `Pesquisando na web sobre "${role}"...` : `Researching "${role}" on the web...`}</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">${isPt ? 'Usando Gemini + Google Search Grounding para criar workflows reais e sob medida.' : 'Using Gemini + Google Search Grounding to craft tailored, real-world workflows.'}</div>
+        </div>
+      </div>
+    `;
+  } else if (aiResearchStatus === 'error' && aiResearchActiveKey === currentKey) {
+    banner.innerHTML = `
+      <div role="alert" class="glass rounded-2xl px-4 py-3.5 border border-rose-400/35 bg-rose-500/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in">
+        <div class="min-w-0">
+          <div class="text-xs font-semibold text-rose-200">${isPt ? 'Não foi possível concluir a pesquisa com IA' : 'Could not complete live AI research'}</div>
+          <div class="text-[11px] text-slate-300 mt-0.5 break-words">${bridge.escapeHtml(aiResearchError)}</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="ai-banner-retry-btn" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800 hover:bg-slate-700 border border-white/10 text-white transition">${isPt ? 'Tentar novamente' : 'Retry'}</button>
+          <button type="button" id="ai-banner-key-btn" class="px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/30 text-amber-200 transition">${isPt ? 'Alterar chave' : 'Update key'}</button>
+        </div>
+      </div>
+    `;
+  } else if (cached) {
+    const sourcesHtml = (cached.sources || []).length
+      ? `<div class="flex flex-wrap items-center gap-1.5 mt-2">
+          ${cached.sources.map((src) => `<a href="${bridge.escapeHtml(src.uri)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 hover:text-white border border-white/10 transition"><i data-lucide="external-link" class="w-2.5 h-2.5 text-amber-300/80"></i><span class="truncate max-w-[160px]">${bridge.escapeHtml(src.title)}</span></a>`).join('')}
+        </div>`
+      : '';
+    banner.innerHTML = `
+      <div class="glass rounded-2xl px-4 py-3 border border-emerald-400/30 fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+              <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+            </span>
+            <span class="text-xs font-medium text-emerald-200">${isPt ? `Pesquisado com Gemini + Google Search para "${role}"` : `Researched with Gemini + Google Search for "${role}"`}</span>
+          </div>
+          <button type="button" id="ai-banner-refresh-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-white/10 transition shrink-0">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            <span>${isPt ? 'Atualizar pesquisa' : 'Re-research'}</span>
+          </button>
+        </div>
+        ${sourcesHtml}
+      </div>
+    `;
+  } else if (!hasKey) {
+    banner.innerHTML = `
+      <div class="glass rounded-2xl px-4 py-3 border border-amber-400/25 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 fade-in">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-7 h-7 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center text-amber-300 shrink-0">
+            <i data-lucide="globe" class="w-3.5 h-3.5"></i>
+          </span>
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white">${isPt ? `Quer prompts pesquisados na web para "${role}"?` : `Want web-researched prompts tailored for "${role}"?`}</div>
+            <div class="text-[11px] text-slate-400">${isPt ? 'Conecte sua chave gratuita do Google AI Studio para pesquisa real com Google Search.' : 'Connect your free Google AI Studio key for live Google Search-grounded workflows.'}</div>
+          </div>
+        </div>
+        <button type="button" id="ai-banner-key-btn" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold gemini-gradient text-white active:scale-[0.98] transition shrink-0">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span>${isPt ? 'Ativar Pesquisa IA' : 'Enable AI Research'}</span>
+        </button>
+      </div>
+    `;
+  } else {
+    banner.classList.add('hidden');
+    banner.innerHTML = '';
+    return;
+  }
+
+  banner.querySelector('#ai-banner-key-btn')?.addEventListener('click', openAiKeyModal);
+  banner.querySelector('#ai-banner-retry-btn')?.addEventListener('click', () => {
+    runAiProfessionResearch(s.customProfessionName, s.lang, true);
+  });
+  banner.querySelector('#ai-banner-refresh-btn')?.addEventListener('click', () => {
+    runAiProfessionResearch(s.customProfessionName, s.lang, true);
+  });
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function openAiKeyModal() {
+  const modal = document.getElementById('ai-key-modal');
+  const input = document.getElementById('ai-key-input');
+  if (!modal) return;
+  syncAiKeyUi();
+  if (input) input.value = getByokApiKey();
+  modal.classList.remove('hidden');
+  document.getElementById('header-menu-panel')?.classList.add('hidden');
+  setTimeout(() => input?.focus(), 60);
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function closeAiKeyModal() {
+  document.getElementById('ai-key-modal')?.classList.add('hidden');
+}
+
+function wireAiResearchControls() {
+  document.getElementById('menu-ai-key-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openAiKeyModal();
+  });
+  document.getElementById('onboarding-ai-key-btn')?.addEventListener('click', openAiKeyModal);
+  document.getElementById('close-ai-key-btn')?.addEventListener('click', closeAiKeyModal);
+  document.getElementById('ai-key-cancel-btn')?.addEventListener('click', closeAiKeyModal);
+  document.getElementById('ai-key-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'ai-key-modal') closeAiKeyModal();
+  });
+  document.getElementById('ai-key-save-btn')?.addEventListener('click', () => {
+    const bridge = window.__appBridge;
+    const isPt = bridge?.state?.lang === 'pt';
+    const val = (document.getElementById('ai-key-input')?.value || '').trim();
+    if (!val || val.length < 10) {
+      bridge?.showToast?.(isPt ? 'Cole uma Gemini API Key válida.' : 'Please paste a valid Gemini API Key.');
+      return;
+    }
+    setByokApiKey(val);
+    closeAiKeyModal();
+    syncAiKeyUi();
+    bridge?.showToast?.(isPt ? 'Chave Gemini salva neste navegador!' : 'Gemini API key saved in this browser!');
+    if (bridge?.state?.isCustom && bridge?.state?.customProfessionName) {
+      runAiProfessionResearch(bridge.state.customProfessionName, bridge.state.lang, false);
+    }
+  });
+  document.getElementById('ai-key-remove-btn')?.addEventListener('click', () => {
+    const bridge = window.__appBridge;
+    const isPt = bridge?.state?.lang === 'pt';
+    setByokApiKey('');
+    aiResearchStatus = 'idle';
+    aiResearchError = '';
+    closeAiKeyModal();
+    syncAiKeyUi();
+    bridge?.showToast?.(isPt ? 'Chave removida deste navegador.' : 'API key removed from this browser.');
+  });
+  syncAiKeyUi();
+}
+
+window.__aiResearchApi = {
+  getCachedWorkflows: (roleName, lang) => getCachedAiEntry(roleName, lang)?.workflows || null,
+  onProfessionSelected: () => {
+    const s = window.__appBridge?.state;
+    if (!s) return;
+    if (s.isCustom && s.customProfessionName) {
+      runAiProfessionResearch(s.customProfessionName, s.lang, false);
+    } else {
+      renderAiResearchBanner();
+    }
+  },
+  syncUi: () => {
+    syncAiKeyUi();
+    const s = window.__appBridge?.state;
+    if (s?.isCustom && s?.customProfessionName && getByokApiKey() && !getCachedAiEntry(s.customProfessionName, s.lang)) {
+      runAiProfessionResearch(s.customProfessionName, s.lang, false);
+    }
+  },
+};
+
 // Expose Vault API for My Collection virtual profession view
 window.__vaultApi = {
   isSignedIn: () => Boolean(currentUser),
@@ -1901,8 +2405,12 @@ if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || wi
 
 if (window.__appBridge) {
   wireUiInteractions();
+  wireAiResearchControls();
 } else {
-  window.addEventListener('app-bridge-ready', wireUiInteractions, { once: true });
+  window.addEventListener('app-bridge-ready', () => {
+    wireUiInteractions();
+    wireAiResearchControls();
+  }, { once: true });
 }
 initFontSizeController();
 initFirebase();
