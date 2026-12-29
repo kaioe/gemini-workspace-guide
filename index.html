@@ -7,7 +7,7 @@
   <meta name="description" content="Interactive bilingual playbook for connecting Google Gemini with Gmail, Google Calendar, and Google Drive." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Gemini × Google Workspace — Executive Playbook" />
-  <meta property="og:description" content="Interactive bilingual playbook with 13 tailored professions, Auto-Pilot prompts, Setup Wizard, Prompt Builder, and Cloud Prompt Vault." />
+  <meta property="og:description" content="Interactive bilingual playbook with 14 tailored professions, Auto-Pilot prompts, Setup Wizard, Prompt Builder, and Cloud Prompt Vault." />
   <meta property="og:image" content="https://automation-ai-guide.cloud.run/assets/hero.jpg" />
   <meta property="og:url" content="https://automation-ai-guide.cloud.run/" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -1280,7 +1280,8 @@
       { id: 'accounting', name: { en: 'Accountants', pt: 'Contadores' }, subtitle: { en: 'Tax & Finance', pt: 'Fiscal e Contábil' }, icon: 'calculator', accent: 'from-cyan-500/25 to-sky-500/10 border-cyan-400/30' },
       { id: 'architecture', name: { en: 'Architects', pt: 'Arquitetos' }, subtitle: { en: 'Design & Projects', pt: 'Projetos e Obras' }, icon: 'compass', accent: 'from-stone-500/25 to-slate-500/10 border-stone-400/30' },
       { id: 'consulting', name: { en: 'Consultants', pt: 'Consultores' }, subtitle: { en: 'Strategy & Advisory', pt: 'Estratégia e Gestão' }, icon: 'briefcase', accent: 'from-indigo-500/25 to-violet-500/10 border-indigo-400/30' },
-      { id: 'freelance', name: { en: 'Freelancers', pt: 'Autônomos' }, subtitle: { en: 'Solo & Independent', pt: 'Projetos e Clientes' }, icon: 'user-check', accent: 'from-emerald-500/25 to-lime-500/10 border-emerald-400/30' }
+      { id: 'freelance', name: { en: 'Freelancers', pt: 'Autônomos' }, subtitle: { en: 'Solo & Independent', pt: 'Projetos e Clientes' }, icon: 'user-check', accent: 'from-emerald-500/25 to-lime-500/10 border-emerald-400/30' },
+      { id: 'growers', name: { en: 'Growers', pt: 'Produtores Rurais' }, subtitle: { en: 'Farms & Horticulture', pt: 'Agronegócio e Lavoura' }, icon: 'sprout', accent: 'from-emerald-500/25 to-lime-500/10 border-emerald-400/30' }
     ];
 
     // =========================================================================
@@ -8391,6 +8392,482 @@
           "Cruza Drive e Gmail"
         ],
         "simOutput": "Histórico de preço e escopo resumido."
+      }
+    ]
+  },
+  "growers": {
+    "en": [
+      {
+        "id": "gr-auto-morning",
+        "mode": "auto",
+        "trigger": "Weekdays · 5:30 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Dawn Farm Office, Dispatch & Crew Briefing",
+        "timeSaved": "20 min/day",
+        "apps": ["calendar", "gmail", "drive"],
+        "summary": "Before heading into the paddock, pulls today's harvest/dispatch slots, flags urgent buyer or freight emails from the last 24h, and links matching block plans in Drive.",
+        "template": "Every weekday at 5:30 AM, review today's @Google Calendar for harvest windows, contractor arrivals, and packhouse dispatch slots, scan @Gmail from the last 24 hours for urgent buyer, freight, or {keyword} messages, and link matching block plans in @Google Drive. Group into Priority Paddock Actions, Dispatches Today, and Urgent Replies.",
+        "vars": {
+          "keyword": "dispatch OR harvest OR agronomist OR freight"
+        },
+        "simSteps": [
+          "Checks today's harvest & dispatch Calendar slots",
+          "Scans last 24h Gmail for buyer & freight updates",
+          "Links matching block plans from Drive"
+        ],
+        "simOutput": "Dawn Farm Briefing:\n• 06:30 AM: Block 4 picking crew arrival (block plan linked)\n• 11:00 AM: Cold-freight pickup confirmed (12 pallets)\n• Urgent email: Market agent requested +2 pallets Grade 1"
+      },
+      {
+        "id": "gr-auto-orders",
+        "mode": "auto",
+        "trigger": "Daily · 6:30 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Daily Buyer, Packhouse & Market Agent Orders Digest",
+        "timeSaved": "25 min/day",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Consolidates incoming buyer orders, grade specifications, pallet counts, and wholesale market price sheets against Drive harvest availability and dispatch cutoffs.",
+        "template": "Every day at 6:30 AM, scan @Gmail from the last 24 hours for purchase orders, packhouse allocations, or {keyword} from buyers and market agents. Extract buyer, variety, grade, tray/pallet quantity, and dispatch cutoff, cross-check against my harvest availability sheet in @Google Drive, and flag today's dispatch deadlines on @Google Calendar.",
+        "vars": {
+          "keyword": "purchase order OR pallet OR market price OR packhouse"
+        },
+        "simSteps": [
+          "Extracts buyer orders & pallet counts from Gmail",
+          "Compares against Drive harvest availability",
+          "Flags dispatch cutoffs on Calendar"
+        ],
+        "simOutput": "Daily Orders Digest:\n• Wholesale Agent A: 8 pallets Class 1 (cutoff 2:00 PM)\n• Retail Buyer B: 4 pallets pre-pack (confirmed)\n• Availability gap: 1 pallet short on Variety X"
+      },
+      {
+        "id": "gr-auto-agronomy",
+        "mode": "auto",
+        "trigger": "Daily · 6:00 PM",
+        "autoKind": "Scheduled Action",
+        "title": "Agronomy Recommendations & PHI/REI Lockout Tracker",
+        "timeSaved": "20 min/day",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Extracts agronomist scout notes, chemical spray recommendations, and lab results from Gmail, cross-checks spray logs in Drive, and drafts Calendar reminders for PHI/REI lockouts.",
+        "template": "Every day at 6:00 PM, scan @Gmail for agronomist scout reports, soil/leaf lab results, or {keyword}. List recommended products, target blocks, rates, and Pre-Harvest Interval (PHI) / Re-Entry Interval (REI) windows, cross-check my spray diary in @Google Drive, and draft @Google Calendar reminders for each block's safe harvest date.",
+        "vars": {
+          "keyword": "agronomy OR spray rec OR PHI OR withholding period"
+        },
+        "simSteps": [
+          "Scans Gmail for agronomist recommendations",
+          "Extracts product, block & PHI/REI windows",
+          "Drafts safe-harvest Calendar reminders"
+        ],
+        "simOutput": "Agronomy & PHI Tracker:\n• Block 3: Fungicide rec logged (7-day PHI → safe to pick Thu)\n• Block 7: Leaf tissue report received (low Boron flagged)"
+      },
+      {
+        "id": "gr-auto-att-invoices",
+        "mode": "auto",
+        "trigger": "Daily · 7:30 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Input Supplier, Chemical & Cold-Freight Invoice Scanner",
+        "timeSaved": "15 min/day",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Scans recent emails and PDF attachments for fertilizer, chemical, seed, fuel, packaging, and freight invoices, then prepares payment due-date reminders on Calendar.",
+        "template": "Every day at 7:30 AM, scan @Gmail messages and PDF attachments from the last 24 hours for supplier invoices, statements, or {keyword}. Extract supplier, input category (chemical, fertilizer, packaging, freight), amount, and due date, compare against my season budget in @Google Drive, and prepare @Google Calendar reminders 3 days before each due date.",
+        "vars": {
+          "keyword": "invoice OR statement OR fertilizer OR freight OR chemical"
+        },
+        "simSteps": [
+          "Scans last 24h Gmail + PDF attachments",
+          "Categorizes chemical, packaging & freight bills",
+          "Drafts Calendar due-date reminders"
+        ],
+        "simOutput": "Farm Invoices Found:\n• Ag-Chem Supplier: $4,820 due in 14 days\n• Cold Freight Co: $1,340 due in 7 days\n• Packaging Cartons: $2,150 due in 10 days"
+      },
+      {
+        "id": "gr-auto-compliance",
+        "mode": "auto",
+        "trigger": "Weekly · Fri 2:00 PM",
+        "autoKind": "Scheduled Action",
+        "title": "Weekly Freshcare / GlobalG.A.P. Audit Readiness Check",
+        "timeSaved": "30 min/week",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Checks residue tests, water tests, calibration certificates, and biosecurity notices in Gmail against compliance folders in Drive and flags upcoming audit deadlines.",
+        "template": "Every Friday at 2:00 PM, review @Gmail from the past 7 days for food-safety, residue/MRL tests, water testing, biosecurity alerts, or {keyword}. Cross-check against my compliance folder in @Google Drive, flag any missing evidence or expiring certificates, and verify upcoming audit dates on @Google Calendar.",
+        "vars": {
+          "keyword": "Freshcare OR GlobalGAP OR MRL OR water test OR biosecurity"
+        },
+        "simSteps": [
+          "Audits 7 days of compliance & lab emails",
+          "Cross-checks Drive certification folders",
+          "Flags missing evidence & renewal dates"
+        ],
+        "simOutput": "Compliance Audit Check:\n• Water test certificate received & matched\n• Missing: Sprayer calibration log for Boom #2\n• Freshcare annual audit in 26 days (Calendar synced)"
+      },
+      {
+        "id": "gr-auto-labour",
+        "mode": "auto",
+        "trigger": "Weekly · Thu 4:00 PM",
+        "autoKind": "Scheduled Action",
+        "title": "Weekly Harvest Crew, Contractor & Roster Sync",
+        "timeSaved": "25 min/week",
+        "apps": ["gmail", "calendar", "drive"],
+        "summary": "Consolidates labour-hire confirmations, supervisor headcounts, and contractor availability against next week's harvest blocks on Calendar.",
+        "template": "Every Thursday at 4:00 PM, scan @Gmail from the past 7 days for crew rosters, labour-hire confirmations, inductions, or {keyword}. Cross-check against next week's harvest blocks in @Google Calendar and crew sheets in @Google Drive, then list confirmed headcount per block and any staffing gaps.",
+        "vars": {
+          "keyword": "crew OR labour hire OR contractor OR roster OR picking"
+        },
+        "simSteps": [
+          "Reviews labour-hire & contractor emails",
+          "Matches headcount to next week's harvest Calendar",
+          "Flags open crew gaps & inductions"
+        ],
+        "simOutput": "Next Week Crew Sync:\n• Mon–Wed Block 2: 14/14 pickers confirmed\n• Thu–Fri Packhouse: 2 packers still unconfirmed\n• 3 new workers pending safety induction"
+      },
+      {
+        "id": "gr-auto-market",
+        "mode": "auto",
+        "trigger": "Weekly · Mon 7:00 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Weekly Market Returns & Grower Settlement Review",
+        "timeSaved": "25 min/week",
+        "apps": ["gmail", "drive"],
+        "summary": "Summarizes wholesale agent sales reports, settlement statements, and quality downgrade notices from the past 7 days against target pricing in Drive.",
+        "template": "Every Monday at 7:00 AM, scan @Gmail from the past 7 days for grower settlement statements, agent sales summaries, or {keyword}. Summarize average return per tray/bin/tonne by buyer, highlight any quality rejections or freight deductions, and compare against target margins in @Google Drive.",
+        "vars": {
+          "keyword": "settlement OR sales report OR market return OR downgrade"
+        },
+        "simSteps": [
+          "Parses 7 days of agent settlement emails",
+          "Calculates average returns & flags deductions",
+          "Compares against Drive target margins"
+        ],
+        "simOutput": "Weekly Market Returns:\n• Sydney Market: $28.50/tray avg (+6% vs target)\n• Brisbane Market: $24.20/tray (1 load bruised — review pack line)\n• Total settlements reconciled: 3 agents"
+      },
+      {
+        "id": "gr-auto-maintenance",
+        "mode": "auto",
+        "trigger": "Weekly · Wed 6:30 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Machinery, Irrigation & Cold-Room Maintenance Radar",
+        "timeSaved": "20 min/week",
+        "apps": ["gmail", "calendar", "drive"],
+        "summary": "Tracks parts backorders, mechanic quotes, pump/irrigation service notes, and cold-room temperature alerts across Gmail, Calendar, and Drive.",
+        "template": "Every Wednesday at 6:30 AM, review @Gmail from the past 7 days for equipment parts orders, mechanic quotes, irrigation pump alerts, or {keyword}. Cross-check service logs in @Google Drive and list overdue maintenance or scheduled technician visits on @Google Calendar.",
+        "vars": {
+          "keyword": "tractor OR irrigation OR cold room OR calibration OR parts"
+        },
+        "simSteps": [
+          "Scans Gmail for parts & mechanic updates",
+          "Cross-checks Drive equipment service logs",
+          "Syncs technician visits with Calendar"
+        ],
+        "simOutput": "Equipment & Infra Radar:\n• Tractor #2 500h service booked Fri 8:00 AM\n• Drip-line solenoid valve on backorder (ETA Tue)\n• Cold-room #1 compressor inspection due next week"
+      },
+      {
+        "id": "gr-auto-seasonal",
+        "mode": "auto",
+        "trigger": "Monthly · 1st Mon 8:00 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Monthly Input Cost, Yield & Season Milestone Review",
+        "timeSaved": "35 min/month",
+        "apps": ["drive", "gmail", "calendar"],
+        "summary": "Reviews 30 days of supplier price changes, freight costs, buyer feedback, and seasonal milestones to protect farm margins.",
+        "template": "On the 1st Monday of each month at 8:00 AM, review the past 30 days of input quotes, freight invoices, and buyer feedback in @Gmail matching {keyword}, compare against season tracking sheets in @Google Drive, and list key upcoming planting, spray, or harvest milestones on @Google Calendar.",
+        "vars": {
+          "keyword": "fertilizer OR freight OR yield OR forecast OR contract"
+        },
+        "simSteps": [
+          "Audits 30 days of input & freight trends",
+          "Compares against Drive season sheets",
+          "Maps next month's Calendar milestones"
+        ],
+        "simOutput": "Monthly Farm Review:\n• Fertilizer quotes up 8% MoM — lock Q2 volume early\n• Block 5 tracking +11% above yield forecast\n• 3 seasonal milestones queued on Calendar"
+      },
+      {
+        "id": "gr-man-audit-pack",
+        "mode": "manual",
+        "title": "Instant Block Traceability & Spray Audit Pack",
+        "timeSaved": "45 min",
+        "apps": ["drive", "gmail"],
+        "summary": "Pulls every spray recommendation, chemical batch/SDS email, and block log for a specific block so you can respond to Freshcare, GlobalG.A.P., or buyer audits in minutes.",
+        "template": "Search @Google Drive and @Gmail for all spray logs, agronomy recommendations, chemical batch numbers, SDS sheets, and withholding-period (PHI) notes related to {block} over the past {window}. Organize chronologically into an audit-ready traceability checklist and flag any missing fields.",
+        "vars": {
+          "block": "Block 4",
+          "window": "90 days"
+        },
+        "simSteps": [
+          "Pulls block spray logs from Drive",
+          "Matches agronomy & SDS emails in Gmail",
+          "Assembles chronological audit checklist"
+        ],
+        "simOutput": "Block 4 Traceability Pack:\n• 6 applications matched with product, rate & applicator\n• All PHI windows cleared before harvest\n• 1 missing batch number flagged for quick fix"
+      },
+      {
+        "id": "gr-man-quote-compare",
+        "mode": "manual",
+        "title": "Compare Fertilizer, Chemical & Packaging Quotes",
+        "timeSaved": "25 min",
+        "apps": ["gmail", "drive"],
+        "summary": "Finds all recent supplier quotes in Gmail and historical price sheets in Drive for any farm input and outputs a clean side-by-side comparison.",
+        "template": "Search @Gmail for recent supplier quotes and @Google Drive for last season's pricing on {input_item}. Build a side-by-side comparison table showing supplier, unit price, minimum order, freight cost, delivery lead time, and % change vs last season.",
+        "vars": {
+          "input_item": "NPK fertilizer OR 10kg produce cartons"
+        },
+        "simSteps": [
+          "Finds recent supplier quotes in Gmail",
+          "Compares against last season Drive prices",
+          "Generates side-by-side decision table"
+        ],
+        "simOutput": "Input Quote Comparison:\n• Supplier A: $1,120/t + free delivery (3 days)\n• Supplier B: $1,085/t + $65/t freight (7 days)\n• Best landed value: Supplier A (-3.1% vs last season)"
+      },
+      {
+        "id": "gr-man-buyer-update",
+        "mode": "manual",
+        "title": "Draft Weekly Crop Availability & Harvest Forecast",
+        "timeSaved": "20 min",
+        "apps": ["drive", "calendar", "gmail"],
+        "summary": "Combines Drive harvest notes, Calendar picking windows, and recent buyer threads to draft a crisp weekly availability update for agents and buyers.",
+        "template": "Review my latest harvest forecast notes in @Google Drive, upcoming picking/dispatch dates on @Google Calendar, and last week's buyer emails in @Gmail. Draft a clear, professional weekly crop availability email for {buyer_group} covering expected volumes, sizing/quality, and order cutoff times.",
+        "vars": {
+          "buyer_group": "wholesale market agents"
+        },
+        "simSteps": [
+          "Reads Drive harvest forecast & sizing notes",
+          "Checks Calendar picking & dispatch dates",
+          "Drafts ready-to-send buyer update email"
+        ],
+        "simOutput": "Draft Ready for Wholesale Agents:\n• Estimated volume: 42 pallets Class 1, 10 pallets Class 2\n• Peak quality & sizing highlighted\n• Order cutoff: Thu 3:00 PM for Fri cold-freight"
+      }
+    ],
+    "pt": [
+      {
+        "id": "gr-auto-morning",
+        "mode": "auto",
+        "trigger": "Dias úteis · 05h30",
+        "autoKind": "Ação Agendada",
+        "title": "Briefing Matinal da Fazenda, Colheita e Expedição",
+        "timeSaved": "20 min/dia",
+        "apps": ["calendar", "gmail", "drive"],
+        "summary": "Antes de ir para o campo, reúne janelas de colheita e expedição do dia, destaca e-mails urgentes de compradores ou frete e vincula planos de talhão no Drive.",
+        "template": "Todos os dias úteis às 5h30, revise o @Google Calendar de hoje para janelas de colheita, chegada de prestadores e expedição, verifique o @Gmail das últimas 24 horas para mensagens urgentes de compradores, frete ou {keyword} e vincule planos de talhão no @Google Drive. Separe em Prioridades de Campo, Expedições de Hoje e Respostas Urgentes.",
+        "vars": {
+          "keyword": "expedição OR colheita OR agrônomo OR frete"
+        },
+        "simSteps": [
+          "Checa janelas de colheita e expedição na Agenda",
+          "Lê últimas 24h do Gmail de compradores e frete",
+          "Vincula planos de talhão no Drive"
+        ],
+        "simOutput": "Briefing da Fazenda:\n• 06h30: Chegada da equipe no Talhão 4 (plano vinculado)\n• 11h00: Coleta de carga refrigerada confirmada (12 paletes)\n• E-mail urgente: Comprador pediu +2 paletes Padrão Extra"
+      },
+      {
+        "id": "gr-auto-orders",
+        "mode": "auto",
+        "trigger": "Diário · 06h30",
+        "autoKind": "Ação Agendada",
+        "title": "Resumo Diário de Pedidos, Packing House e Cotações",
+        "timeSaved": "25 min/dia",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Consolida pedidos de compradores, especificações de classificação, volumes e tabelas de preço do mercado contra a disponibilidade de colheita no Drive.",
+        "template": "Todos os dias às 6h30, analise o @Gmail das últimas 24 horas em busca de pedidos de compra, alocações de packing house ou {keyword}. Extraia comprador, variedade, classificação, caixas/paletes e horário de corte, cruze com a planilha de disponibilidade no @Google Drive e sinalize os prazos no @Google Calendar.",
+        "vars": {
+          "keyword": "pedido OR palete OR cotação OR CEASA OR packing"
+        },
+        "simSteps": [
+          "Extrai pedidos e volumes do Gmail",
+          "Cruza com disponibilidade de colheita no Drive",
+          "Sinaliza horários de corte na Agenda"
+        ],
+        "simOutput": "Resumo de Pedidos:\n• Atacadista A: 8 paletes Classe 1 (corte 14h00)\n• Rede Varejo B: 4 paletes embalados (confirmado)\n• Atenção: falta 1 palete da Variedade X"
+      },
+      {
+        "id": "gr-auto-agronomy",
+        "mode": "auto",
+        "trigger": "Diário · 18h00",
+        "autoKind": "Ação Agendada",
+        "title": "Receituário Agronômico e Controle de Carência (PHI/REI)",
+        "timeSaved": "20 min/dia",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Extrai laudos agronômicos, recomendações de pulverização e análises de solo/folha no Gmail, cruza com o caderno de campo no Drive e calcula datas seguras de colheita.",
+        "template": "Todos os dias às 18h00, verifique o @Gmail em busca de relatórios do agrônomo, análises de solo/folha ou {keyword}. Liste produtos recomendados, talhões, doses e períodos de carência (PHI) e reentrada (REI), cruze com o caderno de campo no @Google Drive e sugira lembretes no @Google Calendar para a data segura de colheita de cada talhão.",
+        "vars": {
+          "keyword": "agrônomo OR pulverização OR carência OR receituário"
+        },
+        "simSteps": [
+          "Lê recomendações agronômicas no Gmail",
+          "Extrai talhão, produto e período de carência",
+          "Sugere datas seguras de colheita na Agenda"
+        ],
+        "simOutput": "Controle Agronômico:\n• Talhão 3: Fungicida registrado (7 dias carência → colheita qui)\n• Talhão 7: Análise foliar recebida (Boro baixo sinalizado)"
+      },
+      {
+        "id": "gr-auto-att-invoices",
+        "mode": "auto",
+        "trigger": "Diário · 07h30",
+        "autoKind": "Ação Agendada",
+        "title": "Leitor de Notas Fiscais de Insumos, Defensivos e Frete",
+        "timeSaved": "15 min/dia",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Varre e-mails e anexos PDF de notas de adubos, defensivos, sementes, embalagens e frete refrigerado, preparando lembretes de vencimento na Agenda.",
+        "template": "Todos os dias às 7h30, verifique mensagens e anexos PDF no @Gmail das últimas 24 horas contendo notas fiscais, boletos ou {keyword}. Extraia fornecedor, categoria (defensivo, fertilizante, embalagem, frete), valor e vencimento, compare com o orçamento da safra no @Google Drive e prepare lembretes no @Google Calendar 3 dias antes de cada vencimento.",
+        "vars": {
+          "keyword": "nota fiscal OR boleto OR fertilizante OR frete OR defensivo"
+        },
+        "simSteps": [
+          "Varre últimas 24h de Gmail e anexos PDF",
+          "Classifica custos de insumos, embalagem e frete",
+          "Prepara lembretes de vencimento na Agenda"
+        ],
+        "simOutput": "Notas e Boletos Encontrados:\n• Revenda Insumos: R$ 18.400 vence em 14 dias\n• Transportadora Fria: R$ 4.950 vence em 7 dias\n• Caixas/Embalagens: R$ 7.200 vence em 10 dias"
+      },
+      {
+        "id": "gr-auto-compliance",
+        "mode": "auto",
+        "trigger": "Semanal · Sex 14h00",
+        "autoKind": "Ação Agendada",
+        "title": "Checklist Semanal de Auditoria (GlobalG.A.P. / Rastreabilidade)",
+        "timeSaved": "30 min/sem",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Confere laudos de resíduos, análises de água, calibrações e avisos sanitários no Gmail contra as pastas de certificação no Drive e prazos na Agenda.",
+        "template": "Toda sexta-feira às 14h00, revise o @Gmail dos últimos 7 dias para laudos de resíduos (LMR), análise de água, alertas fitossanitários ou {keyword}. Cruze com minha pasta de certificações no @Google Drive, aponte evidências faltantes ou certificados perto do vencimento e verifique datas de auditoria no @Google Calendar.",
+        "vars": {
+          "keyword": "GlobalGAP OR rastreabilidade OR análise de água OR LMR OR auditoria"
+        },
+        "simSteps": [
+          "Audita 7 dias de laudos e certificações",
+          "Cruza com pastas de compliance no Drive",
+          "Sinaliza pendências e renovações"
+        ],
+        "simOutput": "Prontidão de Auditoria:\n• Laudo de água recebido e conferido\n• Pendente: Registro de calibração do pulverizador #2\n• Auditoria anual em 26 dias (Agenda sincronizada)"
+      },
+      {
+        "id": "gr-auto-labour",
+        "mode": "auto",
+        "trigger": "Semanal · Qui 16h00",
+        "autoKind": "Ação Agendada",
+        "title": "Sincronização Semanal de Equipe de Colheita e Terceirizados",
+        "timeSaved": "25 min/sem",
+        "apps": ["gmail", "calendar", "drive"],
+        "summary": "Consolida confirmações de turmas de colheita, encarregados e prestadores de serviço contra o cronograma de talhões da próxima semana.",
+        "template": "Toda quinta-feira às 16h00, analise o @Gmail dos últimos 7 dias sobre escalas de equipe, empreiteiros, integrações de segurança ou {keyword}. Cruze com os talhões de colheita da próxima semana no @Google Calendar e planilhas de equipe no @Google Drive, listando efetivo confirmado e lacunas em aberto.",
+        "vars": {
+          "keyword": "equipe OR colheita OR empreiteiro OR escala OR safra"
+        },
+        "simSteps": [
+          "Revisa e-mails de encarregados e terceirizados",
+          "Cruza efetivo com a Agenda da próxima semana",
+          "Aponta lacunas de equipe e integrações"
+        ],
+        "simOutput": "Escala da Próxima Semana:\n• Seg–Qua Talhão 2: 14/14 colhedores confirmados\n• Qui–Sex Packing: 2 vagas ainda sem confirmação\n• 3 novos colaboradores pendentes de integração"
+      },
+      {
+        "id": "gr-auto-market",
+        "mode": "auto",
+        "trigger": "Semanal · Seg 07h00",
+        "autoKind": "Ação Agendada",
+        "title": "Fechamento Semanal de Preços, Vendas e Acertos",
+        "timeSaved": "25 min/sem",
+        "apps": ["gmail", "drive"],
+        "summary": "Resume relatórios de venda, romaneios, acertos de compradores e avisos de descarte dos últimos 7 dias comparando com a margem alvo no Drive.",
+        "template": "Toda segunda-feira às 7h00, analise o @Gmail dos últimos 7 dias em busca de acertos financeiros, relatórios de venda de intermediários ou {keyword}. Resuma o preço médio líquido por caixa/tonelada por comprador, destaque devoluções ou descontos de frete e compare com as metas no @Google Drive.",
+        "vars": {
+          "keyword": "acerto OR romaneio OR relatório de venda OR descarte"
+        },
+        "simSteps": [
+          "Lê 7 dias de romaneios e acertos no Gmail",
+          "Calcula preço líquido e destaca descontos",
+          "Compara com metas de margem no Drive"
+        ],
+        "simOutput": "Fechamento de Mercado:\n• Comprador SP: R$ 82,00/cx média (+6% vs meta)\n• Comprador Sul: R$ 71,50/cx (1 carga com avaria)\n• 3 acertos semanais conciliados"
+      },
+      {
+        "id": "gr-auto-maintenance",
+        "mode": "auto",
+        "trigger": "Semanal · Qua 06h30",
+        "autoKind": "Ação Agendada",
+        "title": "Radar de Manutenção de Máquinas, Irrigação e Câmara Fria",
+        "timeSaved": "20 min/sem",
+        "apps": ["gmail", "calendar", "drive"],
+        "summary": "Acompanha pedidos de peças, orçamentos de oficina, alertas de bombas de irrigação e revisões de câmara fria entre Gmail, Agenda e Drive.",
+        "template": "Toda quarta-feira às 6h30, revise o @Gmail dos últimos 7 dias para pedidos de peças, orçamentos mecânicos, alertas de irrigação ou {keyword}. Cruze com o histórico de manutenção no @Google Drive e liste revisões atrasadas ou visitas técnicas agendadas no @Google Calendar.",
+        "vars": {
+          "keyword": "trator OR irrigação OR câmara fria OR peças OR calibração"
+        },
+        "simSteps": [
+          "Varre Gmail por peças e orçamentos mecânicos",
+          "Cruza com histórico de máquinas no Drive",
+          "Sincroniza visitas técnicas na Agenda"
+        ],
+        "simOutput": "Radar de Manutenção:\n• Trator #2 revisão 500h agendada Sex 08h00\n• Válvula solenoide de gotejo em pedido (chega Ter)\n• Inspeção do compressor da Câmara Fria #1 na próxima semana"
+      },
+      {
+        "id": "gr-auto-seasonal",
+        "mode": "auto",
+        "trigger": "Mensal · 1ª Seg 08h00",
+        "autoKind": "Ação Agendada",
+        "title": "Revisão Mensal de Custos de Insumos, Produtividade e Safra",
+        "timeSaved": "35 min/mês",
+        "apps": ["drive", "gmail", "calendar"],
+        "summary": "Analisa 30 dias de variações de preço de insumos, frete, retorno de compradores e marcos da safra para proteger a rentabilidade.",
+        "template": "Na 1ª segunda-feira de cada mês às 8h00, revise os últimos 30 dias de cotações de insumos, notas de frete e retorno de clientes no @Gmail sobre {keyword}, compare com planilhas da safra no @Google Drive e liste os próximos marcos de plantio, manejo ou colheita no @Google Calendar.",
+        "vars": {
+          "keyword": "fertilizante OR frete OR produtividade OR previsão OR contrato"
+        },
+        "simSteps": [
+          "Audita 30 dias de variação de insumos e frete",
+          "Compara com planilhas de safra no Drive",
+          "Mapeia marcos do próximo mês na Agenda"
+        ],
+        "simOutput": "Revisão Mensal da Safra:\n• Adubo subiu 8% no mês — avaliar compra antecipada\n• Talhão 5 operando +11% acima da estimativa\n• 3 marcos de manejo agendados no Calendar"
+      },
+      {
+        "id": "gr-man-audit-pack",
+        "mode": "manual",
+        "title": "Dossiê Instantâneo de Rastreabilidade e Aplicações por Talhão",
+        "timeSaved": "45 min",
+        "apps": ["drive", "gmail"],
+        "summary": "Reúne todas as recomendações agronômicas, lotes de defensivos, FISPQ e registros de aplicação de um talhão para responder auditorias em minutos.",
+        "template": "Pesquise no @Google Drive e no @Gmail todos os registros de pulverização, receituários agronômicos, números de lote, FISPQ e períodos de carência referentes ao {block} nos últimos {window}. Organize em ordem cronológica como checklist pronto para auditoria e sinalize campos faltantes.",
+        "vars": {
+          "block": "Talhão 4",
+          "window": "90 dias"
+        },
+        "simSteps": [
+          "Busca registros de aplicação do talhão no Drive",
+          "Cruza receituários e lotes no Gmail",
+          "Monta checklist cronológico para auditoria"
+        ],
+        "simOutput": "Dossiê Talhão 4:\n• 6 aplicações conciliadas com produto, dose e aplicador\n• Todas as carências respeitadas antes da colheita\n• 1 número de lote pendente sinalizado"
+      },
+      {
+        "id": "gr-man-quote-compare",
+        "mode": "manual",
+        "title": "Comparar Cotações de Fertilizantes, Defensivos e Embalagens",
+        "timeSaved": "25 min",
+        "apps": ["gmail", "drive"],
+        "summary": "Encontra todas as cotações recentes no Gmail e preços históricos no Drive para qualquer insumo agrícola e gera uma tabela comparativa.",
+        "template": "Pesquise no @Gmail cotações recentes de fornecedores e no @Google Drive os preços da safra anterior para {input_item}. Monte uma tabela comparativa com fornecedor, preço unitário, pedido mínimo, frete, prazo de entrega e variação % em relação à última safra.",
+        "vars": {
+          "input_item": "adubo NPK OR caixas de papelão 10kg"
+        },
+        "simSteps": [
+          "Localiza cotações recentes no Gmail",
+          "Compara com preços da safra anterior no Drive",
+          "Monta tabela comparativa de custo total"
+        ],
+        "simOutput": "Comparativo de Insumos:\n• Fornecedor A: R$ 3.420/t + frete grátis (3 dias)\n• Fornecedor B: R$ 3.310/t + R$ 190/t frete (7 dias)\n• Melhor custo posto fazenda: Fornecedor A (-3,1%)"
+      },
+      {
+        "id": "gr-man-buyer-update",
+        "mode": "manual",
+        "title": "Redigir Boletim Semanal de Disponibilidade e Colheita",
+        "timeSaved": "20 min",
+        "apps": ["drive", "calendar", "gmail"],
+        "summary": "Combina previsões de colheita no Drive, datas na Agenda e e-mails anteriores para redigir um boletim semanal claro para compradores e atacadistas.",
+        "template": "Revise minhas notas mais recentes de previsão de colheita no @Google Drive, as datas de colheita e expedição no @Google Calendar e os e-mails da última semana no @Gmail. Redija um e-mail objetivo de disponibilidade semanal para {buyer_group} informando volumes estimados, calibre/qualidade e horário de corte de pedidos.",
+        "vars": {
+          "buyer_group": "compradores e atacadistas"
+        },
+        "simSteps": [
+          "Lê previsão de colheita e calibre no Drive",
+          "Confere datas de expedição na Agenda",
+          "Redige boletim pronto para envio"
+        ],
+        "simOutput": "Rascunho Pronto para Compradores:\n• Volume previsto: 42 paletes Classe 1, 10 paletes Classe 2\n• Destaque para calibre e padrão de qualidade\n• Corte de pedidos: Qui 15h00 para embarque Sex"
       }
     ]
   }
