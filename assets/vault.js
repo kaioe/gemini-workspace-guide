@@ -742,10 +742,41 @@ function syncAdvisorySection() {
   });
 }
 
+const FONT_SIZE_KEY = 'gemini_playbook_font_size';
+
+function applyFontSize(size) {
+  const valid = ['sm', 'md', 'lg'].includes(size) ? size : 'md';
+  const root = document.documentElement;
+  root.classList.remove('font-size-sm', 'font-size-md', 'font-size-lg');
+  root.classList.add(`font-size-${valid}`);
+  try { localStorage.setItem(FONT_SIZE_KEY, valid); } catch {}
+  document.querySelectorAll('.font-size-btn').forEach((btn) => {
+    const active = btn.dataset.fontSize === valid;
+    const sizeCls = btn.dataset.fontSize === 'sm' ? 'text-[10px]' : btn.dataset.fontSize === 'lg' ? 'text-[12.5px]' : 'text-[11px]';
+    btn.className = `font-size-btn px-2 py-0.5 rounded-full ${sizeCls} font-semibold leading-tight transition ${
+      active ? 'gemini-gradient' : 'text-slate-400 hover:text-white'
+    }`;
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function initFontSizeController() {
+  let saved = 'md';
+  try { saved = localStorage.getItem(FONT_SIZE_KEY) || 'md'; } catch {}
+  applyFontSize(saved);
+  document.querySelectorAll('.font-size-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      applyFontSize(btn.dataset.fontSize);
+    });
+  });
+}
+
 // =========================================================================
 // UI SYNC & RENDERING
 // =========================================================================
 function syncAuthCopy() {
+  const isPt = window.__appBridge?.state?.lang === 'pt';
   const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
   set('auth-modal-eyebrow', ct('personalVault'));
   set('auth-modal-title', currentUser ? ct('authTitleIn') : ct('authTitleOut'));
@@ -760,6 +791,7 @@ function syncAuthCopy() {
   set('stack-share-link-label', ct('shareLink'));
   set('builder-saved-title', ct('savedBuilderTitle'));
   set('builder-saved-sub', ct('savedBuilderSub'));
+  set('menu-font-size-label', isPt ? 'Tamanho' : 'Text Size');
   syncAdvisorySection();
 }
 
@@ -1548,4 +1580,5 @@ if (window.__appBridge) {
 } else {
   window.addEventListener('app-bridge-ready', wireUiInteractions, { once: true });
 }
+initFontSizeController();
 initFirebase();
