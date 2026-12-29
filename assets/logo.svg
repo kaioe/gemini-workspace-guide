@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none" role="img" aria-label="Gemini Workspace Automation Guide Logo">
+  <defs>
+    <linearGradient id="bgGrad" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#191815" />
+      <stop offset="100%" stop-color="#0B0B0C" />
+    </linearGradient>
+    <linearGradient id="goldLight" x1="24" y1="20" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5E1B8" />
+      <stop offset="100%" stop-color="#D7B274" />
+    </linearGradient>
+    <linearGradient id="goldDark" x1="24" y1="20" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C29857" />
+      <stop offset="100%" stop-color="#8F6930" />
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EBD4A4" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#CFA86A" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#A67E42" stop-opacity="0.8" />
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian Rounded Crest -->
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="2.5" />
+
+  <!-- Segmented Orbital Automation Ring -->
+  <circle cx="64" cy="64" r="38" stroke="url(#goldLight)" stroke-width="2.4" stroke-dasharray="28 8 30 8 28 8 30 8 28 8 30 8" stroke-linecap="round" opacity="0.92" />
+
+  <!-- Three Workspace Satellite Nodes (Gmail, Calendar, Drive) -->
+  <circle cx="64" cy="26" r="5.2" fill="url(#goldLight)" stroke="#0B0B0C" stroke-width="2" />
+  <circle cx="96.9" cy="83" r="5.2" fill="url(#goldLight)" stroke="#0B0B0C" stroke-width="2" />
+  <circle cx="31.1" cy="83" r="5.2" fill="url(#goldLight)" stroke="#0B0B0C" stroke-width="2" />
+
+  <!-- Faceted Architectural 4-Point Gemini Star -->
+  <!-- Top point -->
+  <polygon points="64,34 64,64 56,56" fill="url(#goldLight)" />
+  <polygon points="64,34 72,56 64,64" fill="url(#goldDark)" />
+  <!-- Right point -->
+  <polygon points="94,64 64,64 72,56" fill="url(#goldLight)" />
+  <polygon points="94,64 72,72 64,64" fill="url(#goldDark)" />
+  <!-- Bottom point -->
+  <polygon points="64,94 64,64 72,72" fill="url(#goldLight)" />
+  <polygon points="64,94 56,72 64,64" fill="url(#goldDark)" />
+  <!-- Left point -->
+  <polygon points="34,64 64,64 56,72" fill="url(#goldLight)" />
+  <polygon points="34,64 56,56 64,64" fill="url(#goldDark)" />
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 128" width="520" height="128" fill="none" role="img" aria-label="Gemini Workspace Automation Guide">
+  <defs>
+    <linearGradient id="bgGradH" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1C1A17" />
+      <stop offset="100%" stop-color="#0B0B0C" />
+    </linearGradient>
+    <linearGradient id="goldGradH" x1="20" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2DCAD" />
+      <stop offset="50%" stop-color="#CFA86A" />
+      <stop offset="100%" stop-color="#9A7238" />
+    </linearGradient>
+    <linearGradient id="goldRingH" x1="16" y1="24" x2="112" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EAD2A1" stop-opacity="0.9" />
+      <stop offset="50%" stop-color="#CFA86A" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#9A7238" stop-opacity="0.85" />
+    </linearGradient>
+    <linearGradient id="borderGradH" x1="8" y1="8" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EBD4A4" stop-opacity="0.65" />
+      <stop offset="50%" stop-color="#CFA86A" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#9A7238" stop-opacity="0.55" />
+    </linearGradient>
+  </defs>
+
+  <!-- Emblem -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bgGradH)" stroke="url(#borderGradH)" stroke-width="2.5" />
+  <rect x="10" y="10" width="108" height="108" rx="22" stroke="#F5ECDA" stroke-opacity="0.06" stroke-width="1" />
+  <circle cx="64" cy="64" r="36" stroke="url(#goldRingH)" stroke-width="2" stroke-dasharray="62 12 62 12 62 12" stroke-linecap="round" />
+  <circle cx="64" cy="64" r="24" stroke="#DEC08D" stroke-opacity="0.16" stroke-width="1" />
+  <circle cx="64" cy="28" r="4.5" fill="#0E0D0C" stroke="url(#goldGradH)" stroke-width="2.2" />
+  <circle cx="95.2" cy="82" r="4.5" fill="#0E0D0C" stroke="url(#goldGradH)" stroke-width="2.2" />
+  <circle cx="32.8" cy="82" r="4.5" fill="#0E0D0C" stroke="url(#goldGradH)" stroke-width="2.2" />
+  <path d="M64 38C65.6 52.8 75.2 62.4 90 64C75.2 65.6 65.6 75.2 64 90C62.4 75.2 52.8 65.6 38 64C52.8 62.4 62.4 52.8 64 38Z" fill="url(#goldGradH)" />
+  <circle cx="64" cy="64" r="3.2" fill="#0E0D0C" />
+
+  <!-- Editorial Wordmark -->
+  <text x="154" y="58" fill="#F2EFE9" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="600" letter-spacing="-0.4">Gemini Workspace</text>
+  <line x1="154" y1="73" x2="184" y2="73" stroke="#CFA86A" stroke-width="1.5" />
+  <text x="194" y="78" fill="#DEC08D" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" letter-spacing="3.2">AUTOMATION GUIDE</text>
+</svg>

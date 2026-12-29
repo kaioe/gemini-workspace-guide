@@ -19,7 +19,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Gemini Guide" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E0D0B' stroke='%23D4AF72' stroke-width='2.5'/%3E%3Cpath d='M32 14l4.2 13.8L50 32l-13.8 4.2L32 50l-4.2-13.8L14 32l13.8-4.2z' fill='%23DEC08D'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -89,9 +89,7 @@
   <header id="app-header" class="hidden sticky top-0 z-40 glass-strong border-x-0 border-t-0 px-4 sm:px-6 lg:px-8 py-3">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-9 h-9 rounded-xl brand-monogram flex items-center justify-center shrink-0">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </div>
+        <img src="assets/logo.svg" alt="Gemini Workspace Automation Guide" class="w-9 h-9 rounded-xl shrink-0 shadow-md" />
         <div class="min-w-0">
           <button id="change-profession-btn" type="button" class="flex items-center gap-1.5 text-sm font-semibold tracking-tight text-white hover:text-indigo-200 transition truncate max-w-[190px] sm:max-w-sm">
             <span id="header-profession-label" class="truncate">Profession</span>
@@ -164,9 +162,7 @@
     <!-- Top Utility Bar -->
     <div class="flex items-center justify-between gap-3 mb-5 sm:mb-8">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl brand-monogram flex items-center justify-center shrink-0">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-        </div>
+        <img src="assets/logo.svg" alt="Gemini Workspace Automation Guide" class="w-9 h-9 rounded-xl shrink-0 shadow-md" />
         <div class="flex flex-col">
           <span class="text-sm font-semibold tracking-tight text-white whitespace-nowrap leading-none">Gemini Workspace</span>
           <span class="text-[10px] uppercase tracking-[0.18em] text-slate-400 mt-1">Executive Playbook</span>
