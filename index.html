@@ -7,7 +7,7 @@
   <meta name="description" content="Interactive bilingual playbook for connecting Google Gemini with Gmail, Google Calendar, and Google Drive." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Gemini × Google Workspace — Executive Playbook" />
-  <meta property="og:description" content="Interactive bilingual playbook with 14 tailored professions, Auto-Pilot prompts, Setup Wizard, Prompt Builder, and Cloud Prompt Vault." />
+  <meta property="og:description" content="Interactive bilingual playbook with 15 tailored professions, Auto-Pilot prompts, Setup Wizard, Prompt Builder, and Cloud Prompt Vault." />
   <meta property="og:image" content="https://automation-ai-guide.cloud.run/assets/hero.jpg" />
   <meta property="og:url" content="https://automation-ai-guide.cloud.run/" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -1281,7 +1281,8 @@
       { id: 'architecture', name: { en: 'Architects', pt: 'Arquitetos' }, subtitle: { en: 'Design & Projects', pt: 'Projetos e Obras' }, icon: 'compass', accent: 'from-stone-500/25 to-slate-500/10 border-stone-400/30' },
       { id: 'consulting', name: { en: 'Consultants', pt: 'Consultores' }, subtitle: { en: 'Strategy & Advisory', pt: 'Estratégia e Gestão' }, icon: 'briefcase', accent: 'from-indigo-500/25 to-violet-500/10 border-indigo-400/30' },
       { id: 'freelance', name: { en: 'Freelancers', pt: 'Autônomos' }, subtitle: { en: 'Solo & Independent', pt: 'Projetos e Clientes' }, icon: 'user-check', accent: 'from-emerald-500/25 to-lime-500/10 border-emerald-400/30' },
-      { id: 'growers', name: { en: 'Growers', pt: 'Produtores Rurais' }, subtitle: { en: 'Farms & Horticulture', pt: 'Agronegócio e Lavoura' }, icon: 'sprout', accent: 'from-emerald-500/25 to-lime-500/10 border-emerald-400/30' }
+      { id: 'growers', name: { en: 'Growers', pt: 'Produtores Rurais' }, subtitle: { en: 'Farms & Horticulture', pt: 'Agronegócio e Lavoura' }, icon: 'sprout', accent: 'from-emerald-500/25 to-lime-500/10 border-emerald-400/30' },
+      { id: 'indoorgrowers', name: { en: 'Indoor Growers', pt: 'Cultivo Indoor' }, subtitle: { en: 'CEA, Hydro & Greenhouses', pt: 'Estufas e Hidroponia' }, icon: 'leaf', accent: 'from-teal-500/25 to-emerald-500/10 border-teal-400/30' }
     ];
 
     // =========================================================================
@@ -8868,6 +8869,480 @@
           "Redige boletim pronto para envio"
         ],
         "simOutput": "Rascunho Pronto para Compradores:\n• Volume previsto: 42 paletes Classe 1, 10 paletes Classe 2\n• Destaque para calibre e padrão de qualidade\n• Corte de pedidos: Qui 15h00 para embarque Sex"
+      }
+    ]
+  },
+  "indoorgrowers": {
+    "en": [
+      {
+        "id": "ig-auto-climate",
+        "mode": "auto",
+        "trigger": "Daily · 6:00 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Morning Climate, VPD & Overnight Alarm Briefing",
+        "timeSaved": "20 min/day",
+        "apps": ["gmail", "calendar", "drive"],
+        "summary": "Reviews overnight controller/sensor alarm emails (temp, RH, VPD drift, CO₂, HVAC), links today's room tasks on Calendar, and checks target setpoints in Drive.",
+        "template": "Every day at 6:00 AM, scan @Gmail from the last 12 hours for environmental controller alerts, VPD/humidity spikes, CO₂ warnings, or {keyword}. Compare flagged zones against my room setpoint sheet in @Google Drive and align urgent checks with today's grow-room schedule on @Google Calendar.",
+        "vars": {
+          "keyword": "alarm OR VPD OR humidity OR CO2 OR HVAC"
+        },
+        "simSteps": [
+          "Scans overnight controller alarm emails",
+          "Checks target VPD/RH setpoints in Drive",
+          "Aligns room checks with today's Calendar"
+        ],
+        "simOutput": "Morning Climate Briefing:\n• Bay 2: Overnight RH peaked at 84% (VPD 0.35 kPa — inspect dehumidifier)\n• Propagation Room: Temp stable at 23.5°C\n• 09:00 AM HVAC filter check on Calendar"
+      },
+      {
+        "id": "ig-auto-fertigation",
+        "mode": "auto",
+        "trigger": "Daily · 7:00 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Daily Fertigation, EC/pH & Nutrient Tank Check",
+        "timeSaved": "15 min/day",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Flags dosing-system alerts, water-lab/RO filter notices, and nutrient restock emails against EC/pH recipe targets in Drive and calibration dates on Calendar.",
+        "template": "Every day at 7:00 AM, scan @Gmail from the last 24 hours for fertigation doser alerts, water-analysis labs, RO filter updates, or {keyword}. Cross-check against my EC/pH nutrient recipe sheet in @Google Drive and flag tank refills or probe calibrations due on @Google Calendar.",
+        "vars": {
+          "keyword": "EC OR pH OR fertigation OR nutrient OR RO filter"
+        },
+        "simSteps": [
+          "Scans Gmail for dosing & water-lab alerts",
+          "Cross-checks EC/pH targets in Drive",
+          "Flags probe calibrations & tank refills"
+        ],
+        "simOutput": "Fertigation & Water Check:\n• Tank B pH drifted +0.4 overnight — check acid injector\n• RO permeate conductivity lab passed\n• pH probe 2-point calibration due tomorrow"
+      },
+      {
+        "id": "ig-auto-seeding",
+        "mode": "auto",
+        "trigger": "Weekdays · 6:30 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Daily Seeding, Germination & Tray-Turn Schedule",
+        "timeSaved": "20 min/day",
+        "apps": ["calendar", "drive", "gmail"],
+        "summary": "Syncs today's sowing, blackout/germination chamber moves, transplanting, and harvest-to-replant tray turns with crop-cycle sheets in Drive and seed/substrate deliveries in Gmail.",
+        "template": "Every weekday at 6:30 AM, review today's @Google Calendar for seeding runs, germination-chamber transfers, transplanting, and harvest turns, link the matching crop-cycle sheet in @Google Drive, and check @Gmail for any seed, plug, or {keyword} delivery updates.",
+        "vars": {
+          "keyword": "seed OR substrate OR coco coir OR rockwool OR trays"
+        },
+        "simSteps": [
+          "Checks today's seeding & chamber-move Calendar",
+          "Links active crop-cycle sheets from Drive",
+          "Flags incoming seed & substrate shipments"
+        ],
+        "simOutput": "Daily Crop-Turn Schedule:\n• 07:30 AM: Sow 60 trays Basil & Arugula (Rack 3)\n• 10:00 AM: Move Batch #42 from germination to LED Tier 2\n• Coco-coir pallet delivery confirmed for 1:30 PM"
+      },
+      {
+        "id": "ig-auto-orders",
+        "mode": "auto",
+        "trigger": "Daily · 8:00 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Chef, Grocer & Standing-Order Fulfillment Digest",
+        "timeSaved": "25 min/day",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Consolidates daily restaurant, specialty grocer, and distributor order adjustments against living-tray/harvest inventory in Drive and cold-van delivery routes on Calendar.",
+        "template": "Every day at 8:00 AM, scan @Gmail from the last 24 hours for standing-order changes, chef requests, or {keyword}. Extract customer, variety, pack format (living trays, clamshells, punnets), and delivery window, cross-check harvest inventory in @Google Drive, and align with today's cold-van runs on @Google Calendar.",
+        "vars": {
+          "keyword": "standing order OR microgreens OR clamshell OR delivery OR chef"
+        },
+        "simSteps": [
+          "Extracts chef & grocer order updates from Gmail",
+          "Compares against Drive harvest inventory",
+          "Syncs cutoffs with Calendar van routes"
+        ],
+        "simOutput": "Daily Fulfillment Digest:\n• Bistro Luna: +6 trays pea shoots added for tomorrow AM\n• Organic Grocer Co: 120 clamshells butter lettuce confirmed\n• Cold-van Route 1 departure: 11:30 AM"
+      },
+      {
+        "id": "ig-auto-ipm",
+        "mode": "auto",
+        "trigger": "Weekly · Tue 8:00 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Weekly IPM Scouting & Biocontrol Release Tracker",
+        "timeSaved": "25 min/week",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Tracks beneficial-insect (biocontrol) shipping confirmations and pest scouting notes (thrips, aphids, fungus gnats, Botrytis) against room IPM logs in Drive and release dates on Calendar.",
+        "template": "Every Tuesday at 8:00 AM, scan @Gmail from the past 7 days for beneficial-insect deliveries, biocontrol supplier advisories, or {keyword}. Cross-check room scouting logs in @Google Drive and verify scheduled biocontrol releases and sticky-trap counts on @Google Calendar.",
+        "vars": {
+          "keyword": "biocontrol OR predatory mites OR thrips OR fungus gnats OR IPM"
+        },
+        "simSteps": [
+          "Tracks biocontrol shipments & advisories in Gmail",
+          "Cross-checks room IPM scouting sheets in Drive",
+          "Syncs release & trap-count dates on Calendar"
+        ],
+        "simOutput": "Weekly IPM & Biocontrol:\n• Amblyseius cucumeris sachets arriving Wed 9:00 AM\n• Zone 4 sticky traps: slight fungus gnat uptick flagged\n• Friday sticky-trap count scheduled on Calendar"
+      },
+      {
+        "id": "ig-auto-att-utilities",
+        "mode": "auto",
+        "trigger": "Daily · 8:30 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Energy Tariff, CO₂ & Consumables Invoice Scanner",
+        "timeSaved": "15 min/day",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Scans emails and PDF attachments for high-draw electricity bills (LED/HVAC), CO₂ refills, substrate, clamshell packaging, and nutrient salt invoices, drafting due-date reminders.",
+        "template": "Every day at 8:30 AM, scan @Gmail messages and PDF attachments from the last 24 hours for electricity bills, CO₂ cylinder refills, packaging, or {keyword}. Extract vendor, category (energy, CO₂, substrate, nutrients, packaging), amount, and due date, compare against my facility budget in @Google Drive, and draft @Google Calendar payment reminders.",
+        "vars": {
+          "keyword": "electricity OR tariff OR CO2 cylinder OR clamshells OR nutrients"
+        },
+        "simSteps": [
+          "Scans last 24h Gmail + PDF attachments",
+          "Categorizes power, CO₂ & consumables bills",
+          "Prepares Calendar payment reminders"
+        ],
+        "simOutput": "Facility Invoices Found:\n• Commercial Power Bill: $3,480 due in 12 days (+7% peak draw)\n• Gas Supplier (CO₂ Refill): $420 due in 14 days\n• Recyclable Clamshells: $1,190 due in 9 days"
+      },
+      {
+        "id": "ig-auto-haccp",
+        "mode": "auto",
+        "trigger": "Weekly · Fri 1:30 PM",
+        "autoKind": "Scheduled Action",
+        "title": "Weekly HACCP, Recirculated Water & Sanitation Audit",
+        "timeSaved": "30 min/week",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Checks water microbiology lab reports, UV/ozone sterilizer alerts, and food-safety notices against HACCP/Freshcare sanitation logs in Drive and upcoming audit dates.",
+        "template": "Every Friday at 1:30 PM, review @Gmail from the past 7 days for water microbiology results, UV/ozone sanitation alerts, or {keyword}. Cross-check against my HACCP and tray-washing logs in @Google Drive, flag missing sanitation sign-offs, and confirm audit dates on @Google Calendar.",
+        "vars": {
+          "keyword": "HACCP OR E. coli OR water lab OR UV sterilizer OR sanitation"
+        },
+        "simSteps": [
+          "Reviews 7 days of water-lab & sanitation emails",
+          "Cross-checks Drive HACCP & wash-line logs",
+          "Flags missing sign-offs & audit deadlines"
+        ],
+        "simOutput": "HACCP & Sanitation Check:\n• Recirculation loop micro-test: Clear (zero pathogens)\n• Missing: Tray-washer sanitizer log for Wed shift\n• Quarterly Freshcare/HACCP review in 19 days"
+      },
+      {
+        "id": "ig-auto-calibration",
+        "mode": "auto",
+        "trigger": "Weekly · Wed 7:30 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Sensor Calibration, Dosatron & HVAC Maintenance Radar",
+        "timeSaved": "20 min/week",
+        "apps": ["gmail", "calendar", "drive"],
+        "summary": "Tracks pH/EC probe calibration schedules, hygrometer salt tests, LED driver replacements, and chiller/dehumidifier service visits across Gmail, Calendar, and Drive.",
+        "template": "Every Wednesday at 7:30 AM, scan @Gmail from the past 7 days for sensor calibration reminders, LED driver warranties, HVAC/chiller quotes, or {keyword}. Cross-check equipment logs in @Google Drive and list upcoming technician visits or overdue calibrations on @Google Calendar.",
+        "vars": {
+          "keyword": "calibration OR Dosatron OR chiller OR dehumidifier OR LED driver"
+        },
+        "simSteps": [
+          "Scans Gmail for sensor & HVAC service emails",
+          "Cross-checks Drive facility maintenance logs",
+          "Syncs calibration & tech visits on Calendar"
+        ],
+        "simOutput": "Facility Maintenance Radar:\n• Dosatron #2 seal kit due for replacement\n• Bay 1 hygrometer calibration check scheduled Fri\n• Chiller technician confirmed Tue 10:00 AM"
+      },
+      {
+        "id": "ig-auto-yield-energy",
+        "mode": "auto",
+        "trigger": "Monthly · 1st Mon 9:00 AM",
+        "autoKind": "Scheduled Action",
+        "title": "Monthly Yield-per-m² & Energy Cost (kWh/kg) Review",
+        "timeSaved": "35 min/month",
+        "apps": ["drive", "gmail", "calendar"],
+        "summary": "Compares 30 days of electricity bills, seed/substrate spend, and customer shelf-life feedback against yield-per-rack/m² logs in Drive to optimize unit economics.",
+        "template": "On the 1st Monday of each month at 9:00 AM, review the past 30 days of electricity statements, consumables invoices, and buyer quality feedback in @Gmail matching {keyword}, compare against yield-per-m² logs in @Google Drive, and flag kWh/kg trends and next month's crop-plan milestones on @Google Calendar.",
+        "vars": {
+          "keyword": "electricity OR yield OR shelf life OR kWh OR substrate"
+        },
+        "simSteps": [
+          "Reviews 30 days of power & consumables costs",
+          "Cross-checks yield-per-m² logs in Drive",
+          "Highlights kWh/kg & crop-plan milestones"
+        ],
+        "simOutput": "Monthly CEA Unit Economics:\n• Off-peak LED shift cut energy cost per kg by 11%\n• Genovese Basil yield up +8% on Rack 2\n• Next month: Trial 2 new butterhead cultivars (Calendar set)"
+      },
+      {
+        "id": "ig-man-batch-trace",
+        "mode": "manual",
+        "title": "Instant Lot Traceability & Water/Sanitation Audit Pack",
+        "timeSaved": "40 min",
+        "apps": ["drive", "gmail"],
+        "summary": "Pulls seed-lot certificates, media supplier docs, water-lab emails, and room harvest logs for any lot code to answer HACCP or retail buyer audits in minutes.",
+        "template": "Search @Google Drive and @Gmail for all seed-lot certificates, substrate supplier records, recirculated water test results, and harvest/pack logs tied to {batch_id}. Organize chronologically into an audit-ready CEA traceability pack and flag any missing records.",
+        "vars": {
+          "batch_id": "Batch #2026-042"
+        },
+        "simSteps": [
+          "Pulls seed-lot & substrate certs from Drive",
+          "Matches water-lab & supplier emails in Gmail",
+          "Builds chronological HACCP traceability pack"
+        ],
+        "simOutput": "Traceability Pack (Batch #2026-042):\n• Seed lot COA & coir supplier batch matched\n• Water micro-test & pack-room temp logs complete\n• Ready for 24h buyer/auditor export"
+      },
+      {
+        "id": "ig-man-recipe-audit",
+        "mode": "manual",
+        "title": "Compare Crop Recipe, VPD & EC/pH Performance Notes",
+        "timeSaved": "30 min",
+        "apps": ["drive", "gmail"],
+        "summary": "Searches Drive grow logs and Gmail team/consultant threads for a specific cultivar to identify which VPD, DLI, and EC/pH settings delivered top yield and shelf life.",
+        "template": "Search @Google Drive grow logs and @Gmail team or consultant notes for {crop_variety}. Summarize which temperature, VPD, DLI (lighting photoperiod), and EC/pH settings produced the highest yield per tray, lowest tip-burn/mildew, and longest customer shelf life.",
+        "vars": {
+          "crop_variety": "Genovese Basil OR Butterhead Lettuce"
+        },
+        "simSteps": [
+          "Scans Drive grow-room recipe logs",
+          "Extracts cultivar notes from Gmail threads",
+          "Ranks best-performing VPD/EC/DLI settings"
+        ],
+        "simOutput": "Cultivar Recipe Summary:\n• Optimal VPD: 0.9–1.1 kPa (zero tip-burn)\n• Target EC 1.6 / pH 5.8 gave +12% fresh weight\n• Recommended DLI: 14 mol/m²/day"
+      },
+      {
+        "id": "ig-man-standing-orders",
+        "mode": "manual",
+        "title": "Draft Weekly Fresh Harvest & Standing-Order Update",
+        "timeSaved": "20 min",
+        "apps": ["drive", "calendar", "gmail"],
+        "summary": "Combines room harvest projections in Drive, delivery routes on Calendar, and recent chef/grocer emails to draft a crisp weekly cut-to-order availability email.",
+        "template": "Review my room harvest projections in @Google Drive, cold-van delivery routes on @Google Calendar, and last week's buyer emails in @Gmail. Draft a concise, high-end weekly availability email for {customer_segment} covering living-tray/cut varieties, new trial crops, and order cutoff times.",
+        "vars": {
+          "customer_segment": "local chefs and specialty grocers"
+        },
+        "simSteps": [
+          "Reads room harvest projections from Drive",
+          "Checks delivery route windows on Calendar",
+          "Drafts polished customer availability email"
+        ],
+        "simOutput": "Draft Ready for Chefs & Grocers:\n• Harvested to order: Micro-coriander, Red-vein sorrel, Living basil\n• Limited trial: Wasabi mustard greens (15 trays)\n• Order cutoff: Tue & Thu 2:00 PM for next-morning chilled delivery"
+      }
+    ],
+    "pt": [
+      {
+        "id": "ig-auto-climate",
+        "mode": "auto",
+        "trigger": "Diário · 06h00",
+        "autoKind": "Ação Agendada",
+        "title": "Briefing Matinal de Clima, VPD e Alarmes Noturnos",
+        "timeSaved": "20 min/dia",
+        "apps": ["gmail", "calendar", "drive"],
+        "summary": "Revisa e-mails de alarmes de controladores/sensores da madrugada (temperatura, umidade, VPD, CO₂, climatização), cruza setpoints no Drive e agenda checagens.",
+        "template": "Todos os dias às 6h00, analise o @Gmail das últimas 12 horas em busca de alertas de controladores ambientais, picos de VPD/umidade, avisos de CO₂ ou {keyword}. Compare as salas sinalizadas com minha tabela de setpoints no @Google Drive e alinhe verificações urgentes na agenda de hoje no @Google Calendar.",
+        "vars": {
+          "keyword": "alarme OR VPD OR umidade OR CO2 OR climatização"
+        },
+        "simSteps": [
+          "Lê alertas noturnos de controladores no Gmail",
+          "Confere setpoints de VPD/UR no Drive",
+          "Alinha checagens com a Agenda do dia"
+        ],
+        "simOutput": "Briefing Climático:\n• Sala 2: UR atingiu 84% na madrugada (VPD 0,35 kPa — checar desumidificador)\n• Berçário: Temperatura estável em 23,5°C\n• 09h00: Troca de filtro HVAC na Agenda"
+      },
+      {
+        "id": "ig-auto-fertigation",
+        "mode": "auto",
+        "trigger": "Diário · 07h00",
+        "autoKind": "Ação Agendada",
+        "title": "Checagem Diária de Fertirrigação, EC/pH e Reservatórios",
+        "timeSaved": "15 min/dia",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Monitora alertas de dosadoras, laudos de água/osmose reversa e reposição de nutrientes contra receitas de EC/pH no Drive e calibrações na Agenda.",
+        "template": "Todos os dias às 7h00, verifique o @Gmail das últimas 24 horas para alertas de dosadoras de fertirrigação, laudos de água, filtros de osmose reversa ou {keyword}. Cruze com minha receita de EC/pH no @Google Drive e sinalize reposições de tanque ou calibrações de sonda no @Google Calendar.",
+        "vars": {
+          "keyword": "EC OR pH OR fertirrigação OR nutrientes OR osmose"
+        },
+        "simSteps": [
+          "Varre Gmail por alertas de dosagem e água",
+          "Cruza metas de EC/pH no Drive",
+          "Sinaliza calibrações de sonda e reposições"
+        ],
+        "simOutput": "Checagem de Fertirrigação:\n• Tanque B: pH subiu +0,4 à noite — revisar injetor de ácido\n• Laudo da osmose reversa aprovado\n• Calibração de 2 pontos da sonda de pH amanhã"
+      },
+      {
+        "id": "ig-auto-seeding",
+        "mode": "auto",
+        "trigger": "Dias úteis · 06h30",
+        "autoKind": "Ação Agendada",
+        "title": "Cronograma Diário de Semeadura, Germinação e Giro de Bandejas",
+        "timeSaved": "20 min/dia",
+        "apps": ["calendar", "drive", "gmail"],
+        "summary": "Sincroniza semeaduras, saídas da câmara de germinação, transplantes e giro de bandejas na Agenda com planilhas de ciclo no Drive e entregas de sementes/substrato no Gmail.",
+        "template": "Todos os dias úteis às 6h30, revise o @Google Calendar de hoje para semeaduras, transferências da câmara de germinação, transplantes e giros de colheita, vincule a planilha de ciclos no @Google Drive e verifique no @Gmail entregas de sementes, mudas ou {keyword}.",
+        "vars": {
+          "keyword": "semente OR substrato OR fibra de coco OR lã de rocha OR bandejas"
+        },
+        "simSteps": [
+          "Confere agenda de semeadura e germinação",
+          "Vincula planilhas de ciclo ativo no Drive",
+          "Verifica entregas de sementes e substrato"
+        ],
+        "simOutput": "Giro Diário de Produção:\n• 07h30: Semear 60 bandejas de Manjericão e Rúcula (Rack 3)\n• 10h00: Mover Lote #42 da germinação para LED Nível 2\n• Entrega de fibra de coco confirmada para 13h30"
+      },
+      {
+        "id": "ig-auto-orders",
+        "mode": "auto",
+        "trigger": "Diário · 08h00",
+        "autoKind": "Ação Agendada",
+        "title": "Resumo de Pedidos Recorrentes de Chefs, Empórios e Varejo",
+        "timeSaved": "25 min/dia",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Consolida pedidos recorrentes e ajustes de restaurantes, empórios e distribuidores contra o estoque vivo no Drive e rotas refrigeradas na Agenda.",
+        "template": "Todos os dias às 8h00, analise o @Gmail das últimas 24 horas para pedidos recorrentes, ajustes de chefs ou {keyword}. Extraia cliente, variedade, formato (bandeja viva, embalagem PET, maço) e janela de entrega, cruze com o estoque de colheita no @Google Drive e alinhe com as rotas refrigeradas no @Google Calendar.",
+        "vars": {
+          "keyword": "pedido recorrente OR microverdes OR embalagem OR entrega OR chef"
+        },
+        "simSteps": [
+          "Extrai pedidos de chefs e empórios no Gmail",
+          "Cruza com estoque de colheita no Drive",
+          "Sincroniza cortes com rotas na Agenda"
+        ],
+        "simOutput": "Pedidos do Dia:\n• Bistrô Luna: +6 bandejas de broto de ervilha para amanhã cedo\n• Empório Orgânico: 120 embalagens de alface confirmadas\n• Saída da van refrigerada Rota 1: 11h30"
+      },
+      {
+        "id": "ig-auto-ipm",
+        "mode": "auto",
+        "trigger": "Semanal · Ter 08h00",
+        "autoKind": "Ação Agendada",
+        "title": "Monitoramento Semanal de MIP e Liberação de Controle Biológico",
+        "timeSaved": "25 min/sem",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Acompanha entregas de inimigos naturais (biocontrole) e relatos de monitoramento (tripes, pulgões, fungus gnats, Botrytis) contra registros no Drive e agenda de liberações.",
+        "template": "Toda terça-feira às 8h00, verifique o @Gmail dos últimos 7 dias para entregas de controle biológico, orientações técnicas ou {keyword}. Cruze com os registros de monitoramento por sala no @Google Drive e confirme datas de liberação e contagem de armadilhas adesivas no @Google Calendar.",
+        "vars": {
+          "keyword": "controle biológico OR ácaro predador OR tripes OR fungus gnats OR MIP"
+        },
+        "simSteps": [
+          "Acompanha envios de controle biológico no Gmail",
+          "Cruza planilhas de monitoramento MIP no Drive",
+          "Sincroniza liberações e armadilhas na Agenda"
+        ],
+        "simOutput": "MIP e Controle Biológico:\n• Sachês de ácaros predadores chegam Qua 09h00\n• Zona 4: leve aumento de fungus gnats nas armadilhas\n• Contagem semanal de armadilhas agendada para Sex"
+      },
+      {
+        "id": "ig-auto-att-utilities",
+        "mode": "auto",
+        "trigger": "Diário · 08h30",
+        "autoKind": "Ação Agendada",
+        "title": "Leitor de Contas de Energia (LED/HVAC), CO₂ e Insumos",
+        "timeSaved": "15 min/dia",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Varre e-mails e anexos PDF de faturas de energia elétrica, recargas de CO₂, substratos, embalagens e sais nutrientes, preparando lembretes de vencimento na Agenda.",
+        "template": "Todos os dias às 8h30, verifique mensagens e anexos PDF no @Gmail das últimas 24 horas contendo faturas de energia, recargas de CO₂, embalagens ou {keyword}. Extraia fornecedor, categoria (energia, CO₂, substrato, nutrientes, embalagem), valor e vencimento, compare com o orçamento no @Google Drive e prepare lembretes no @Google Calendar.",
+        "vars": {
+          "keyword": "energia elétrica OR tarifa OR cilindro CO2 OR embalagem OR sais nutrientes"
+        },
+        "simSteps": [
+          "Varre últimas 24h de Gmail e anexos PDF",
+          "Classifica custos de energia, CO₂ e insumos",
+          "Prepara lembretes de pagamento na Agenda"
+        ],
+        "simOutput": "Contas da Operação:\n• Fatura Energia Comercial: R$ 11.800 vence em 12 dias (+7% ponta)\n• Fornecedor de Gás (CO₂): R$ 1.450 vence em 14 dias\n• Embalagens Recicláveis: R$ 3.900 vence em 9 dias"
+      },
+      {
+        "id": "ig-auto-haccp",
+        "mode": "auto",
+        "trigger": "Semanal · Sex 13h30",
+        "autoKind": "Ação Agendada",
+        "title": "Auditoria Semanal de APPCC, Água Recirculada e Higienização",
+        "timeSaved": "30 min/sem",
+        "apps": ["gmail", "drive", "calendar"],
+        "summary": "Confere laudos microbiológicos de água, alertas de UV/ozônio e avisos sanitários contra registros de higienização de bandejas no Drive e prazos na Agenda.",
+        "template": "Toda sexta-feira às 13h30, revise o @Gmail dos últimos 7 dias para laudos microbiológicos de água, alertas de esterilização UV/ozônio ou {keyword}. Cruze com os registros de APPCC e lavagem de bandejas no @Google Drive, sinalize assinaturas faltantes e confirme datas de auditoria no @Google Calendar.",
+        "vars": {
+          "keyword": "APPCC OR HACCP OR análise microbiológica OR UV OR higienização"
+        },
+        "simSteps": [
+          "Revisa 7 dias de laudos de água e higienização",
+          "Cruza logs de APPCC e lavagem no Drive",
+          "Aponta pendências e prazos de auditoria"
+        ],
+        "simOutput": "Auditoria APPCC e Água:\n• Laudo da água recirculada: Aprovado (zero patógenos)\n• Pendente: Registro de sanitizante da lavadora de Qua\n• Revisão trimestral APPCC em 19 dias"
+      },
+      {
+        "id": "ig-auto-calibration",
+        "mode": "auto",
+        "trigger": "Semanal · Qua 07h30",
+        "autoKind": "Ação Agendada",
+        "title": "Radar de Calibração de Sensores, Dosadoras e Climatização",
+        "timeSaved": "20 min/sem",
+        "apps": ["gmail", "calendar", "drive"],
+        "summary": "Acompanha calibrações de sondas de pH/EC, testes de higrômetro, garantias de drivers LED e manutenção de chillers/desumidificadores entre Gmail, Agenda e Drive.",
+        "template": "Toda quarta-feira às 7h30, analise o @Gmail dos últimos 7 dias para lembretes de calibração de sensores, garantias de drivers LED, orçamentos de chiller/HVAC ou {keyword}. Cruze com o log de equipamentos no @Google Drive e liste visitas técnicas ou calibrações atrasadas no @Google Calendar.",
+        "vars": {
+          "keyword": "calibração OR dosadora OR chiller OR desumidificador OR driver LED"
+        },
+        "simSteps": [
+          "Varre Gmail por serviços de sensores e HVAC",
+          "Cruza histórico de manutenção no Drive",
+          "Sincroniza calibrações e visitas na Agenda"
+        ],
+        "simOutput": "Radar de Equipamentos:\n• Kit de vedação da Dosadora #2 pronto para troca\n• Calibração do higrômetro da Sala 1 agendada Sex\n• Técnico de chiller confirmado Ter 10h00"
+      },
+      {
+        "id": "ig-auto-yield-energy",
+        "mode": "auto",
+        "trigger": "Mensal · 1ª Seg 09h00",
+        "autoKind": "Ação Agendada",
+        "title": "Revisão Mensal de Produtividade por m² e Custo Energético (kWh/kg)",
+        "timeSaved": "35 min/mês",
+        "apps": ["drive", "gmail", "calendar"],
+        "summary": "Compara 30 dias de faturas de energia, consumo de sementes/substrato e feedback de validade com registros de produtividade por m² no Drive.",
+        "template": "Na 1ª segunda-feira de cada mês às 9h00, revise os últimos 30 dias de contas de energia, notas de insumos e feedback de qualidade no @Gmail sobre {keyword}, compare com planilhas de rendimento por m² no @Google Drive e destaque a tendência de kWh/kg e marcos do próximo mês no @Google Calendar.",
+        "vars": {
+          "keyword": "energia OR produtividade OR validade OR kWh OR substrato"
+        },
+        "simSteps": [
+          "Revisa 30 dias de custos de energia e insumos",
+          "Cruza produtividade por m² no Drive",
+          "Mapeia tendência de kWh/kg e novos ciclos"
+        ],
+        "simOutput": "Economia Unitária Indoor:\n• Migrar LED para fora de ponta reduziu energia/kg em 11%\n• Rendimento de Manjericão +8% no Rack 2\n• Próximo mês: Teste de 2 novas cultivares (Agenda atualizada)"
+      },
+      {
+        "id": "ig-man-batch-trace",
+        "mode": "manual",
+        "title": "Dossiê Instantâneo de Rastreabilidade por Lote e Água",
+        "timeSaved": "40 min",
+        "apps": ["drive", "gmail"],
+        "summary": "Reúne certificados de lote de semente, registros de substrato, laudos de água recirculada e logs de colheita de um lote para responder auditorias em minutos.",
+        "template": "Pesquise no @Google Drive e no @Gmail todos os certificados de lote de sementes, documentos de fornecedores de substrato, laudos de água recirculada e registros de colheita/embalagem ligados ao {batch_id}. Organize cronologicamente em um dossiê pronto para auditoria APPCC e sinalize lacunas.",
+        "vars": {
+          "batch_id": "Lote #2026-042"
+        },
+        "simSteps": [
+          "Busca certificados de semente e substrato no Drive",
+          "Cruza laudos de água e fornecedores no Gmail",
+          "Monta dossiê cronológico APPCC"
+        ],
+        "simOutput": "Dossiê de Rastreabilidade (Lote #2026-042):\n• Certificado da semente e lote do substrato conciliados\n• Laudo microbiológico de água e sala de embalagem completos\n• Pronto para envio ao auditor/varejo"
+      },
+      {
+        "id": "ig-man-recipe-audit",
+        "mode": "manual",
+        "title": "Comparar Receitas de Cultivo, VPD e Desempenho de EC/pH",
+        "timeSaved": "30 min",
+        "apps": ["drive", "gmail"],
+        "summary": "Pesquisa logs de cultivo no Drive e anotações técnicas no Gmail para uma cultivar e identifica quais ajustes de VPD, fotoperíodo (DLI) e EC/pH deram maior rendimento.",
+        "template": "Pesquise nos logs de cultivo do @Google Drive e nas trocas técnicas no @Gmail tudo sobre {crop_variety}. Resuma quais combinações de temperatura, VPD, DLI (luz) e EC/pH geraram maior peso fresco por bandeja, menor incidência de queima de borda e maior vida de prateleira.",
+        "vars": {
+          "crop_variety": "Manjericão Genovês OR Alface Lisa"
+        },
+        "simSteps": [
+          "Analisa logs de receita de sala no Drive",
+          "Extrai notas técnicas da cultivar no Gmail",
+          "Ranqueia melhores parâmetros de VPD/EC/DLI"
+        ],
+        "simOutput": "Resumo de Receita da Cultivar:\n• VPD ideal: 0,9–1,1 kPa (zero queima de borda)\n• EC 1,6 / pH 5,8 gerou +12% de peso fresco\n• DLI recomendado: 14 mol/m²/dia"
+      },
+      {
+        "id": "ig-man-standing-orders",
+        "mode": "manual",
+        "title": "Redigir Boletim Semanal de Colheita Fresca e Pedidos Recorrentes",
+        "timeSaved": "20 min",
+        "apps": ["drive", "calendar", "gmail"],
+        "summary": "Combina projeções de colheita por sala no Drive, rotas refrigeradas na Agenda e e-mails de clientes para redigir um boletim semanal sob demanda.",
+        "template": "Revise minhas projeções de colheita por sala no @Google Drive, as rotas refrigeradas no @Google Calendar e os e-mails da última semana no @Gmail. Redija um boletim semanal elegante e objetivo para {customer_segment} destacando variedades vivas/colhidas sob demanda, lotes teste e horários de corte.",
+        "vars": {
+          "customer_segment": "chefs de cozinha e empórios locais"
+        },
+        "simSteps": [
+          "Lê projeção de colheita por sala no Drive",
+          "Confere janelas de entrega na Agenda",
+          "Redige e-mail pronto para envio"
+        ],
+        "simOutput": "Rascunho Pronto para Chefs e Empórios:\n• Colhido sob demanda: Micro-coentro, Azedinha, Manjericão vivo\n• Lote teste limitado: Mostarda Wasabi (15 bandejas)\n• Corte de pedidos: Ter e Qui 14h00 para entrega refrigerada"
       }
     ]
   }
