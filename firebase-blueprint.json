@@ -2,7 +2,7 @@
   "entities": {
     "SavedPrompt": {
       "title": "Saved Prompt",
-      "description": "A user's persistently stored and editable Gemini Workspace prompt saved from a preset workflow or generated in the Prompt Builder.",
+      "description": "A user's persistently stored and editable Gemini Workspace prompt saved from a preset workflow, generated in the Prompt Builder, or created manually.",
       "type": "object",
       "properties": {
         "ownerId": {
@@ -17,17 +17,22 @@
         },
         "prompt": {
           "type": "string",
-          "description": "Editable full Gemini prompt body.",
+          "description": "Editable full Gemini prompt body (supports {{variable}} placeholders).",
+          "maxLength": 5000
+        },
+        "originalPrompt": {
+          "type": "string",
+          "description": "Optional original preset prompt text for one-click reset (immutable).",
           "maxLength": 5000
         },
         "source": {
           "type": "string",
-          "description": "Origin of the prompt: preset, builder, or custom.",
+          "description": "Origin of the prompt: preset, builder, or custom (immutable).",
           "pattern": "^(preset|builder|custom)$"
         },
         "sourceWorkflowId": {
           "type": "string",
-          "description": "Optional preset workflow identifier for bookmark sync.",
+          "description": "Optional preset workflow identifier for bookmark sync (immutable).",
           "maxLength": 120
         },
         "professionId": {
@@ -39,6 +44,11 @@
           "type": "array",
           "description": "Optional list of connected Workspace apps (gmail, calendar, drive).",
           "maxItems": 5
+        },
+        "tags": {
+          "type": "array",
+          "description": "Optional list of user tags for organizing prompts.",
+          "maxItems": 8
         },
         "activated": {
           "type": "boolean",
@@ -62,12 +72,125 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "UserPreference": {
+      "title": "User Preference",
+      "description": "Private cross-device profile preferences, setup wizard checklist progress, and preset variable overrides.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching document ID (immutable).",
+          "maxLength": 128
+        },
+        "professionId": {
+          "type": "string",
+          "description": "Selected profession ID.",
+          "maxLength": 100
+        },
+        "customProfessionName": {
+          "type": "string",
+          "description": "Custom profession title if isCustom is true.",
+          "maxLength": 120
+        },
+        "isCustom": {
+          "type": "boolean",
+          "description": "Whether the active profession is custom."
+        },
+        "accountType": {
+          "type": "string",
+          "description": "Google account type for Setup Wizard.",
+          "pattern": "^(personal|work)$"
+        },
+        "lang": {
+          "type": "string",
+          "description": "Preferred UI language.",
+          "pattern": "^(en|pt)$"
+        },
+        "theme": {
+          "type": "string",
+          "description": "Preferred color theme.",
+          "pattern": "^(dark|light)$"
+        },
+        "completedSteps": {
+          "type": "object",
+          "description": "Map of Setup Wizard step completion flags."
+        },
+        "customVars": {
+          "type": "object",
+          "description": "Map of customized workflow variable values."
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "Server timestamp of last sync."
+        }
+      },
+      "required": [
+        "uid",
+        "updatedAt"
+      ]
+    },
+    "SharedStack": {
+      "title": "Shared Stack",
+      "description": "Read-only public snapshot of a user's curated prompt stack shared via an unguessable link ID (contains no PII).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator (immutable).",
+          "maxLength": 128
+        },
+        "ownerName": {
+          "type": "string",
+          "description": "Public display name of the stack curator (no email or PII).",
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the shared stack.",
+          "maxLength": 150
+        },
+        "professionName": {
+          "type": "string",
+          "description": "Optional profession label for the shared stack.",
+          "maxLength": 120
+        },
+        "prompts": {
+          "type": "array",
+          "description": "Curated list of prompt items ({title, prompt, source, apps}).",
+          "maxItems": 30
+        },
+        "createdAt": {
+          "type": "timestamp",
+          "description": "Server timestamp when the share link was created (immutable)."
+        },
+        "updatedAt": {
+          "type": "timestamp",
+          "description": "Server timestamp when the share link was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "ownerName",
+        "title",
+        "prompts",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/savedPrompts/{promptId}": {
       "schema": "SavedPrompt",
       "description": "Per-user persistently editable saved prompts and Prompt Builder creations."
+    },
+    "/userPreferences/{userId}": {
+      "schema": "UserPreference",
+      "description": "Per-user synced profession, setup wizard progress, and variable overrides."
+    },
+    "/sharedStacks/{shareId}": {
+      "schema": "SharedStack",
+      "description": "Publicly readable (get by ID only) curated prompt stacks for one-click cloning."
     }
   }
 }

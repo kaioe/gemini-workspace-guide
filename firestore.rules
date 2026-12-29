@@ -1,29 +1,54 @@
 rules_version = '2';
 
 // Assumed Data Model:
-// Collection savedPrompts (ID: auto-generated document ID) ->
-//   ownerId: string (required, immutable, 1..128 chars, == request.auth.uid)
-//   title: string (required, 1..200 chars)
-//   prompt: string (required, 1..5000 chars)
-//   source: string (required, immutable, one of 'preset', 'builder', 'custom')
-//   sourceWorkflowId: string (optional, immutable, <= 120 chars)
-//   professionId: string (optional, <= 100 chars)
-//   apps: list<string> (optional, <= 5 unique items)
-//   activated: bool (required)
-//   createdAt: timestamp (required, immutable)
-//   updatedAt: timestamp (required)
+// 1. Collection savedPrompts (ID: auto-generated) ->
+//    ownerId: string (required, immutable, 1..128, == request.auth.uid)
+//    title: string (required, 1..200)
+//    prompt: string (required, 1..5000)
+//    originalPrompt: string (optional, immutable, <= 5000)
+//    source: string (required, immutable, 'preset'|'builder'|'custom')
+//    sourceWorkflowId: string (optional, immutable, <= 120)
+//    professionId: string (optional, <= 100)
+//    apps: list<string> (optional, <= 5 unique items in ['gmail','calendar','drive'])
+//    tags: list<string> (optional, <= 8 unique items)
+//    activated: bool (required)
+//    createdAt: timestamp (required, immutable)
+//    updatedAt: timestamp (required)
+//
+// 2. Collection userPreferences (ID: {userId} == request.auth.uid) ->
+//    uid: string (required, immutable, == userId)
+//    professionId: string (optional, <= 100)
+//    customProfessionName: string (optional, <= 120)
+//    isCustom: bool (optional)
+//    accountType: string (optional, 'personal'|'work')
+//    lang: string (optional, 'en'|'pt')
+//    theme: string (optional, 'dark'|'light')
+//    completedSteps: map (optional, <= 30 keys)
+//    customVars: map (optional, <= 100 keys)
+//    updatedAt: timestamp (required)
+//
+// 3. Collection sharedStacks (ID: auto-generated unguessable shareId) ->
+//    ownerId: string (required, immutable, 1..128, == request.auth.uid)
+//    ownerName: string (required, 1..100, non-PII display name)
+//    title: string (required, 1..150)
+//    professionName: string (optional, <= 120)
+//    prompts: list (required, 1..30 items)
+//    createdAt: timestamp (required, immutable)
+//    updatedAt: timestamp (required)
 //
 // Access Matrix:
-// Collection savedPrompts ->
-//   get, list: owner only (isAuthenticated() && resource.data.ownerId == request.auth.uid)
-//   create: owner only (isAuthenticated() && request.resource.data.ownerId == request.auth.uid && isValidSavedPrompt(request.resource.data))
-//   update: owner only (mutable fields: title, prompt, professionId, apps, activated, updatedAt; immutable: ownerId, createdAt, source, sourceWorkflowId)
-//   delete: owner only (isAuthenticated() && resource.data.ownerId == request.auth.uid)
+// - savedPrompts: get/list/create/update/delete -> owner only
+// - userPreferences: get/create/update/delete -> owner only (list denied)
+// - sharedStacks: get -> public by unguessable shareId (contains zero PII); list/create/update/delete -> owner only
 
 service cloud.firestore {
   match /databases/{database}/documents {
     function isAuthenticated() {
       return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
     }
 
     function hasRequiredFields(data, fields) {
@@ -46,6 +71,13 @@ service cloud.firestore {
           && data.apps.toSet().hasOnly(['gmail', 'calendar', 'drive']));
     }
 
+    function isValidTagsList(data) {
+      return !('tags' in data)
+        || (data.tags is list
+          && data.tags.size() <= 8
+          && data.tags.toSet().size() == data.tags.size());
+    }
+
     function isValidSavedPrompt(data) {
       return hasRequiredFields(data, [
           'ownerId',
@@ -60,10 +92,12 @@ service cloud.firestore {
           'ownerId',
           'title',
           'prompt',
+          'originalPrompt',
           'source',
           'sourceWorkflowId',
           'professionId',
           'apps',
+          'tags',
           'activated',
           'createdAt',
           'updatedAt'
@@ -77,12 +111,77 @@ service cloud.firestore {
         && data.prompt is string
         && data.prompt.size() >= 1
         && data.prompt.size() <= 5000
+        && (!('originalPrompt' in data) || (data.originalPrompt is string && data.originalPrompt.size() <= 5000))
         && data.source is string
         && data.source in ['preset', 'builder', 'custom']
         && (!('sourceWorkflowId' in data) || (data.sourceWorkflowId is string && data.sourceWorkflowId.size() <= 120))
         && (!('professionId' in data) || (data.professionId is string && data.professionId.size() <= 100))
         && isValidAppsList(data)
+        && isValidTagsList(data)
         && data.activated is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPreference(data) {
+      return hasRequiredFields(data, ['uid', 'updatedAt'])
+        && hasOnlyAllowedFields(data, [
+          'uid',
+          'professionId',
+          'customProfessionName',
+          'isCustom',
+          'accountType',
+          'lang',
+          'theme',
+          'completedSteps',
+          'customVars',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && (!('professionId' in data) || (data.professionId is string && data.professionId.size() <= 100))
+        && (!('customProfessionName' in data) || (data.customProfessionName is string && data.customProfessionName.size() <= 120))
+        && (!('isCustom' in data) || data.isCustom is bool)
+        && (!('accountType' in data) || (data.accountType is string && data.accountType in ['personal', 'work']))
+        && (!('lang' in data) || (data.lang is string && data.lang in ['en', 'pt']))
+        && (!('theme' in data) || (data.theme is string && data.theme in ['dark', 'light']))
+        && (!('completedSteps' in data) || (data.completedSteps is map && data.completedSteps.size() <= 30))
+        && (!('customVars' in data) || (data.customVars is map && data.customVars.size() <= 100))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedStack(data) {
+      return hasRequiredFields(data, [
+          'ownerId',
+          'ownerName',
+          'title',
+          'prompts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && hasOnlyAllowedFields(data, [
+          'ownerId',
+          'ownerName',
+          'title',
+          'professionName',
+          'prompts',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.ownerName is string
+        && data.ownerName.size() >= 1
+        && data.ownerName.size() <= 100
+        && data.title is string
+        && data.title.size() >= 1
+        && data.title.size() <= 150
+        && (!('professionName' in data) || (data.professionName is string && data.professionName.size() <= 120))
+        && data.prompts is list
+        && data.prompts.size() >= 1
+        && data.prompts.size() <= 30
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -98,7 +197,39 @@ service cloud.firestore {
       allow update: if isAuthenticated()
         && resource.data.ownerId == request.auth.uid
         && isValidSavedPrompt(request.resource.data)
-        && areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'source', 'sourceWorkflowId']);
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt', 'source', 'sourceWorkflowId', 'originalPrompt']);
+
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /userPreferences/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidUserPreference(request.resource.data);
+
+      allow update: if isOwner(userId)
+        && isValidUserPreference(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid']);
+    }
+
+    match /sharedStacks/{shareId} {
+      // Intentional public get by unguessable link ID for read-only stack sharing (zero PII); listing is owner-only.
+      allow get: if true;
+      allow list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidSharedStack(request.resource.data);
+
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidSharedStack(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt']);
 
       allow delete: if isAuthenticated()
         && resource.data.ownerId == request.auth.uid;

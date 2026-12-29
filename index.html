@@ -5,6 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
   <title>Gemini × Google Workspace — Executive Playbook</title>
   <meta name="description" content="Interactive bilingual playbook for connecting Google Gemini with Gmail, Google Calendar, and Google Drive." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Gemini × Google Workspace — Executive Playbook" />
+  <meta property="og:description" content="Interactive bilingual playbook with 13 tailored professions, Auto-Pilot prompts, Setup Wizard, Prompt Builder, and Cloud Prompt Vault." />
+  <meta property="og:image" content="https://automation-ai-guide.cloud.run/assets/hero.jpg" />
+  <meta property="og:url" content="https://automation-ai-guide.cloud.run/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Gemini × Google Workspace — Executive Playbook" />
+  <meta name="twitter:description" content="Connect Google Gemini to Gmail, Google Calendar, and Google Drive with tailored executive workflows." />
+  <meta name="twitter:image" content="https://automation-ai-guide.cloud.run/assets/hero.jpg" />
   <meta name="theme-color" content="#0A0A0B" />
   <link id="dynamic-manifest" rel="manifest" href="" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -71,228 +80,7 @@
       }
     };
   </script>
-  <style>
-    :root {
-      --bg-canvas: #0A0A0B;
-      --surface-elevated: #121214;
-      --surface-inset: #0B0B0C;
-      --surface-card: #161514;
-      --surface-card-hover: #1D1B18;
-      --border-hairline: rgba(245, 236, 218, 0.085);
-      --border-gold: rgba(212, 175, 114, 0.34);
-      --gold-light: #E8CFA2;
-      --gold-mid: #CFA86A;
-      --gold-deep: #A67E42;
-    }
-
-    html, body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background: var(--bg-canvas);
-      color: #F2EFE9;
-      overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-      letter-spacing: -0.006em;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-    }
-
-    /* Subtle tactile film grain for depth */
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0.028;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    .font-editorial {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      letter-spacing: -0.015em;
-    }
-
-    .brand-monogram {
-      background: linear-gradient(145deg, #1B1916 0%, #0E0D0C 100%);
-      border: 1px solid rgba(212, 175, 114, 0.42);
-      box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.14), 0 4px 14px rgba(0, 0, 0, 0.38);
-      color: #E5C794;
-    }
-
-    .glass {
-      background: linear-gradient(180deg, #141312 0%, #101011 100%);
-      border: 1px solid var(--border-hairline);
-      box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.045), 0 12px 32px -12px rgba(0, 0, 0, 0.55);
-    }
-    .glass-strong {
-      background: rgba(13, 13, 14, 0.88);
-      backdrop-filter: blur(22px) saturate(135%);
-      -webkit-backdrop-filter: blur(22px) saturate(135%);
-      border: 1px solid rgba(245, 236, 218, 0.10);
-      box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.05), 0 20px 50px -15px rgba(0, 0, 0, 0.72);
-    }
-
-    /* Warm obsidian overrides for legacy hex utilities */
-    .bg-\[\#090d16\] { background-color: #0B0B0C !important; }
-    .bg-\[\#131b2c\] { background-color: #171614 !important; }
-    .bg-\[\#0f1523\] { background-color: #121213 !important; }
-
-    /* Satin Champagne Gold Primary Action */
-    .gemini-gradient {
-      background: linear-gradient(135deg, #E2C592 0%, #C89E5D 55%, #B08545 100%);
-      color: #0F0D0A !important;
-      border: 1px solid rgba(255, 245, 225, 0.28);
-      box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.45), 0 8px 22px -6px rgba(196, 154, 88, 0.38);
-      transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), filter 0.18s ease, box-shadow 0.18s ease;
-    }
-    .gemini-gradient:hover {
-      filter: brightness(1.05);
-      box-shadow: inset 0 1px 0 rgba(255, 252, 245, 0.55), 0 12px 28px -6px rgba(196, 154, 88, 0.48);
-    }
-    .gemini-gradient span, .gemini-gradient i, .gemini-gradient svg {
-      color: #0F0D0A !important;
-    }
-
-    .gemini-text {
-      color: #DEC08D;
-    }
-
-    .hero-glow {
-      background:
-        radial-gradient(ellipse 68% 44% at 50% -12%, rgba(207, 168, 106, 0.11), transparent 72%),
-        radial-gradient(ellipse 45% 32% at 85% 18%, rgba(166, 126, 66, 0.06), transparent 65%);
-    }
-
-    /* Museum-grade muted semantic chips */
-    .chip-gmail { background: rgba(214, 118, 118, 0.10); color: #E8B0B0; border: 1px solid rgba(214, 118, 118, 0.22); }
-    .chip-calendar { background: rgba(139, 178, 207, 0.10); color: #B8D3E8; border: 1px solid rgba(139, 178, 207, 0.22); }
-    .chip-drive { background: rgba(114, 176, 148, 0.10); color: #A6D4BF; border: 1px solid rgba(114, 176, 148, 0.22); }
-
-    .fade-in { animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .pulse-dot { animation: pulseDot 1.8s ease-in-out infinite; }
-    @keyframes pulseDot {
-      0%, 100% { opacity: 0.45; transform: scale(0.92); }
-      50% { opacity: 1; transform: scale(1.1); }
-    }
-
-    .prof-card-matte {
-      background: linear-gradient(180deg, #171614 0%, #131211 100%);
-      border: 1px solid rgba(245, 236, 218, 0.075);
-      box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.035);
-      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
-    }
-    .prof-card-matte:hover {
-      background: linear-gradient(180deg, #1E1C18 0%, #171512 100%);
-      border-color: rgba(212, 175, 114, 0.42);
-      transform: translateY(-1px);
-      box-shadow: inset 0 1px 0 rgba(255, 245, 224, 0.07), 0 10px 24px -10px rgba(0, 0, 0, 0.65);
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 114, 0.20); border-radius: 999px; }
-
-    /* =====================================================================
-       Light Mode — Alabaster Archival Paper & Burnished Bronze
-       ===================================================================== */
-    html.light body { background: #F6F4EF; color: #161412; }
-    html.light body::before { opacity: 0.02; }
-    html.light .brand-monogram {
-      background: linear-gradient(145deg, #1B1916 0%, #11100E 100%);
-      border: 1px solid rgba(154, 116, 59, 0.45);
-      box-shadow: 0 4px 12px rgba(22, 20, 18, 0.14);
-      color: #E5C794;
-    }
-    html.light .glass {
-      background: #FCFBF8;
-      border: 1px solid rgba(26, 22, 17, 0.09);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 8px 24px -12px rgba(26, 22, 17, 0.08);
-    }
-    html.light .glass-strong {
-      background: rgba(252, 251, 248, 0.92);
-      border: 1px solid rgba(26, 22, 17, 0.10);
-      box-shadow: 0 16px 40px -16px rgba(26, 22, 17, 0.14);
-    }
-    html.light .prof-card-matte {
-      background: #F8F6F1;
-      border: 1px solid rgba(26, 22, 17, 0.08);
-      box-shadow: none;
-    }
-    html.light .prof-card-matte:hover {
-      background: #FBF8F1;
-      border-color: rgba(154, 116, 59, 0.48);
-      box-shadow: 0 10px 22px -12px rgba(122, 91, 44, 0.18);
-    }
-    html.light .text-white { color: #161412 !important; }
-    html.light .text-slate-100 { color: #24211D !important; }
-    html.light .text-slate-200 { color: #36322C !important; }
-    html.light .text-slate-300 { color: #4E4941 !important; }
-    html.light .text-slate-400 { color: #6E685F !important; }
-    html.light .gemini-text { color: #8C6A36 !important; }
-
-    /* Deep Espresso Primary CTA in Light Mode for editorial contrast */
-    html.light .gemini-gradient {
-      background: linear-gradient(135deg, #211E1A 0%, #141210 100%) !important;
-      border: 1px solid rgba(154, 116, 59, 0.32) !important;
-      color: #F7F1E5 !important;
-      box-shadow: inset 0 1px 0 rgba(255, 248, 235, 0.12), 0 8px 20px -6px rgba(22, 20, 18, 0.28) !important;
-    }
-    html.light .gemini-gradient span, html.light .gemini-gradient i, html.light .gemini-gradient svg {
-      color: #F7F1E5 !important;
-    }
-    html.light #header-share-btn, html.light #header-share-btn span { color: #161412 !important; }
-    html.light .bg-indigo-500, html.light .bg-indigo-500 span {
-      background-color: #1A1815 !important;
-      color: #F7F1E5 !important;
-    }
-
-    /* Always keep the dark editorial hero panel text crisp ivory & gold */
-    html.light .hero-panel-dark .text-white { color: #FAF8F4 !important; }
-    html.light .hero-panel-dark .text-slate-400 { color: #C8C1B6 !important; }
-    html.light .hero-panel-dark .text-indigo-200,
-    html.light .hero-panel-dark .text-indigo-300 { color: #E5C794 !important; }
-    html.light .hero-panel-dark .gemini-text { color: #E2C592 !important; }
-    html.light .hero-panel-dark .bg-white\/10 { background-color: rgba(14, 13, 11, 0.58) !important; border-color: rgba(229, 199, 148, 0.25) !important; }
-
-    /* Sharp readable badge & accent colors in Light Mode */
-    html.light .text-indigo-200, html.light .text-indigo-300 { color: #8A6732 !important; }
-    html.light .text-sky-200, html.light .text-sky-300 { color: #245B7A !important; }
-    html.light .text-emerald-200, html.light .text-emerald-300 { color: #1E6A52 !important; }
-    html.light .text-amber-100\/90, html.light .text-amber-200, html.light .text-amber-300 { color: #8F5B14 !important; }
-    html.light .text-rose-200, html.light .text-rose-300 { color: #9F2B3C !important; }
-    html.light .text-indigo-100 { color: #543D1B !important; }
-    html.light .bg-indigo-500\/10, html.light .bg-indigo-500\/12, html.light .bg-indigo-500\/15, html.light .bg-indigo-500\/20 { background-color: #F5ECDA !important; }
-    html.light .bg-emerald-500\/10, html.light .bg-emerald-500\/15 { background-color: #EDF6F1 !important; }
-    html.light .bg-amber-500\/10, html.light .bg-amber-500\/15, html.light .bg-amber-500\/\[0\.06\] { background-color: #FBF4E4 !important; }
-    html.light .bg-sky-500\/15 { background-color: #EEF5F9 !important; }
-    html.light .border-indigo-400\/20, html.light .border-indigo-400\/25, html.light .border-indigo-400\/30, html.light .border-indigo-400\/35, html.light .border-indigo-400\/45 { border-color: rgba(154, 116, 59, 0.32) !important; }
-    html.light .border-amber-400\/15, html.light .border-amber-400\/20, html.light .border-amber-400\/25, html.light .border-amber-400\/30 { border-color: rgba(168, 116, 36, 0.28) !important; }
-    html.light .border-emerald-400\/25, html.light .border-emerald-400\/30, html.light .border-emerald-500\/25 { border-color: rgba(30, 106, 82, 0.26) !important; }
-    html.light .border-sky-400\/35 { border-color: rgba(36, 91, 122, 0.26) !important; }
-    html.light .bg-\[\#090d16\] { background-color: #F2EFE9 !important; }
-    html.light .bg-\[\#131b2c\] { background-color: #F8F6F1 !important; }
-    html.light .bg-\[\#0f1523\] { background-color: #FCFBF8 !important; }
-    html.light .bg-slate-800, html.light .bg-slate-800\/80, html.light .bg-slate-800\/90, html.light .bg-slate-900\/70, html.light .bg-slate-900\/90, html.light .bg-slate-950\/90 { background-color: #EDE9E0 !important; }
-    html.light .border-white\/10, html.light .border-white\/15, html.light .border-slate-700\/60, html.light .border-slate-700\/70, html.light .border-slate-700\/80 { border-color: rgba(26, 22, 17, 0.11) !important; }
-    html.light .hero-glow { background: radial-gradient(ellipse 65% 42% at 50% -10%, rgba(184, 145, 82, 0.10), transparent 70%); }
-    html.light .chip-gmail { background: #FAF0F0; color: #963038; border-color: #E8CACA; }
-    html.light .chip-calendar { background: #EFF5F9; color: #245B7A; border-color: #C4D9E6; }
-    html.light .chip-drive { background: #EDF6F1; color: #1E6A52; border-color: #C2DFD0; }
-
-    /* Clean Print Cheat-Sheet */
-    @media print {
-      header, nav, #mobile-nav, #workflow-search-input, #toggle-expand-all-btn, #share-modal, #stack-modal, #simulator-modal, #feedback-modal, #toast, .hero-glow, button[data-copy-wf], button[data-sim-wf], button[data-launch-wf], button[data-bookmark-wf] { display: none !important; }
-      body { background: #ffffff !important; color: #000000 !important; }
-      body::before { display: none !important; }
-      .glass { background: #ffffff !important; border: 1px solid #d1d5db !important; box-shadow: none !important; break-inside: avoid; }
-      #main-view { display: block !important; max-width: 100% !important; padding: 0 !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
   <div class="fixed inset-0 hero-glow pointer-events-none"></div>
@@ -856,6 +644,10 @@
           <p class="text-xs text-slate-400 mt-1" data-i18n="stackModalSub">Your saved prompts and setup checklist in one ready-to-use bundle.</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="stack-share-link-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#131b2c] border border-white/10 text-slate-200 hover:border-indigo-400/40 transition" title="Share curated stack link">
+            <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+            <span id="stack-share-link-label" class="hidden sm:inline">Share Link</span>
+          </button>
           <button id="stack-new-prompt-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-500/15 border border-indigo-400/30 text-indigo-200 hover:bg-indigo-500/25 transition">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span id="stack-new-prompt-label">New Prompt</span>
@@ -950,6 +742,32 @@
             <span id="auth-signout-label">Sign Out</span>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARED STACK PREVIEW MODAL -->
+  <div id="shared-stack-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="glass-strong w-full max-w-xl rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl border-white/10 max-h-[88vh] flex flex-col fade-in">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-4 h-px bg-indigo-300/80"></span>
+            <span id="shared-stack-eyebrow" class="text-[10px] font-semibold uppercase tracking-[0.2em] text-indigo-200">Curated Stack</span>
+          </div>
+          <h3 id="shared-stack-title" class="font-editorial text-2xl font-semibold text-white leading-tight">Curated Prompt Stack</h3>
+          <p id="shared-stack-curator" class="text-xs text-slate-400 mt-0.5"></p>
+        </div>
+        <button id="close-shared-stack-btn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Close shared stack">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="shared-stack-body" class="overflow-y-auto space-y-2.5 pr-1 flex-1"></div>
+      <div class="pt-4 mt-3 border-t border-white/10">
+        <button id="shared-stack-clone-btn" type="button" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold gemini-gradient active:scale-[0.98] transition">
+          <i data-lucide="copy-plus" class="w-4 h-4"></i>
+          <span id="shared-stack-clone-label">Clone Stack to My Vault</span>
+        </button>
       </div>
     </div>
   </div>
@@ -1125,7 +943,7 @@
         builderStep1: '1. Connected Apps to Include',
         builderStep2: '2. What should Gemini do?',
         builderStep3: '3. Keyword or Topic (avoid pasting URLs)',
-        builderTopicPlaceholder: 'e.g. Q4 proposal, client contract, onboarding',
+        builderTopicPlaceholder: 'e.g. Q4 proposal, client brief',
         builderStep4: '4. Timeframe',
         readyPrompt: 'Ready-to-Use Prompt', words: n => `${n} words`,
         copyPrompt: 'Copy Prompt',
@@ -1255,7 +1073,7 @@
         builderStep1: '1. Apps Conectados para Incluir',
         builderStep2: '2. O que o Gemini deve fazer?',
         builderStep3: '3. Palavra-chave ou Assunto (evite colar links)',
-        builderTopicPlaceholder: 'ex: contrato Silva, proposta Q4, audiência',
+        builderTopicPlaceholder: 'ex: proposta Q4, contrato Silva',
         builderStep4: '4. Período',
         readyPrompt: 'Prompt Pronto para Usar', words: n => `${n} palavras`,
         copyPrompt: 'Copiar Prompt',
@@ -9193,44 +9011,47 @@
     }
 
     function renderUseCases() {
-      document.getElementById('workflow-search-input').addEventListener('input', e => {
-        state.searchQuery = e.target.value;
-        renderUseCases();
-      });
+      if (!window.__useCasesBound) {
+        window.__useCasesBound = true;
+        document.getElementById('workflow-search-input').addEventListener('input', e => {
+          state.searchQuery = e.target.value;
+          renderUseCases();
+        });
 
-      document.getElementById('toggle-expand-all-btn').addEventListener('click', () => {
-        const all = getCurrentWorkflows();
-        const allOpen = all.length > 0 && all.every(w => Boolean(state.expandedWorkflows[w.id]));
-        all.forEach(w => { state.expandedWorkflows[w.id] = !allOpen; });
-        renderUseCases();
-      });
+        document.getElementById('toggle-expand-all-btn').addEventListener('click', () => {
+          const all = getCurrentWorkflows();
+          const allOpen = all.length > 0 && all.every(w => Boolean(state.expandedWorkflows[w.id]));
+          all.forEach(w => { state.expandedWorkflows[w.id] = !allOpen; });
+          renderUseCases();
+        });
 
-      document.getElementById('add-autopack-btn').addEventListener('click', () => {
-        const autos = getCurrentWorkflows().filter(w => w.mode === 'auto');
-        autos.forEach(w => { state.savedStack[w.id] = true; });
-        saveState();
-        renderUseCases();
-        showToast(t('toastAutoPackAdded')(autos.length));
-      });
-      document.getElementById('clear-stats-btn').addEventListener('click', () => {
-        state.localStats = { roles: {}, copies: 0, launches: 0, sims: 0 };
-        saveState();
-        renderLocalStats();
-      });
-      document.getElementById('open-stack-btn').addEventListener('click', openStackModal);
-      document.getElementById('close-stack-btn').addEventListener('click', () => document.getElementById('stack-modal').classList.add('hidden'));
-      document.getElementById('stack-modal').addEventListener('click', e => {
-        if (e.target.id === 'stack-modal') document.getElementById('stack-modal').classList.add('hidden');
-      });
-      document.getElementById('stack-copy-bundle-btn').addEventListener('click', () => {
-        copyText(buildStackBundleText(), t('toastBundleCopied'));
-      });
-      document.getElementById('stack-download-txt-btn').addEventListener('click', () => {
-        triggerDownload('gemini-automation-stack.txt', buildStackBundleText(), 'text/plain;charset=utf-8');
-      });
-      document.getElementById('download-html-btn').addEventListener('click', () => {
-        triggerDownload('gemini-workspace-guide.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html;charset=utf-8');
-      });
+        document.getElementById('add-autopack-btn').addEventListener('click', () => {
+          const autos = getCurrentWorkflows().filter(w => w.mode === 'auto');
+          autos.forEach(w => { state.savedStack[w.id] = true; });
+          saveState();
+          renderUseCases();
+          showToast(t('toastAutoPackAdded')(autos.length));
+        });
+        document.getElementById('clear-stats-btn').addEventListener('click', () => {
+          state.localStats = { roles: {}, copies: 0, launches: 0, sims: 0 };
+          saveState();
+          renderLocalStats();
+        });
+        document.getElementById('open-stack-btn').addEventListener('click', openStackModal);
+        document.getElementById('close-stack-btn').addEventListener('click', () => document.getElementById('stack-modal').classList.add('hidden'));
+        document.getElementById('stack-modal').addEventListener('click', e => {
+          if (e.target.id === 'stack-modal') document.getElementById('stack-modal').classList.add('hidden');
+        });
+        document.getElementById('stack-copy-bundle-btn').addEventListener('click', () => {
+          copyText(buildStackBundleText(), t('toastBundleCopied'));
+        });
+        document.getElementById('stack-download-txt-btn').addEventListener('click', () => {
+          triggerDownload('gemini-automation-stack.txt', buildStackBundleText(), 'text/plain;charset=utf-8');
+        });
+        document.getElementById('download-html-btn').addEventListener('click', () => {
+          triggerDownload('gemini-workspace-guide.html', '<!DOCTYPE html>\n' + document.documentElement.outerHTML, 'text/html;charset=utf-8');
+        });
+      }
 
       document.querySelectorAll('.filter-chip').forEach(chip => {
         const active = chip.dataset.filter === state.filterApp;
@@ -9586,9 +9407,10 @@
       const roleName = getProfessionDisplayName();
       const timeframe = document.getElementById('builder-timeframe').value;
 
+      const isGeneral = !state.professionId || state.professionId === 'general';
       if (state.lang === 'pt') {
-        const topic = topicRaw || (roleName ? `minhas prioridades de ${roleName.toLowerCase()}` : 'meu projeto ativo');
-        const rolePrefix = roleName ? `Eu atuo como ${roleName}. ` : '';
+        const topic = topicRaw || (!isGeneral && roleName ? `minhas prioridades de ${roleName.toLowerCase()}` : 'meu projeto ativo');
+        const rolePrefix = !isGeneral && roleName ? `Eu atuo como ${roleName}. ` : '';
         const templates = {
           briefing: `${rolePrefix}${appsText} Faça um resumo objetivo sobre "${topic}" em ${timeframe}, destacando datas importantes, decisões e minhas 3 principais próximas ações.`,
           prep: `${rolePrefix}${appsText} Me prepare para a próxima reunião sobre "${topic}" em ${timeframe}. Resuma o contexto, dúvidas em aberto e documentos que devo revisar.`,
@@ -9599,8 +9421,8 @@
         return templates[goal] || templates.briefing;
       }
 
-      const topic = topicRaw || (roleName ? `my ${roleName.toLowerCase()} priorities` : 'my active project');
-      const rolePrefix = roleName ? `I work as a ${roleName}. ` : '';
+      const topic = topicRaw || (!isGeneral && roleName ? `my ${roleName.toLowerCase()} priorities` : 'my active project');
+      const rolePrefix = !isGeneral && roleName ? `I work as a ${roleName}. ` : '';
       const templates = {
         briefing: `${rolePrefix}${appsText} Give me a concise briefing about "${topic}" for ${timeframe}, highlighting key dates, decisions, and my top 3 next actions.`,
         prep: `${rolePrefix}${appsText} Prepare me for my next meeting about "${topic}" during ${timeframe}. Summarize relevant context, open questions, and documents I should review.`,
@@ -10114,7 +9936,7 @@
         selectProfession(state.pinnedProfession, state.pinnedCustomName, state.pinnedIsCustom);
       }
 
-      // Expose bridge for Firebase Cloud Vault module
+      // Expose bridge for modular Firebase Cloud Vault (assets/vault.js)
       window.__appBridge = {
         state,
         getCurrentWorkflows,
@@ -10123,6 +9945,9 @@
         getProfessionDisplayName,
         calcWeeklyHoursSaved,
         renderUseCases,
+        renderSetup,
+        selectProfession,
+        applyTheme,
         openStackModal,
         buildStackBundleText,
         copyText,
@@ -10137,967 +9962,7 @@
     });
   </script>
 
-  <!-- FIREBASE AUTH & PERSISTENT PROMPT VAULT MODULE -->
-  <script type="module" id="firebase-cloud-vault">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
-    import {
-      getAuth,
-      GoogleAuthProvider,
-      signInWithPopup,
-      signOut,
-      onAuthStateChanged,
-    } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
-    import {
-      getFirestore,
-      collection,
-      doc,
-      query,
-      where,
-      onSnapshot,
-      addDoc,
-      updateDoc,
-      deleteDoc,
-      serverTimestamp,
-    } from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js';
-
-    const OperationType = {
-      CREATE: 'create',
-      UPDATE: 'update',
-      DELETE: 'delete',
-      LIST: 'list',
-      GET: 'get',
-      WRITE: 'write',
-    };
-
-    const CLOUD_I18N = {
-      en: {
-        signIn: 'Sign In',
-        signOut: 'Sign Out',
-        account: 'Account',
-        personalVault: 'Personal Vault',
-        authTitleOut: 'Sign In to Your Playbook',
-        authTitleIn: 'Your Account',
-        authDescOut: 'Sign in with your Google Account to persistently edit prompts in your personal stack and keep every new prompt you generate in the Prompt Builder across devices.',
-        perk1: 'Edit and customize any saved prompt persistently',
-        perk2: 'Automatically keep prompts created in Prompt Builder',
-        perk3: 'Private cloud vault synced across all your devices',
-        continueGoogle: 'Continue with Google',
-        myStack: 'My Stack',
-        cloudSynced: 'Cloud Synced',
-        signInToSync: 'Sign in to sync',
-        syncedCount: (n) => `${n} saved prompt${n === 1 ? '' : 's'} synced`,
-        newPrompt: 'New Prompt',
-        edit: 'Edit',
-        saveChanges: 'Save Changes',
-        cancel: 'Cancel',
-        titlePlaceholder: 'Prompt title...',
-        promptPlaceholder: 'Write or refine your Gemini prompt...',
-        savedBuilderTitle: 'Saved Builder Prompts',
-        savedBuilderSub: 'Prompts generated and kept in your personal account vault.',
-        savedBuilderEmptySignedIn: 'No builder prompts saved yet. Click "Save to My Stack" or "Copy & Open Gemini" above to keep them here permanently.',
-        savedBuilderEmptySignedOut: 'Sign in with Google to permanently keep and edit prompts generated in the Prompt Builder.',
-        stackGuestBanner: 'Sign in with Google to persistently edit prompts in your stack and sync across devices.',
-        toastSignedIn: 'Signed in — cloud vault synced',
-        toastSignedOut: 'Signed out',
-        toastSavedCloud: 'Saved to your cloud vault',
-        toastUpdatedCloud: 'Prompt updated persistently',
-        toastDeletedCloud: 'Removed from your vault',
-        toastTitlePromptReq: 'Please enter both a title and prompt text.',
-        badgePreset: 'Preset',
-        badgeBuilder: 'Builder',
-        badgeCustom: 'Custom',
-        runGemini: 'Gemini',
-        copy: 'Copy',
-        newPromptHeader: 'Create New Personal Prompt',
-        saveToVault: 'Save to Vault',
-      },
-      pt: {
-        signIn: 'Entrar',
-        signOut: 'Sair',
-        account: 'Conta',
-        personalVault: 'Cofre Pessoal',
-        authTitleOut: 'Entre no Seu Playbook',
-        authTitleIn: 'Sua Conta',
-        authDescOut: 'Entre com sua Conta Google para editar persistentemente os prompts da sua stack pessoal e manter todos os novos prompts gerados no Criador de Prompts.',
-        perk1: 'Edite e personalize qualquer prompt salvo de forma persistente',
-        perk2: 'Guarde automaticamente os prompts gerados no Criador de Prompts',
-        perk3: 'Cofre privado na nuvem sincronizado em todos os dispositivos',
-        continueGoogle: 'Continuar com Google',
-        myStack: 'Minha Stack',
-        cloudSynced: 'Sincronizado',
-        signInToSync: 'Entre para sincronizar',
-        syncedCount: (n) => `${n} prompt${n === 1 ? '' : 's'} salvo${n === 1 ? '' : 's'} na nuvem`,
-        newPrompt: 'Novo Prompt',
-        edit: 'Editar',
-        saveChanges: 'Salvar Alterações',
-        cancel: 'Cancelar',
-        titlePlaceholder: 'Título do prompt...',
-        promptPlaceholder: 'Escreva ou refine seu prompt do Gemini...',
-        savedBuilderTitle: 'Prompts Salvos do Criador',
-        savedBuilderSub: 'Prompts gerados e mantidos no seu cofre pessoal.',
-        savedBuilderEmptySignedIn: 'Nenhum prompt do criador salvo ainda. Clique em "Salvar na Minha Stack" ou "Copiar e Abrir no Gemini" acima para guardá-los permanentemente.',
-        savedBuilderEmptySignedOut: 'Entre com o Google para manter e editar permanentemente os prompts gerados no Criador de Prompts.',
-        stackGuestBanner: 'Entre com o Google para editar persistentemente os prompts da sua stack e sincronizar entre dispositivos.',
-        toastSignedIn: 'Conectado — cofre na nuvem sincronizado',
-        toastSignedOut: 'Desconectado',
-        toastSavedCloud: 'Salvo no seu cofre na nuvem',
-        toastUpdatedCloud: 'Prompt atualizado permanentemente',
-        toastDeletedCloud: 'Removido do seu cofre',
-        toastTitlePromptReq: 'Informe um título e o texto do prompt.',
-        badgePreset: 'Modelo',
-        badgeBuilder: 'Criador',
-        badgeCustom: 'Pessoal',
-        runGemini: 'Gemini',
-        copy: 'Copiar',
-        newPromptHeader: 'Criar Novo Prompt Pessoal',
-        saveToVault: 'Salvar no Cofre',
-      },
-    };
-
-    let auth = null;
-    let db = null;
-    let currentUser = null;
-    let cloudPrompts = [];
-    let unsubPrompts = null;
-    let editingStackDocId = null;
-    let editingBuilderDocId = null;
-    let creatingNewInStack = false;
-
-    function ct(key) {
-      const lang = window.__appBridge?.state?.lang === 'pt' ? 'pt' : 'en';
-      return CLOUD_I18N[lang][key];
-    }
-
-    function esc(s) {
-      return window.__appBridge ? window.__appBridge.escapeHtml(s) : String(s || '');
-    }
-
-    function handleFirestoreError(error, operationType, path) {
-      const u = auth?.currentUser;
-      const errInfo = {
-        error: error instanceof Error ? error.message : String(error),
-        operationType,
-        path,
-        authInfo: {
-          userId: u?.uid ?? null,
-          email: u?.email ?? null,
-          emailVerified: u?.emailVerified ?? null,
-          isAnonymous: u?.isAnonymous ?? null,
-          tenantId: u?.tenantId ?? null,
-          providerInfo: u?.providerData?.map((p) => ({
-            providerId: p.providerId,
-            email: p.email,
-          })) || [],
-        },
-      };
-      console.error('Firestore Error: ', JSON.stringify(errInfo));
-      throw new Error(JSON.stringify(errInfo));
-    }
-
-    function getStandaloneUrl() {
-      const u = new URL(window.location.href);
-      if (u.hostname === '127.0.0.1') u.hostname = 'localhost';
-      return u;
-    }
-
-    function openAuthModal() {
-      syncAuthCopy();
-      renderAuthModalState();
-      const modal = document.getElementById('auth-modal');
-      if (modal) modal.classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function closeAuthModal() {
-      const modal = document.getElementById('auth-modal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function showAuthError(msg, showFallbackLink = false) {
-      const box = document.getElementById('auth-error-box');
-      const msgEl = document.getElementById('auth-error-msg');
-      const linkEl = document.getElementById('auth-fallback-link');
-      if (!box || !msgEl) return;
-      msgEl.textContent = msg;
-      box.classList.remove('hidden');
-      if (linkEl) {
-        if (showFallbackLink) {
-          linkEl.href = getStandaloneUrl().toString();
-          linkEl.classList.remove('hidden');
-        } else {
-          linkEl.classList.add('hidden');
-        }
-      }
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function clearAuthError() {
-      const box = document.getElementById('auth-error-box');
-      if (box) box.classList.add('hidden');
-    }
-
-    async function doGoogleSignIn() {
-      if (!auth) {
-        showAuthError('Firebase Auth is still initializing. Please try again in a moment.');
-        return null;
-      }
-      clearAuthError();
-
-      const standaloneUrl = getStandaloneUrl();
-      if (window.location.hostname === '127.0.0.1') {
-        window.location.replace(standaloneUrl.toString());
-        return null;
-      }
-
-      if (window.self !== window.top) {
-        showAuthError('Sign-in popups are restricted inside embedded previews. Open the app in a browser tab to sign in.', true);
-        return null;
-      }
-
-      try {
-        const provider = new GoogleAuthProvider();
-        const result = await signInWithPopup(auth, provider);
-        closeAuthModal();
-        window.__appBridge?.showToast(ct('toastSignedIn'));
-        return result.user;
-      } catch (err) {
-        const code = err?.code || '';
-        const popupCodes = [
-          'auth/popup-blocked',
-          'auth/popup-closed-by-user',
-          'auth/cancelled-popup-request',
-          'auth/unauthorized-domain',
-        ];
-        if (popupCodes.includes(code)) {
-          showAuthError(`Sign-in could not complete (${code}). Open in a standalone browser window or allow popups and try again.`, true);
-        } else {
-          showAuthError(err?.message || 'Sign-in failed. Please try again.');
-        }
-        openAuthModal();
-        return null;
-      }
-    }
-
-    async function ensureSignedIn() {
-      if (currentUser) return currentUser;
-      return await doGoogleSignIn();
-    }
-
-    function sanitizeApps(apps) {
-      if (!Array.isArray(apps)) return [];
-      const allowed = new Set(['gmail', 'calendar', 'drive']);
-      return Array.from(new Set(apps.filter((a) => allowed.has(a)))).slice(0, 5);
-    }
-
-    async function createCloudPrompt({ title, prompt, source = 'custom', sourceWorkflowId = '', professionId = '', apps = [] }) {
-      const user = await ensureSignedIn();
-      if (!user || !db) return null;
-
-      const cleanTitle = String(title || '').trim().slice(0, 200);
-      const cleanPrompt = String(prompt || '').trim().slice(0, 5000);
-      if (!cleanTitle || !cleanPrompt) {
-        window.__appBridge?.showToast(ct('toastTitlePromptReq'));
-        return null;
-      }
-
-      const payload = {
-        ownerId: user.uid,
-        title: cleanTitle,
-        prompt: cleanPrompt,
-        source: ['preset', 'builder', 'custom'].includes(source) ? source : 'custom',
-        activated: false,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      };
-      if (sourceWorkflowId) payload.sourceWorkflowId = String(sourceWorkflowId).slice(0, 120);
-      if (professionId) payload.professionId = String(professionId).slice(0, 100);
-      const cleanApps = sanitizeApps(apps);
-      if (cleanApps.length) payload.apps = cleanApps;
-
-      try {
-        const ref = await addDoc(collection(db, 'savedPrompts'), payload);
-        return ref.id;
-      } catch (err) {
-        handleFirestoreError(err, OperationType.CREATE, 'savedPrompts');
-        return null;
-      }
-    }
-
-    async function updateCloudPrompt(docId, updates) {
-      if (!currentUser || !db || !docId) return false;
-      const payload = { updatedAt: serverTimestamp() };
-      if (updates.title !== undefined) {
-        const tVal = String(updates.title).trim().slice(0, 200);
-        if (!tVal) { window.__appBridge?.showToast(ct('toastTitlePromptReq')); return false; }
-        payload.title = tVal;
-      }
-      if (updates.prompt !== undefined) {
-        const pVal = String(updates.prompt).trim().slice(0, 5000);
-        if (!pVal) { window.__appBridge?.showToast(ct('toastTitlePromptReq')); return false; }
-        payload.prompt = pVal;
-      }
-      if (updates.activated !== undefined) {
-        payload.activated = Boolean(updates.activated);
-      }
-
-      try {
-        await updateDoc(doc(db, 'savedPrompts', docId), payload);
-        return true;
-      } catch (err) {
-        handleFirestoreError(err, OperationType.UPDATE, `savedPrompts/${docId}`);
-        return false;
-      }
-    }
-
-    async function deleteCloudPrompt(docId) {
-      if (!currentUser || !db || !docId) return false;
-      try {
-        await deleteDoc(doc(db, 'savedPrompts', docId));
-        return true;
-      } catch (err) {
-        handleFirestoreError(err, OperationType.DELETE, `savedPrompts/${docId}`);
-        return false;
-      }
-    }
-
-    function syncAuthCopy() {
-      const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-      set('auth-modal-eyebrow', ct('personalVault'));
-      set('auth-modal-title', currentUser ? ct('authTitleIn') : ct('authTitleOut'));
-      set('auth-signed-out-desc', ct('authDescOut'));
-      set('auth-perk-1', ct('perk1'));
-      set('auth-perk-2', ct('perk2'));
-      set('auth-perk-3', ct('perk3'));
-      set('auth-google-label', ct('continueGoogle'));
-      set('auth-open-stack-label', ct('myStack'));
-      set('auth-signout-label', ct('signOut'));
-      set('stack-new-prompt-label', ct('newPrompt'));
-      set('builder-saved-title', ct('savedBuilderTitle'));
-      set('builder-saved-sub', ct('savedBuilderSub'));
-    }
-
-    function updateAuthButtons() {
-      const pairs = [
-        { avatar: 'header-auth-avatar', icon: 'header-auth-icon', label: 'header-auth-label' },
-        { avatar: 'onboarding-auth-avatar', icon: 'onboarding-auth-icon', label: 'onboarding-auth-label' },
-      ];
-      const firstName = currentUser?.displayName ? currentUser.displayName.split(' ')[0] : (currentUser?.email ? currentUser.email.split('@')[0] : ct('account'));
-      pairs.forEach(({ avatar, icon, label }) => {
-        const avEl = document.getElementById(avatar);
-        const icEl = document.getElementById(icon);
-        const lbEl = document.getElementById(label);
-        if (!lbEl) return;
-        if (currentUser) {
-          lbEl.textContent = firstName;
-          if (avEl && currentUser.photoURL) {
-            avEl.innerHTML = `<img src="${esc(currentUser.photoURL)}" alt="" class="w-full h-full object-cover" referrerpolicy="no-referrer" />`;
-            avEl.classList.remove('hidden');
-            if (icEl) icEl.classList.add('hidden');
-          } else {
-            if (avEl) avEl.classList.add('hidden');
-            if (icEl) icEl.classList.remove('hidden');
-          }
-        } else {
-          lbEl.textContent = ct('signIn');
-          if (avEl) avEl.classList.add('hidden');
-          if (icEl) icEl.classList.remove('hidden');
-        }
-      });
-
-      const pill = document.getElementById('stack-cloud-pill');
-      if (pill) {
-        pill.classList.toggle('hidden', !currentUser);
-        const span = pill.querySelector('span:last-child');
-        if (span) span.textContent = ct('cloudSynced');
-      }
-      renderAuthModalState();
-    }
-
-    function renderAuthModalState() {
-      const outPanel = document.getElementById('auth-signed-out-panel');
-      const inPanel = document.getElementById('auth-signed-in-panel');
-      if (!outPanel || !inPanel) return;
-
-      if (currentUser) {
-        outPanel.classList.add('hidden');
-        inPanel.classList.remove('hidden');
-        const av = document.getElementById('auth-profile-avatar');
-        const nm = document.getElementById('auth-profile-name');
-        const em = document.getElementById('auth-profile-email');
-        const cnt = document.getElementById('auth-profile-count');
-        if (av) {
-          if (currentUser.photoURL) {
-            av.innerHTML = `<img src="${esc(currentUser.photoURL)}" alt="" class="w-full h-full object-cover" referrerpolicy="no-referrer" />`;
-          } else {
-            av.textContent = (currentUser.displayName || currentUser.email || 'U').slice(0, 2).toUpperCase();
-          }
-        }
-        if (nm) nm.textContent = currentUser.displayName || ct('account');
-        if (em) em.textContent = currentUser.email || '';
-        if (cnt) cnt.textContent = ct('syncedCount')(cloudPrompts.length);
-      } else {
-        inPanel.classList.add('hidden');
-        outPanel.classList.remove('hidden');
-      }
-      syncAuthCopy();
-    }
-
-    function updateStackCountBadge() {
-      const bridge = window.__appBridge;
-      if (!bridge) return;
-      const stackBtnLabel = document.getElementById('stack-btn-label');
-      if (!stackBtnLabel) return;
-      if (currentUser) {
-        stackBtnLabel.textContent = `${bridge.t('myStack')} (${cloudPrompts.length})`;
-      }
-    }
-
-    function syncPresetBookmarksFromCloud() {
-      const bridge = window.__appBridge;
-      if (!bridge || !currentUser) return;
-      const presetMap = {};
-      cloudPrompts.forEach((p) => {
-        if (p.sourceWorkflowId) presetMap[p.sourceWorkflowId] = true;
-      });
-      bridge.state.savedStack = presetMap;
-    }
-
-    function renderBuilderSavedList() {
-      const listEl = document.getElementById('builder-saved-list');
-      const badgeEl = document.getElementById('builder-saved-badge');
-      if (!listEl) return;
-      syncAuthCopy();
-
-      if (badgeEl) {
-        if (currentUser) {
-          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium bg-emerald-500/15 border border-emerald-400/25 text-emerald-300';
-          badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>${esc(ct('cloudSynced'))}</span>`;
-        } else {
-          badgeEl.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10.5px] font-medium bg-[#131b2c] border border-white/10 text-slate-300';
-          badgeEl.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-slate-500"></span><span>${esc(ct('signInToSync'))}</span>`;
-        }
-      }
-
-      if (!currentUser) {
-        listEl.innerHTML = `
-          <div class="rounded-xl bg-[#090d16] border border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p class="text-xs text-slate-300 leading-relaxed">${esc(ct('savedBuilderEmptySignedOut'))}</p>
-            <button type="button" data-cloud-signin-cta class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold gemini-gradient shrink-0 transition">
-              <i data-lucide="user-round" class="w-3.5 h-3.5"></i>
-              <span>${esc(ct('signIn'))}</span>
-            </button>
-          </div>`;
-        listEl.querySelector('[data-cloud-signin-cta]')?.addEventListener('click', openAuthModal);
-        if (window.lucide) window.lucide.createIcons();
-        return;
-      }
-
-      const builderItems = cloudPrompts.filter((p) => p.source === 'builder');
-      if (!builderItems.length) {
-        listEl.innerHTML = `<div class="rounded-xl bg-[#090d16] border border-white/10 p-4 text-center text-xs text-slate-400">${esc(ct('savedBuilderEmptySignedIn'))}</div>`;
-        return;
-      }
-
-      listEl.innerHTML = builderItems.map((item) => {
-        const isEditing = editingBuilderDocId === item.id;
-        if (isEditing) {
-          return `
-            <div class="rounded-xl bg-[#090d16] border border-indigo-400/45 p-3.5 space-y-2.5 fade-in">
-              <input type="text" maxlength="200" data-b-edit-title="${esc(item.id)}" value="${esc(item.title)}" placeholder="${esc(ct('titlePlaceholder'))}" class="w-full px-3 py-2 rounded-lg bg-[#131b2c] border border-white/10 text-xs font-semibold text-white focus:outline-none focus:border-indigo-400/70" />
-              <textarea rows="4" maxlength="5000" data-b-edit-prompt="${esc(item.id)}" placeholder="${esc(ct('promptPlaceholder'))}" class="w-full px-3 py-2 rounded-lg bg-[#131b2c] border border-white/10 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-400/70 resize-y">${esc(item.prompt)}</textarea>
-              <div class="flex items-center justify-end gap-2">
-                <button type="button" data-b-cancel-edit="${esc(item.id)}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131b2c] border border-white/10 text-slate-300 hover:text-white transition">${esc(ct('cancel'))}</button>
-                <button type="button" data-b-save-edit="${esc(item.id)}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold gemini-gradient transition">${esc(ct('saveChanges'))}</button>
-              </div>
-            </div>`;
-        }
-        return `
-          <div class="rounded-xl bg-[#090d16] border border-white/10 hover:border-indigo-400/30 p-3.5 space-y-2 transition">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-xs font-semibold text-white truncate">${esc(item.title)}</div>
-              </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-b-edit="${esc(item.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-200 hover:bg-white/5 transition" title="${esc(ct('edit'))}"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                <button type="button" data-b-copy="${esc(item.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" title="${esc(ct('copy'))}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                <button type="button" data-b-launch="${esc(item.id)}" class="p-1.5 rounded-lg text-indigo-300 hover:text-indigo-200 hover:bg-white/5 transition" title="${esc(ct('runGemini'))}"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></button>
-                <button type="button" data-b-del="${esc(item.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-white/5 transition" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-              </div>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-wrap">${esc(item.prompt)}</p>
-          </div>`;
-      }).join('');
-
-      listEl.querySelectorAll('[data-b-edit]').forEach((btn) => {
-        btn.addEventListener('click', () => { editingBuilderDocId = btn.dataset.bEdit; renderBuilderSavedList(); });
-      });
-      listEl.querySelectorAll('[data-b-cancel-edit]').forEach((btn) => {
-        btn.addEventListener('click', () => { editingBuilderDocId = null; renderBuilderSavedList(); });
-      });
-      listEl.querySelectorAll('[data-b-save-edit]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.dataset.bSaveEdit;
-          const tInput = listEl.querySelector(`[data-b-edit-title="${CSS.escape(id)}"]`);
-          const pInput = listEl.querySelector(`[data-b-edit-prompt="${CSS.escape(id)}"]`);
-          const ok = await updateCloudPrompt(id, { title: tInput?.value, prompt: pInput?.value });
-          if (ok) {
-            editingBuilderDocId = null;
-            window.__appBridge?.showToast(ct('toastUpdatedCloud'));
-            renderBuilderSavedList();
-          }
-        });
-      });
-      listEl.querySelectorAll('[data-b-copy]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = cloudPrompts.find((x) => x.id === btn.dataset.bCopy);
-          if (item) window.__appBridge?.copyText(item.prompt, window.__appBridge.t('toastPromptCopied'));
-        });
-      });
-      listEl.querySelectorAll('[data-b-launch]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = cloudPrompts.find((x) => x.id === btn.dataset.bLaunch);
-          if (item) {
-            window.__appBridge?.copyText(item.prompt, window.__appBridge.t('toastOpenGemini'));
-            window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
-          }
-        });
-      });
-      listEl.querySelectorAll('[data-b-del]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const ok = await deleteCloudPrompt(btn.dataset.bDel);
-          if (ok) window.__appBridge?.showToast(ct('toastDeletedCloud'));
-        });
-      });
-
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function renderCloudStackModal() {
-      const bridge = window.__appBridge;
-      const body = document.getElementById('stack-modal-body');
-      if (!bridge || !body) return;
-      syncAuthCopy();
-
-      if (!currentUser) {
-        // Let default guest stack render, then prepend a luxury Sign-In banner
-        bridge.openStackModal();
-        const banner = document.createElement('div');
-        banner.className = 'rounded-xl bg-indigo-500/10 border border-indigo-400/25 px-3.5 py-2.5 flex items-center justify-between gap-3';
-        banner.innerHTML = `
-          <span class="text-xs text-indigo-100 leading-snug">${esc(ct('stackGuestBanner'))}</span>
-          <button type="button" data-stack-signin class="px-3 py-1.5 rounded-lg text-[11px] font-semibold gemini-gradient shrink-0 transition">${esc(ct('signIn'))}</button>
-        `;
-        banner.querySelector('[data-stack-signin]')?.addEventListener('click', () => {
-          document.getElementById('stack-modal').classList.add('hidden');
-          openAuthModal();
-        });
-        body.prepend(banner);
-        if (window.lucide) window.lucide.createIcons();
-        return;
-      }
-
-      const newFormHtml = creatingNewInStack ? `
-        <div class="rounded-xl bg-[#090d16] border border-indigo-400/45 p-3.5 space-y-2.5 fade-in">
-          <div class="text-[10.5px] font-semibold uppercase tracking-wider text-indigo-300">${esc(ct('newPromptHeader'))}</div>
-          <input id="stack-new-title" type="text" maxlength="200" placeholder="${esc(ct('titlePlaceholder'))}" class="w-full px-3 py-2 rounded-lg bg-[#131b2c] border border-white/10 text-xs font-semibold text-white focus:outline-none focus:border-indigo-400/70" />
-          <textarea id="stack-new-prompt" rows="4" maxlength="5000" placeholder="${esc(ct('promptPlaceholder'))}" class="w-full px-3 py-2 rounded-lg bg-[#131b2c] border border-white/10 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-400/70 resize-y"></textarea>
-          <div class="flex items-center justify-end gap-2">
-            <button type="button" id="stack-new-cancel" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131b2c] border border-white/10 text-slate-300 hover:text-white transition">${esc(ct('cancel'))}</button>
-            <button type="button" id="stack-new-save" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold gemini-gradient transition">${esc(ct('saveToVault'))}</button>
-          </div>
-        </div>` : '';
-
-      if (!cloudPrompts.length) {
-        body.innerHTML = newFormHtml + `<div class="rounded-xl bg-[#090d16] border border-white/10 p-6 text-center text-xs text-slate-400">${bridge.t('stackEmpty')}</div>`;
-      } else {
-        const activeCount = cloudPrompts.filter((p) => Boolean(p.activated)).length;
-        const pct = Math.round((activeCount / cloudPrompts.length) * 100);
-        const summaryBar = `
-          <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-3 py-2.5 space-y-1.5">
-            <div class="flex items-center justify-between text-xs font-semibold text-emerald-200">
-              <span class="inline-flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>${bridge.t('turnedOnCount')(activeCount, cloudPrompts.length)}</span>
-              <span class="text-[10.5px] font-medium text-emerald-300/90">${esc(ct('cloudSynced'))}</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-              <div class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width:${pct}%"></div>
-            </div>
-          </div>`;
-
-        const cardsHtml = cloudPrompts.map((item) => {
-          const isOn = Boolean(item.activated);
-          const isEditing = editingStackDocId === item.id;
-          const badgeLabel = item.source === 'builder' ? ct('badgeBuilder') : item.source === 'preset' ? ct('badgePreset') : ct('badgeCustom');
-
-          if (isEditing) {
-            return `
-              <div class="rounded-xl bg-[#090d16] border border-indigo-400/45 p-3.5 space-y-2.5 fade-in">
-                <input type="text" maxlength="200" data-s-edit-title="${esc(item.id)}" value="${esc(item.title)}" placeholder="${esc(ct('titlePlaceholder'))}" class="w-full px-3 py-2 rounded-lg bg-[#131b2c] border border-white/10 text-xs font-semibold text-white focus:outline-none focus:border-indigo-400/70" />
-                <textarea rows="4" maxlength="5000" data-s-edit-prompt="${esc(item.id)}" placeholder="${esc(ct('promptPlaceholder'))}" class="w-full px-3 py-2 rounded-lg bg-[#131b2c] border border-white/10 text-xs text-slate-100 leading-relaxed focus:outline-none focus:border-indigo-400/70 resize-y">${esc(item.prompt)}</textarea>
-                <div class="flex items-center justify-end gap-2">
-                  <button type="button" data-s-cancel-edit="${esc(item.id)}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#131b2c] border border-white/10 text-slate-300 hover:text-white transition">${esc(ct('cancel'))}</button>
-                  <button type="button" data-s-save-edit="${esc(item.id)}" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold gemini-gradient transition">${esc(ct('saveChanges'))}</button>
-                </div>
-              </div>`;
-          }
-
-          return `
-            <div class="rounded-xl bg-[#090d16] border ${isOn ? 'border-emerald-400/35' : 'border-white/10'} p-3.5 space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <button type="button" data-s-toggle-act="${esc(item.id)}" class="flex items-start gap-2 text-left min-w-0">
-                  <span class="mt-0.5 w-4 h-4 rounded border flex items-center justify-center shrink-0 ${isOn ? 'bg-emerald-500 border-emerald-400 text-white' : 'border-slate-600 text-transparent'}"><i data-lucide="check" class="w-3 h-3"></i></span>
-                  <span class="text-xs font-semibold ${isOn ? 'text-emerald-200 line-through decoration-emerald-400/50' : 'text-white'}">
-                    <span class="text-[10px] font-medium text-indigo-300 mr-1.5">[${esc(badgeLabel)}]</span>${esc(item.title)}
-                  </span>
-                </button>
-                <div class="flex items-center gap-0.5 shrink-0">
-                  <button type="button" data-s-edit="${esc(item.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-200 hover:bg-white/5 transition" title="${esc(ct('edit'))}"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-                  <button type="button" data-s-copy="${esc(item.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition" title="${esc(ct('copy'))}"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
-                  <button type="button" data-s-launch="${esc(item.id)}" class="p-1.5 rounded-lg text-indigo-300 hover:text-indigo-200 hover:bg-white/5 transition" title="${esc(ct('runGemini'))}"><i data-lucide="external-link" class="w-3.5 h-3.5"></i></button>
-                  <button type="button" data-s-del="${esc(item.id)}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-300 hover:bg-white/5 transition" title="Remove"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
-                </div>
-              </div>
-              <p class="text-[11.5px] text-slate-300 leading-relaxed pl-6 whitespace-pre-wrap">${esc(item.prompt)}</p>
-            </div>`;
-        }).join('');
-
-        body.innerHTML = newFormHtml + summaryBar + cardsHtml;
-      }
-
-      body.querySelector('#stack-new-cancel')?.addEventListener('click', () => {
-        creatingNewInStack = false;
-        renderCloudStackModal();
-      });
-      body.querySelector('#stack-new-save')?.addEventListener('click', async () => {
-        const title = body.querySelector('#stack-new-title')?.value;
-        const prompt = body.querySelector('#stack-new-prompt')?.value;
-        const id = await createCloudPrompt({
-          title,
-          prompt,
-          source: 'custom',
-          professionId: bridge.state.professionId || '',
-        });
-        if (id) {
-          creatingNewInStack = false;
-          bridge.showToast(ct('toastSavedCloud'));
-        }
-      });
-
-      body.querySelectorAll('[data-s-toggle-act]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const item = cloudPrompts.find((x) => x.id === btn.dataset.sToggleAct);
-          if (item) await updateCloudPrompt(item.id, { activated: !item.activated });
-        });
-      });
-      body.querySelectorAll('[data-s-edit]').forEach((btn) => {
-        btn.addEventListener('click', () => { editingStackDocId = btn.dataset.sEdit; renderCloudStackModal(); });
-      });
-      body.querySelectorAll('[data-s-cancel-edit]').forEach((btn) => {
-        btn.addEventListener('click', () => { editingStackDocId = null; renderCloudStackModal(); });
-      });
-      body.querySelectorAll('[data-s-save-edit]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const id = btn.dataset.sSaveEdit;
-          const tInput = body.querySelector(`[data-s-edit-title="${CSS.escape(id)}"]`);
-          const pInput = body.querySelector(`[data-s-edit-prompt="${CSS.escape(id)}"]`);
-          const ok = await updateCloudPrompt(id, { title: tInput?.value, prompt: pInput?.value });
-          if (ok) {
-            editingStackDocId = null;
-            bridge.showToast(ct('toastUpdatedCloud'));
-          }
-        });
-      });
-      body.querySelectorAll('[data-s-copy]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = cloudPrompts.find((x) => x.id === btn.dataset.sCopy);
-          if (item) bridge.copyText(item.prompt, bridge.t('toastPromptCopied'));
-        });
-      });
-      body.querySelectorAll('[data-s-launch]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const item = cloudPrompts.find((x) => x.id === btn.dataset.sLaunch);
-          if (item) {
-            bridge.copyText(item.prompt, bridge.t('toastOpenGemini'));
-            window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
-          }
-        });
-      });
-      body.querySelectorAll('[data-s-del]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-          const ok = await deleteCloudPrompt(btn.dataset.sDel);
-          if (ok) bridge.showToast(ct('toastDeletedCloud'));
-        });
-      });
-
-      document.getElementById('stack-modal')?.classList.remove('hidden');
-      if (window.lucide) window.lucide.createIcons();
-    }
-
-    function buildCloudBundleText() {
-      const bridge = window.__appBridge;
-      if (!bridge) return '';
-      if (!currentUser) return bridge.buildStackBundleText();
-      const role = bridge.getProfessionDisplayName() || 'Personal Vault';
-      const steps = bridge.SETUP_STEPS[bridge.state.lang][bridge.state.accountType];
-      const checklist = steps.map((s, i) => `${bridge.state.completedSteps[`${bridge.state.accountType}_${s.id}`] ? '[x]' : '[ ]'} ${bridge.t('stepLabel')(i + 1)}: ${s.title}`).join('\n');
-      const itemsText = cloudPrompts.map((p) => `• [${p.source.toUpperCase()}] ${p.title}\n  ${p.prompt}`).join('\n\n');
-      return `Gemini × Google Workspace — ${role}\n\nSETUP CHECKLIST:\n${checklist}\n\nSAVED PROMPTS (${cloudPrompts.length}):\n${itemsText || '(None saved yet)'}`;
-    }
-
-    function wireUiInteractions() {
-      const bridge = window.__appBridge;
-      if (!bridge) return;
-
-      // Auth modal triggers
-      ['header-auth-btn', 'onboarding-auth-btn'].forEach((id) => {
-        document.getElementById(id)?.addEventListener('click', openAuthModal);
-      });
-      document.getElementById('close-auth-btn')?.addEventListener('click', closeAuthModal);
-      document.getElementById('auth-modal')?.addEventListener('click', (e) => {
-        if (e.target.id === 'auth-modal') closeAuthModal();
-      });
-      document.getElementById('auth-google-btn')?.addEventListener('click', doGoogleSignIn);
-      document.getElementById('auth-signout-btn')?.addEventListener('click', async () => {
-        if (!auth) return;
-        await signOut(auth);
-        closeAuthModal();
-        bridge.showToast(ct('toastSignedOut'));
-      });
-      document.getElementById('auth-open-stack-btn')?.addEventListener('click', () => {
-        closeAuthModal();
-        renderCloudStackModal();
-      });
-
-      // Capture-phase intercept for My Stack button so cloud editor always renders
-      document.getElementById('open-stack-btn')?.addEventListener('click', (e) => {
-        e.stopImmediatePropagation();
-        creatingNewInStack = false;
-        editingStackDocId = null;
-        renderCloudStackModal();
-      }, true);
-
-      // New Prompt button inside Stack modal
-      document.getElementById('stack-new-prompt-btn')?.addEventListener('click', async () => {
-        if (!currentUser) {
-          const user = await doGoogleSignIn();
-          if (!user) return;
-        }
-        creatingNewInStack = true;
-        editingStackDocId = null;
-        renderCloudStackModal();
-      });
-
-      // Capture-phase intercept for Copy Bundle & Download .txt to use cloud prompts when signed in
-      document.getElementById('stack-copy-bundle-btn')?.addEventListener('click', (e) => {
-        if (!currentUser) return;
-        e.stopImmediatePropagation();
-        bridge.copyText(buildCloudBundleText(), bridge.t('toastBundleCopied'));
-      }, true);
-      document.getElementById('stack-download-txt-btn')?.addEventListener('click', (e) => {
-        if (!currentUser) return;
-        e.stopImmediatePropagation();
-        bridge.triggerDownload('gemini-automation-stack.txt', buildCloudBundleText(), 'text/plain;charset=utf-8');
-      }, true);
-
-      // Capture-phase intercept for Prompt Builder "Save to My Stack"
-      document.getElementById('builder-save-stack-btn')?.addEventListener('click', async (e) => {
-        e.stopImmediatePropagation();
-        const prompt = bridge.buildDynamicPrompt();
-        const topic = document.getElementById('builder-topic')?.value.trim() || bridge.getProfessionDisplayName() || 'Builder Prompt';
-        const apps = Object.keys(bridge.state.builderApps || {}).filter((k) => bridge.state.builderApps[k]);
-        const id = await createCloudPrompt({
-          title: topic,
-          prompt,
-          source: 'builder',
-          professionId: bridge.state.professionId || '',
-          apps,
-        });
-        if (id) bridge.showToast(ct('toastSavedCloud'));
-      }, true);
-
-      // Auto-keep generated prompt when signed-in user clicks "Copy & Open Gemini" in Prompt Builder
-      document.getElementById('builder-launch-btn')?.addEventListener('click', async () => {
-        if (!currentUser) return;
-        const prompt = bridge.buildDynamicPrompt();
-        const alreadySaved = cloudPrompts.some((p) => p.source === 'builder' && p.prompt.trim() === prompt.trim());
-        if (!alreadySaved) {
-          const topic = document.getElementById('builder-topic')?.value.trim() || bridge.getProfessionDisplayName() || 'Builder Prompt';
-          const apps = Object.keys(bridge.state.builderApps || {}).filter((k) => bridge.state.builderApps[k]);
-          await createCloudPrompt({
-            title: topic,
-            prompt,
-            source: 'builder',
-            professionId: bridge.state.professionId || '',
-            apps,
-          });
-        }
-      });
-
-      // Capture-phase intercept for workflow bookmark toggle on cards (only when signed in; guests build local stacks without login)
-      document.getElementById('use-cases-container')?.addEventListener('click', async (e) => {
-        if (!currentUser) return;
-        const btn = e.target.closest('[data-bookmark-wf]');
-        if (!btn) return;
-        e.stopImmediatePropagation();
-        e.preventDefault();
-        const wfId = btn.dataset.bookmarkWf;
-        const wf = bridge.getCurrentWorkflows().find((w) => w.id === wfId);
-        if (!wf) return;
-
-        const existing = cloudPrompts.find((p) => p.sourceWorkflowId === wfId);
-        if (existing) {
-          const ok = await deleteCloudPrompt(existing.id);
-          if (ok) bridge.showToast(bridge.t('toastRemovedStack'));
-        } else {
-          const id = await createCloudPrompt({
-            title: wf.title,
-            prompt: bridge.resolvePrompt(wf),
-            source: 'preset',
-            sourceWorkflowId: wf.id,
-            professionId: bridge.state.professionId || '',
-            apps: wf.apps || [],
-          });
-          if (id) bridge.showToast(ct('toastSavedCloud'));
-        }
-      }, true);
-
-      // Capture-phase intercept for "+ Auto-Pilot Pack" (only when signed in; guests add to local stack without login)
-      document.getElementById('add-autopack-btn')?.addEventListener('click', async (e) => {
-        if (!currentUser) return;
-        e.stopImmediatePropagation();
-        const autos = bridge.getCurrentWorkflows().filter((w) => w.mode === 'auto');
-        let added = 0;
-        for (const wf of autos) {
-          if (!cloudPrompts.some((p) => p.sourceWorkflowId === wf.id)) {
-            await createCloudPrompt({
-              title: wf.title,
-              prompt: bridge.resolvePrompt(wf),
-              source: 'preset',
-              sourceWorkflowId: wf.id,
-              professionId: bridge.state.professionId || '',
-              apps: wf.apps || [],
-            });
-            added += 1;
-          }
-        }
-        bridge.showToast(bridge.t('toastAutoPackAdded')(added || autos.length));
-      }, true);
-
-      // Sync language copy when EN/PT buttons are clicked
-      document.querySelectorAll('.lang-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          setTimeout(() => {
-            syncAuthCopy();
-            updateAuthButtons();
-            renderBuilderSavedList();
-          }, 0);
-        });
-      });
-
-      syncAuthCopy();
-      updateAuthButtons();
-      renderBuilderSavedList();
-    }
-
-    let syncedGuestStackForUid = null;
-
-    async function migrateLocalStackIfAny(user, existingCloudItems) {
-      const bridge = window.__appBridge;
-      if (!bridge || !user || syncedGuestStackForUid === user.uid) return;
-      syncedGuestStackForUid = user.uid;
-      const localIds = Object.keys(bridge.state.savedStack || {}).filter((k) => Boolean(bridge.state.savedStack[k]));
-      if (!localIds.length) return;
-      const allWfs = bridge.getCurrentWorkflows();
-      for (const wfId of localIds) {
-        if (existingCloudItems.some((p) => p.sourceWorkflowId === wfId)) continue;
-        const wf = allWfs.find((w) => w.id === wfId);
-        if (!wf) continue;
-        await createCloudPrompt({
-          title: wf.title,
-          prompt: bridge.resolvePrompt(wf),
-          source: 'preset',
-          sourceWorkflowId: wf.id,
-          professionId: bridge.state.professionId || '',
-          apps: wf.apps || [],
-        });
-      }
-    }
-
-    async function initFirebase() {
-      try {
-        const res = await fetch('/firebase-applet-config.json', { cache: 'no-cache' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const cfg = await res.json();
-        const app = initializeApp(cfg);
-        auth = getAuth(app);
-        db = getFirestore(app, cfg.firestoreDatabaseId);
-
-        onAuthStateChanged(auth, (user) => {
-          if (unsubPrompts) {
-            unsubPrompts();
-            unsubPrompts = null;
-          }
-          currentUser = user;
-          cloudPrompts = [];
-          editingStackDocId = null;
-          editingBuilderDocId = null;
-          creatingNewInStack = false;
-          updateAuthButtons();
-          renderBuilderSavedList();
-
-          if (!user) {
-            syncedGuestStackForUid = null;
-            window.__appBridge?.renderUseCases();
-            return;
-          }
-
-          const pendingLocalStack = { ...(window.__appBridge?.state?.savedStack || {}) };
-          const q = query(
-            collection(db, 'savedPrompts'),
-            where('ownerId', '==', user.uid)
-          );
-          unsubPrompts = onSnapshot(
-            q,
-            (snap) => {
-              const items = [];
-              snap.forEach((docSnap) => {
-                items.push({ id: docSnap.id, ...docSnap.data() });
-              });
-              items.sort((a, b) => {
-                const ta = a.updatedAt?.toMillis ? a.updatedAt.toMillis() : 0;
-                const tb = b.updatedAt?.toMillis ? b.updatedAt.toMillis() : 0;
-                return tb - ta;
-              });
-              cloudPrompts = items;
-              if (syncedGuestStackForUid !== user.uid && Object.keys(pendingLocalStack).length) {
-                window.__appBridge.state.savedStack = pendingLocalStack;
-                migrateLocalStackIfAny(user, items);
-              }
-              syncPresetBookmarksFromCloud();
-              updateAuthButtons();
-              window.__appBridge?.renderUseCases();
-              updateStackCountBadge();
-              renderBuilderSavedList();
-              const stackModal = document.getElementById('stack-modal');
-              if (stackModal && !stackModal.classList.contains('hidden')) {
-                renderCloudStackModal();
-              }
-            },
-            (err) => {
-              handleFirestoreError(err, OperationType.LIST, 'savedPrompts');
-            }
-          );
-        });
-      } catch (err) {
-        console.error('Firebase initialization failed:', err);
-      }
-    }
-
-    if (window.__appBridge) {
-      wireUiInteractions();
-    } else {
-      window.addEventListener('app-bridge-ready', wireUiInteractions, { once: true });
-    }
-    initFirebase();
-  </script>
+  <!-- MODULAR FIREBASE AUTH, CLOUD VAULT, PROFILE SYNC & SHAREABLE STACKS -->
+  <script type="module" src="assets/vault.js"></script>
 </body>
 </html>

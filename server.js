@@ -35,6 +35,10 @@ function resolvePublicFile(urlPath) {
     return path.join(ROOT, "firebase-applet-config.json");
   }
 
+  if (decoded === "/sw.js") {
+    return path.join(ROOT, "sw.js");
+  }
+
   if (decoded.startsWith("/assets/")) {
     const resolved = path.resolve(ROOT, "." + decoded);
     if (resolved.startsWith(ASSETS_DIR + path.sep)) {
@@ -70,7 +74,8 @@ const server = http.createServer((req, res) => {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || "application/octet-stream";
-    const cacheControl = ext === ".html" ? "public, max-age=300" : "public, max-age=86400";
+    const isNoCache = reqUrl.pathname === "/sw.js" || reqUrl.pathname === "/firebase-applet-config.json";
+    const cacheControl = isNoCache ? "no-cache" : (ext === ".html" ? "public, max-age=300" : "public, max-age=86400");
 
     res.writeHead(200, {
       "Content-Type": contentType,
