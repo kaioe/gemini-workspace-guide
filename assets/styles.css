@@ -243,15 +243,22 @@ html.light .bg-indigo-500\/10, html.light .bg-indigo-500\/12, html.light .bg-ind
 html.light .bg-emerald-500\/10, html.light .bg-emerald-500\/15 { background-color: #EDF6F1 !important; }
 html.light .bg-amber-500\/10, html.light .bg-amber-500\/15, html.light .bg-amber-500\/\[0\.06\] { background-color: #FBF4E4 !important; }
 html.light .bg-sky-500\/15 { background-color: #EEF5F9 !important; }
+html.light .bg-rose-500\/10, html.light .bg-rose-500\/15, html.light .bg-rose-500\/\[0\.06\] { background-color: #FDF1F2 !important; }
 html.light .border-indigo-400\/20, html.light .border-indigo-400\/25, html.light .border-indigo-400\/30, html.light .border-indigo-400\/35, html.light .border-indigo-400\/45 { border-color: rgba(154, 116, 59, 0.32) !important; }
 html.light .border-amber-400\/15, html.light .border-amber-400\/20, html.light .border-amber-400\/25, html.light .border-amber-400\/30 { border-color: rgba(168, 116, 36, 0.28) !important; }
 html.light .border-emerald-400\/25, html.light .border-emerald-400\/30, html.light .border-emerald-500\/25 { border-color: rgba(30, 106, 82, 0.26) !important; }
 html.light .border-sky-400\/35 { border-color: rgba(36, 91, 122, 0.26) !important; }
+html.light .border-rose-400\/25, html.light .border-rose-400\/30, html.light .border-rose-400\/35 { border-color: rgba(159, 43, 60, 0.28) !important; }
 html.light .bg-\[\#090d16\] { background-color: #F2EFE9 !important; }
 html.light .bg-\[\#131b2c\] { background-color: #F8F6F1 !important; }
 html.light .bg-\[\#0f1523\] { background-color: #FCFBF8 !important; }
-html.light .bg-slate-800, html.light .bg-slate-800\/80, html.light .bg-slate-800\/90, html.light .bg-slate-900\/70, html.light .bg-slate-900\/90, html.light .bg-slate-950\/90 { background-color: #EDE9E0 !important; }
+html.light .bg-slate-700\/80 { background-color: #D8D2C5 !important; }
+html.light .bg-slate-800, html.light .bg-slate-800\/80, html.light .bg-slate-800\/90, html.light .bg-slate-900\/70, html.light .bg-slate-900\/90, html.light .bg-slate-950\/60, html.light .bg-slate-950\/80, html.light .bg-slate-950\/90 { background-color: #EDE9E0 !important; }
 html.light .border-white\/10, html.light .border-white\/15, html.light .border-slate-700\/60, html.light .border-slate-700\/70, html.light .border-slate-700\/80 { border-color: rgba(26, 22, 17, 0.11) !important; }
+html.light #menu-hide-unavailable-track.bg-emerald-500\/80 { background-color: #1E6A52 !important; }
+html.light #menu-hide-unavailable-thumb { background-color: #FFFFFF !important; }
+html.light #prof-card-custom-shortcut { background: #FAF7F0; border-color: rgba(154, 116, 59, 0.38) !important; }
+html.light #prof-card-custom-shortcut:hover { background: #FBF4E4; border-color: rgba(154, 116, 59, 0.65) !important; }
 html.light .hero-glow { background: radial-gradient(ellipse 65% 42% at 50% -10%, rgba(184, 145, 82, 0.10), transparent 70%); }
 html.light .chip-gmail { background: #FAF0F0; color: #963038; border-color: #E8CACA; }
 html.light .chip-calendar { background: #EFF5F9; color: #245B7A; border-color: #C4D9E6; }
@@ -259,7 +266,7 @@ html.light .chip-drive { background: #EDF6F1; color: #1E6A52; border-color: #C2D
 
 /* Clean Print Cheat-Sheet */
 @media print {
-  header, nav, #mobile-nav, #workflow-search-input, #toggle-expand-all-btn, #share-modal, #stack-modal, #simulator-modal, #feedback-modal, #auth-modal, #shared-stack-modal, #toast, .hero-glow, button[data-copy-wf], button[data-sim-wf], button[data-launch-wf], button[data-bookmark-wf] { display: none !important; }
+  header, nav, #mobile-nav, #workflow-search-input, #toggle-expand-all-btn, #plan-filter-chip, #active-context-chip, #ai-research-banner, #share-modal, #stack-modal, #simulator-modal, #feedback-modal, #auth-modal, #shared-stack-modal, #paid-plan-modal, #ai-key-modal, #context-modal, #toast, .hero-glow, button[data-copy-wf], button[data-sim-wf], button[data-launch-wf], button[data-bookmark-wf] { display: none !important; }
   body { background: #ffffff !important; color: #000000 !important; }
   body::before { display: none !important; }
   .glass { background: #ffffff !important; border: 1px solid #d1d5db !important; box-shadow: none !important; break-inside: avoid; }

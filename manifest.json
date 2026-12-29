@@ -1,0 +1,18 @@
+{
+  "name": "Gemini × Google Workspace — Executive Playbook",
+  "short_name": "Gemini Guide",
+  "description": "Interactive bilingual playbook for connecting Google Gemini with Gmail, Google Calendar, and Google Drive.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0A0A0B",
+  "theme_color": "#0A0A0B",
+  "icons": [
+    {
+      "src": "/assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -93,6 +93,10 @@ function resolvePublicFile(urlPath) {
     return path.join(ROOT, "sw.js");
   }
 
+  if (decoded === "/manifest.json") {
+    return path.join(ROOT, "manifest.json");
+  }
+
   if (decoded.startsWith("/assets/")) {
     const resolved = path.resolve(ROOT, "." + decoded);
     if (resolved.startsWith(ASSETS_DIR + path.sep)) {

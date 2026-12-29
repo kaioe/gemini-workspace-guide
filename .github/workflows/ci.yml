@@ -46,7 +46,7 @@ jobs:
         run: |
           python3 - <<'EOF'
           import json
-          for f in ['package.json', 'firebase-blueprint.json', 'firebase-applet-config.json']:
+          for f in ['package.json', 'manifest.json', 'firebase-blueprint.json', 'firebase-applet-config.json']:
               json.load(open(f, encoding='utf-8'))
           rules = open('firestore.rules', encoding='utf-8').read()
           assert rules.startswith("rules_version = '2';"), "firestore.rules must start with rules_version = '2';"
@@ -60,6 +60,7 @@ jobs:
           SPID=$!
           sleep 1
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/manifest.json)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/styles.css)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/workflows.js)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/vault.js)" = "200"

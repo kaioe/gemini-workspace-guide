@@ -2392,6 +2392,18 @@ function syncContextUi() {
   set('ctx-cancel-btn', isPt ? 'Cancelar' : 'Cancel');
   set('ctx-save-label', isPt ? 'Salvar Contexto' : 'Save Context');
   set('stack-download-md-label', isPt ? 'Playbook .md' : 'Playbook .md');
+
+  // Discreet active-context chip in the filter bar
+  const chip = document.getElementById('active-context-chip');
+  const chipLabel = document.getElementById('active-context-chip-label');
+  if (chip && chipLabel) {
+    chip.classList.toggle('hidden', !isActive);
+    if (isActive) {
+      const summary = (ctx.org || '').trim() || (ctx.tone || '').trim() || (ctx.schedule || '').trim();
+      chipLabel.textContent = isPt ? `Contexto: ${summary}` : `Context: ${summary}`;
+      chip.title = isPt ? 'Editar Meu Contexto' : 'Edit My Context';
+    }
+  }
 }
 
 function openContextModal() {
@@ -2416,6 +2428,69 @@ function openContextModal() {
 
 function closeContextModal() {
   document.getElementById('context-modal')?.classList.add('hidden');
+}
+
+function wirePolishInteractions() {
+  const MODAL_IDS = [
+    'stack-modal',
+    'auth-modal',
+    'shared-stack-modal',
+    'paid-plan-modal',
+    'ai-key-modal',
+    'context-modal',
+    'feedback-modal',
+    'share-modal',
+    'simulator-modal',
+  ];
+
+  const syncBodyScrollLock = () => {
+    const anyOpen = MODAL_IDS.some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains('hidden');
+    });
+    document.body.classList.toggle('overflow-hidden', anyOpen);
+  };
+
+  const observer = new MutationObserver(syncBodyScrollLock);
+  MODAL_IDS.forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) observer.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // Global keyboard shortcuts: Escape closes modals/menu; "/" focuses workflow search
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      let closedAny = false;
+      MODAL_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          el.classList.add('hidden');
+          closedAny = true;
+        }
+      });
+      const menuPanel = document.getElementById('header-menu-panel');
+      const menuBtn = document.getElementById('header-menu-btn');
+      if (menuPanel && !menuPanel.classList.contains('hidden')) {
+        menuPanel.classList.add('hidden');
+        menuBtn?.setAttribute('aria-expanded', 'false');
+        closedAny = true;
+      }
+      if (closedAny) syncBodyScrollLock();
+      return;
+    }
+
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || document.activeElement?.isContentEditable) return;
+      const mainView = document.getElementById('main-view');
+      const searchInput = document.getElementById('workflow-search-input');
+      if (mainView && !mainView.classList.contains('hidden') && searchInput) {
+        e.preventDefault();
+        searchInput.focus();
+        searchInput.select();
+      }
+    }
+  });
 }
 
 function wireAiResearchControls() {
@@ -2461,6 +2536,7 @@ function wireAiResearchControls() {
     e.stopPropagation();
     openContextModal();
   });
+  document.getElementById('active-context-chip')?.addEventListener('click', openContextModal);
   document.getElementById('close-ctx-btn')?.addEventListener('click', closeContextModal);
   document.getElementById('ctx-cancel-btn')?.addEventListener('click', closeContextModal);
   document.getElementById('context-modal')?.addEventListener('click', (e) => {
@@ -2494,6 +2570,7 @@ function wireAiResearchControls() {
     bridge.showToast?.(isPt ? 'Contexto pessoal limpo.' : 'Personal context cleared.');
   });
 
+  wirePolishInteractions();
   syncAiKeyUi();
   syncContextUi();
 }
@@ -2510,6 +2587,7 @@ window.__aiResearchApi = {
     }
   },
   syncUi: () => {
+    applyGooglePlanUi();
     syncAiKeyUi();
     syncContextUi();
     const s = window.__appBridge?.state;
