@@ -443,23 +443,28 @@ async function deleteCloudPrompt(docId) {
 // =========================================================================
 // CROSS-DEVICE PROFILE & SETUP SYNC (/userPreferences/{uid})
 // =========================================================================
-function sanitizeMap(obj, maxKeys, boolOnly = false) {
+const ALLOWED_STEP_KEYS = new Set([
+  'personal_s1', 'personal_s2', 'personal_s3', 'personal_s4',
+  'work_s1', 'work_s2', 'work_s3', 'work_s4',
+]);
+
+function sanitizeCompletedSteps(obj) {
   const out = {};
   if (!obj || typeof obj !== 'object') return out;
-  const entries = Object.entries(obj).slice(0, maxKeys);
-  for (const [k, v] of entries) {
-    const ck = String(k).slice(0, 80);
-    if (boolOnly) {
-      out[ck] = Boolean(v);
-    } else if (v && typeof v === 'object' && !Array.isArray(v)) {
-      const inner = {};
-      for (const [ik, iv] of Object.entries(v).slice(0, 12)) {
-        inner[String(ik).slice(0, 40)] = String(iv ?? '').slice(0, 200);
-      }
-      out[ck] = inner;
-    }
+  for (const [k, v] of Object.entries(obj)) {
+    if (ALLOWED_STEP_KEYS.has(k)) out[k] = Boolean(v);
   }
   return out;
+}
+
+function serializeCustomVars(obj) {
+  if (!obj || typeof obj !== 'object') return '{}';
+  try {
+    const raw = JSON.stringify(obj);
+    return raw.length <= 8000 ? raw : '{}';
+  } catch {
+    return '{}';
+  }
 }
 
 function schedulePreferencesSync() {
@@ -477,8 +482,8 @@ function schedulePreferencesSync() {
       accountType: s.accountType === 'work' ? 'work' : 'personal',
       lang: s.lang === 'pt' ? 'pt' : 'en',
       theme: s.theme === 'light' ? 'light' : 'dark',
-      completedSteps: sanitizeMap(s.completedSteps, 30, true),
-      customVars: sanitizeMap(s.customVars, 100, false),
+      completedSteps: sanitizeCompletedSteps(s.completedSteps),
+      customVarsJson: serializeCustomVars(s.customVars),
       updatedAt: serverTimestamp(),
     };
     try {
@@ -503,10 +508,15 @@ async function loadCloudPreferences(user) {
     try {
       const s = bridge.state;
       if (data.completedSteps && typeof data.completedSteps === 'object') {
-        s.completedSteps = { ...s.completedSteps, ...data.completedSteps };
+        s.completedSteps = { ...s.completedSteps, ...sanitizeCompletedSteps(data.completedSteps) };
       }
-      if (data.customVars && typeof data.customVars === 'object') {
-        s.customVars = { ...s.customVars, ...data.customVars };
+      if (typeof data.customVarsJson === 'string') {
+        try {
+          const parsed = JSON.parse(data.customVarsJson);
+          if (parsed && typeof parsed === 'object') {
+            s.customVars = { ...s.customVars, ...parsed };
+          }
+        } catch {}
       }
       if (data.accountType === 'personal' || data.accountType === 'work') {
         s.accountType = data.accountType;
@@ -542,12 +552,16 @@ async function publishSharedStack() {
   }
   const bridge = window.__appBridge;
   const roleName = bridge?.getProfessionDisplayName() || 'Executive Playbook';
-  const promptsSnapshot = cloudPrompts.slice(0, 30).map((p) => ({
-    title: String(p.title || '').slice(0, 200),
-    prompt: String(p.prompt || '').slice(0, 5000),
-    source: ['preset', 'builder', 'custom'].includes(p.source) ? p.source : 'custom',
-    apps: sanitizeApps(p.apps),
-  }));
+  const promptsSnapshot = cloudPrompts.slice(0, 20).map((p) => {
+    const entry = {
+      title: String(p.title || '').trim().slice(0, 200) || 'Prompt',
+      prompt: String(p.prompt || '').trim().slice(0, 5000) || 'Prompt',
+      source: ['preset', 'builder', 'custom'].includes(p.source) ? p.source : 'custom',
+    };
+    const cleanApps = sanitizeApps(p.apps);
+    if (cleanApps.length) entry.apps = cleanApps;
+    return entry;
+  });
 
   const ownerName = (user.displayName || 'Playbook Member').trim().slice(0, 100);
   const title = `${roleName} — Curated Stack`.slice(0, 150);

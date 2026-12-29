@@ -114,11 +114,12 @@
         },
         "completedSteps": {
           "type": "object",
-          "description": "Map of Setup Wizard step completion flags."
+          "description": "Strict 8-key boolean map of Setup Wizard step completion flags (personal_s1..s4, work_s1..s4)."
         },
-        "customVars": {
-          "type": "object",
-          "description": "Map of customized workflow variable values."
+        "customVarsJson": {
+          "type": "string",
+          "description": "Serialized JSON string of customized workflow variable overrides.",
+          "maxLength": 8000
         },
         "updatedAt": {
           "type": "timestamp",
@@ -157,8 +158,8 @@
         },
         "prompts": {
           "type": "array",
-          "description": "Curated list of prompt items ({title, prompt, source, apps}).",
-          "maxItems": 30
+          "description": "Curated list of validated prompt items ({title, prompt, source, apps}).",
+          "maxItems": 20
         },
         "createdAt": {
           "type": "timestamp",

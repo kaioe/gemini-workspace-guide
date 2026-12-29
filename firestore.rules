@@ -10,7 +10,7 @@ rules_version = '2';
 //    sourceWorkflowId: string (optional, immutable, <= 120)
 //    professionId: string (optional, <= 100)
 //    apps: list<string> (optional, <= 5 unique items in ['gmail','calendar','drive'])
-//    tags: list<string> (optional, <= 8 unique items)
+//    tags: list<string> (optional, <= 8 unique strings, each 1..40 chars)
 //    activated: bool (required)
 //    createdAt: timestamp (required, immutable)
 //    updatedAt: timestamp (required)
@@ -23,8 +23,8 @@ rules_version = '2';
 //    accountType: string (optional, 'personal'|'work')
 //    lang: string (optional, 'en'|'pt')
 //    theme: string (optional, 'dark'|'light')
-//    completedSteps: map (optional, <= 30 keys)
-//    customVars: map (optional, <= 100 keys)
+//    completedSteps: map (optional, only keys personal_s1..s4 / work_s1..s4, all bool)
+//    customVarsJson: string (optional, <= 8000 chars serialized variable overrides)
 //    updatedAt: timestamp (required)
 //
 // 3. Collection sharedStacks (ID: auto-generated unguessable shareId) ->
@@ -32,14 +32,14 @@ rules_version = '2';
 //    ownerName: string (required, 1..100, non-PII display name)
 //    title: string (required, 1..150)
 //    professionName: string (optional, <= 120)
-//    prompts: list (required, 1..30 items)
+//    prompts: list<map> (required, 1..20 items, each validated for keys, types, and lengths)
 //    createdAt: timestamp (required, immutable)
 //    updatedAt: timestamp (required)
 //
 // Access Matrix:
 // - savedPrompts: get/list/create/update/delete -> owner only
 // - userPreferences: get/create/update/delete -> owner only (list denied)
-// - sharedStacks: get -> public by unguessable shareId (contains zero PII); list/create/update/delete -> owner only
+// - sharedStacks: get -> public by unguessable shareId (zero PII); list/create/update/delete -> owner only
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -71,11 +71,24 @@ service cloud.firestore {
           && data.apps.toSet().hasOnly(['gmail', 'calendar', 'drive']));
     }
 
+    function isValidTagAt(tags, idx) {
+      return tags.size() <= idx
+        || (tags[idx] is string && tags[idx].size() >= 1 && tags[idx].size() <= 40);
+    }
+
     function isValidTagsList(data) {
       return !('tags' in data)
         || (data.tags is list
           && data.tags.size() <= 8
-          && data.tags.toSet().size() == data.tags.size());
+          && data.tags.toSet().size() == data.tags.size()
+          && isValidTagAt(data.tags, 0)
+          && isValidTagAt(data.tags, 1)
+          && isValidTagAt(data.tags, 2)
+          && isValidTagAt(data.tags, 3)
+          && isValidTagAt(data.tags, 4)
+          && isValidTagAt(data.tags, 5)
+          && isValidTagAt(data.tags, 6)
+          && isValidTagAt(data.tags, 7));
     }
 
     function isValidSavedPrompt(data) {
@@ -123,6 +136,22 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidCompletedSteps(steps) {
+      return steps is map
+        && steps.keys().hasOnly([
+          'personal_s1', 'personal_s2', 'personal_s3', 'personal_s4',
+          'work_s1', 'work_s2', 'work_s3', 'work_s4'
+        ])
+        && (!('personal_s1' in steps) || steps.personal_s1 is bool)
+        && (!('personal_s2' in steps) || steps.personal_s2 is bool)
+        && (!('personal_s3' in steps) || steps.personal_s3 is bool)
+        && (!('personal_s4' in steps) || steps.personal_s4 is bool)
+        && (!('work_s1' in steps) || steps.work_s1 is bool)
+        && (!('work_s2' in steps) || steps.work_s2 is bool)
+        && (!('work_s3' in steps) || steps.work_s3 is bool)
+        && (!('work_s4' in steps) || steps.work_s4 is bool);
+    }
+
     function isValidUserPreference(data) {
       return hasRequiredFields(data, ['uid', 'updatedAt'])
         && hasOnlyAllowedFields(data, [
@@ -134,7 +163,7 @@ service cloud.firestore {
           'lang',
           'theme',
           'completedSteps',
-          'customVars',
+          'customVarsJson',
           'updatedAt'
         ])
         && data.uid is string
@@ -146,9 +175,28 @@ service cloud.firestore {
         && (!('accountType' in data) || (data.accountType is string && data.accountType in ['personal', 'work']))
         && (!('lang' in data) || (data.lang is string && data.lang in ['en', 'pt']))
         && (!('theme' in data) || (data.theme is string && data.theme in ['dark', 'light']))
-        && (!('completedSteps' in data) || (data.completedSteps is map && data.completedSteps.size() <= 30))
-        && (!('customVars' in data) || (data.customVars is map && data.customVars.size() <= 100))
+        && (!('completedSteps' in data) || isValidCompletedSteps(data.completedSteps))
+        && (!('customVarsJson' in data) || (data.customVarsJson is string && data.customVarsJson.size() <= 8000))
         && data.updatedAt is timestamp;
+    }
+
+    function isValidSharedPromptEntry(item) {
+      return item is map
+        && hasRequiredFields(item, ['title', 'prompt', 'source'])
+        && hasOnlyAllowedFields(item, ['title', 'prompt', 'source', 'apps'])
+        && item.title is string
+        && item.title.size() >= 1
+        && item.title.size() <= 200
+        && item.prompt is string
+        && item.prompt.size() >= 1
+        && item.prompt.size() <= 5000
+        && item.source is string
+        && item.source in ['preset', 'builder', 'custom']
+        && isValidAppsList(item);
+    }
+
+    function isValidSharedPromptAt(prompts, idx) {
+      return prompts.size() <= idx || isValidSharedPromptEntry(prompts[idx]);
     }
 
     function isValidSharedStack(data) {
@@ -181,7 +229,27 @@ service cloud.firestore {
         && (!('professionName' in data) || (data.professionName is string && data.professionName.size() <= 120))
         && data.prompts is list
         && data.prompts.size() >= 1
-        && data.prompts.size() <= 30
+        && data.prompts.size() <= 20
+        && isValidSharedPromptAt(data.prompts, 0)
+        && isValidSharedPromptAt(data.prompts, 1)
+        && isValidSharedPromptAt(data.prompts, 2)
+        && isValidSharedPromptAt(data.prompts, 3)
+        && isValidSharedPromptAt(data.prompts, 4)
+        && isValidSharedPromptAt(data.prompts, 5)
+        && isValidSharedPromptAt(data.prompts, 6)
+        && isValidSharedPromptAt(data.prompts, 7)
+        && isValidSharedPromptAt(data.prompts, 8)
+        && isValidSharedPromptAt(data.prompts, 9)
+        && isValidSharedPromptAt(data.prompts, 10)
+        && isValidSharedPromptAt(data.prompts, 11)
+        && isValidSharedPromptAt(data.prompts, 12)
+        && isValidSharedPromptAt(data.prompts, 13)
+        && isValidSharedPromptAt(data.prompts, 14)
+        && isValidSharedPromptAt(data.prompts, 15)
+        && isValidSharedPromptAt(data.prompts, 16)
+        && isValidSharedPromptAt(data.prompts, 17)
+        && isValidSharedPromptAt(data.prompts, 18)
+        && isValidSharedPromptAt(data.prompts, 19)
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
