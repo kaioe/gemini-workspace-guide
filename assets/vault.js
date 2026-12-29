@@ -1347,6 +1347,63 @@ function wireUiInteractions() {
     if (e.target.id === 'shared-stack-modal') document.getElementById('shared-stack-modal').classList.add('hidden');
   });
 
+  // Paid Plan info modal
+  const openPaidPlanModal = (wfId) => {
+    const wf = bridge.getCurrentWorkflows().find((w) => w.id === wfId);
+    const isPt = bridge.state.lang === 'pt';
+    const isAtt = Boolean(wf && wf.id && wf.id.includes('auto-att'));
+    const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+    set('paid-modal-eyebrow', isPt ? 'Plano Pago do Google' : 'Google Paid Plan');
+    set('paid-modal-title', isPt ? 'Por que este workflow requer plano pago?' : 'Why does this workflow require a paid plan?');
+    set('paid-modal-wf-name', wf ? `${wf.title}${wf.trigger ? ` · ${wf.trigger}` : ''}` : '');
+
+    if (isPt) {
+      set(
+        'paid-modal-body',
+        isAtt
+          ? 'Este workflow usa Ações Agendadas (Scheduled Actions) do Gemini para rodar automaticamente em horários recorrentes e verificar e-mails com anexos — um recurso exclusivo de planos pagos do Google (Google AI Pro / Ultra ou Google Workspace qualificado).'
+          : 'Este workflow usa Ações Agendadas (Scheduled Actions) do Gemini para executar automaticamente em dias e horários recorrentes no seu Gmail, Agenda e Drive — um recurso exclusivo de planos pagos do Google (Google AI Pro / Ultra ou Google Workspace qualificado).'
+      );
+      set('paid-modal-tip', 'Dica: mesmo em uma conta gratuita do Google, você ainda pode copiar este prompt e colar manualmente no Gemini sempre que precisar.');
+      set('paid-modal-ok-btn', 'Entendi');
+    } else {
+      set(
+        'paid-modal-body',
+        isAtt
+          ? 'This workflow relies on Gemini Scheduled Actions to run automatically on a recurring schedule and scan emails with attachments — a capability exclusive to paid Google plans (Google AI Pro / Ultra or qualifying Google Workspace).'
+          : 'This workflow relies on Gemini Scheduled Actions to run automatically on recurring days and times across your Gmail, Calendar, and Drive — a capability exclusive to paid Google plans (Google AI Pro / Ultra or qualifying Google Workspace).'
+      );
+      set('paid-modal-tip', 'Tip: even on a free Google account, you can still copy this prompt and run it manually in Gemini whenever you need it.');
+      set('paid-modal-ok-btn', 'Got it');
+    }
+
+    document.getElementById('paid-plan-modal')?.classList.remove('hidden');
+    if (window.lucide) window.lucide.createIcons();
+  };
+
+  const closePaidPlanModal = () => document.getElementById('paid-plan-modal')?.classList.add('hidden');
+  document.getElementById('close-paid-modal-btn')?.addEventListener('click', closePaidPlanModal);
+  document.getElementById('paid-modal-ok-btn')?.addEventListener('click', closePaidPlanModal);
+  document.getElementById('paid-plan-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'paid-plan-modal') closePaidPlanModal();
+  });
+  document.getElementById('use-cases-container')?.addEventListener('click', (e) => {
+    const badge = e.target.closest('[data-paid-info-wf]');
+    if (!badge) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    openPaidPlanModal(badge.dataset.paidInfoWf);
+  }, true);
+  document.getElementById('use-cases-container')?.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    const badge = e.target.closest('[data-paid-info-wf]');
+    if (!badge) return;
+    e.stopImmediatePropagation();
+    e.preventDefault();
+    openPaidPlanModal(badge.dataset.paidInfoWf);
+  }, true);
+
   // Capture-phase intercept for My Stack button
   document.getElementById('open-stack-btn')?.addEventListener('click', (e) => {
     e.stopImmediatePropagation();

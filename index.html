@@ -817,6 +817,34 @@
     </div>
   </div>
 
+  <!-- PAID PLAN INFO MODAL -->
+  <div id="paid-plan-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4">
+    <div class="glass-strong w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl border-white/10 fade-in space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="badge-paid-plan inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider mb-2">
+            <i data-lucide="crown" class="w-3 h-3"></i>
+            <span id="paid-modal-eyebrow">Plano Pago do Google</span>
+          </span>
+          <h3 id="paid-modal-title" class="font-editorial text-2xl font-semibold text-white leading-tight">Por que este workflow requer plano pago?</h3>
+        </div>
+        <button id="close-paid-modal-btn" type="button" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="paid-modal-wf-name" class="rounded-xl bg-[#090d16] border border-white/10 px-3.5 py-2.5 text-xs font-semibold text-indigo-200 truncate"></div>
+
+      <p id="paid-modal-body" class="text-xs sm:text-[13px] text-slate-200 leading-relaxed"></p>
+
+      <div id="paid-modal-tip" class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-3.5 py-2.5 text-[11.5px] text-emerald-200 leading-relaxed"></div>
+
+      <button id="paid-modal-ok-btn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold gemini-gradient active:scale-[0.98] transition">
+        Entendi
+      </button>
+    </div>
+  </div>
+
   <!-- FEEDBACK MODAL -->
   <div id="feedback-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/75 backdrop-blur-sm p-0 sm:p-4">
     <div class="glass-strong w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 shadow-2xl border-white/10 fade-in">
@@ -9147,7 +9175,7 @@
               <button type="button" data-toggle-wf="${wf.id}" aria-expanded="${isOpen}" class="flex-1 min-w-0 flex items-center justify-between gap-2 pl-3.5 pr-2 py-3 text-left hover:bg-white/[0.02] active:bg-white/5 transition">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="text-sm font-semibold text-white leading-snug truncate">${escapeHtml(wf.title)}</span>
-                  ${wf.mode === 'auto' ? `<span title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide uppercase"><i data-lucide="crown" class="w-2.5 h-2.5"></i>${escapeHtml(t('paidTag'))}</span>` : ''}
+                  ${wf.mode === 'auto' ? `<span role="button" tabindex="0" data-paid-info-wf="${wf.id}" title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide uppercase"><i data-lucide="crown" class="w-2.5 h-2.5"></i>${escapeHtml(t('paidTag'))}</span>` : ''}
                 </div>
                 <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-indigo-300' : ''}"></i>
               </button>
@@ -9164,7 +9192,7 @@
                     ${wf.trigger ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30"><i data-lucide="zap" class="w-3 h-3"></i>${escapeHtml(wf.trigger)}</span>` : ''}
                     ${wf.autoKind ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-200 border border-indigo-400/30">${escapeHtml(wf.autoKind)}</span>` : ''}
                     ${wf.mode === 'auto'
-                      ? `<span class="badge-paid-plan inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i data-lucide="crown" class="w-3 h-3"></i>${t('compatScheduled')}</span>`
+                      ? `<span role="button" tabindex="0" data-paid-info-wf="${wf.id}" title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan cursor-pointer hover:brightness-110 active:scale-95 transition inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i data-lucide="crown" class="w-3 h-3"></i>${t('compatScheduled')}</span>`
                       : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-400/25">${t('compatFree')}</span>`}
                   </div>
                   <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
