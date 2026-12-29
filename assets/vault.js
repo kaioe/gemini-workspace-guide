@@ -824,6 +824,76 @@ function applyGooglePlanUi() {
     }`;
     btn.setAttribute('aria-pressed', String(active));
   });
+
+  // Sync "Hide unavailable workflows" switch in settings menu & quick pill in filter bar
+  const isPaid = plan === 'ai_pro' || plan === 'workspace';
+  const hideOn = Boolean(bridge?.state?.hideUnavailable);
+  const menuSwitch = document.getElementById('menu-hide-unavailable-btn');
+  const menuSwitchLabel = document.getElementById('menu-hide-unavailable-label');
+  const menuTrack = document.getElementById('menu-hide-unavailable-track');
+  const menuThumb = document.getElementById('menu-hide-unavailable-thumb');
+
+  if (menuSwitchLabel) {
+    menuSwitchLabel.textContent = isPt ? 'Ocultar fora do plano' : 'Hide unavailable';
+  }
+  if (menuSwitch) {
+    menuSwitch.setAttribute('aria-checked', String(hideOn));
+    menuSwitch.classList.toggle('opacity-50', isPaid);
+    menuSwitch.title = isPaid
+      ? (isPt ? 'Todos os workflows já estão incluídos no seu plano' : 'All workflows are already included in your plan')
+      : (isPt ? 'Ocultar workflows exclusivos de planos pagos' : 'Hide workflows exclusive to paid plans');
+  }
+  if (menuTrack && menuThumb) {
+    const activeVisual = hideOn && !isPaid;
+    menuTrack.className = `relative inline-flex h-4 w-7 shrink-0 items-center rounded-full border transition-colors ${
+      activeVisual ? 'bg-emerald-500/70 border-emerald-400/60' : 'bg-slate-700/80 border-white/10'
+    }`;
+    menuThumb.className = `inline-block h-3 w-3 rounded-full transition-transform ${
+      activeVisual ? 'bg-white translate-x-3.5' : 'bg-slate-300 translate-x-0.5'
+    }`;
+  }
+
+  const chip = document.getElementById('plan-filter-chip');
+  const chipLabel = document.getElementById('plan-filter-chip-label');
+  if (chip) {
+    chip.classList.toggle('hidden', isPaid);
+    chip.setAttribute('aria-pressed', String(hideOn));
+    chip.className = `${isPaid ? 'hidden ' : ''}px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 transition inline-flex items-center gap-1.5 ${
+      hideOn
+        ? 'bg-emerald-500/15 text-emerald-200 border border-emerald-400/45 shadow-sm'
+        : 'bg-slate-800/80 text-slate-300 border border-slate-700/70 hover:text-white hover:border-amber-400/35'
+    }`;
+  }
+  if (chipLabel) {
+    chipLabel.textContent = isPt
+      ? (hideOn ? 'Só do meu plano ✓' : 'Só do meu plano')
+      : (hideOn ? 'My plan only ✓' : 'My plan only');
+  }
+}
+
+function toggleHideUnavailable() {
+  const bridge = window.__appBridge;
+  if (!bridge) return;
+  const plan = bridge.state.googlePlan || 'free';
+  const isPaid = plan === 'ai_pro' || plan === 'workspace';
+  const isPt = bridge.state.lang === 'pt';
+  if (isPaid) {
+    bridge.showToast?.(
+      isPt
+        ? 'Todos os workflows já estão incluídos no seu plano!'
+        : 'All workflows are already included in your plan!'
+    );
+    return;
+  }
+  bridge.state.hideUnavailable = !bridge.state.hideUnavailable;
+  bridge.saveState?.();
+  applyGooglePlanUi();
+  bridge.renderUseCases?.();
+  bridge.showToast?.(
+    bridge.state.hideUnavailable
+      ? (isPt ? 'Exibindo apenas workflows do seu plano' : 'Showing only workflows included in your plan')
+      : (isPt ? 'Exibindo todos os workflows' : 'Showing all workflows')
+  );
 }
 
 function setGooglePlan(plan) {
@@ -1520,6 +1590,13 @@ function wireUiInteractions() {
         openPaidPlanModal(activePaidModalWfId);
       }
     });
+  });
+  document.getElementById('menu-hide-unavailable-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleHideUnavailable();
+  });
+  document.getElementById('plan-filter-chip')?.addEventListener('click', () => {
+    toggleHideUnavailable();
   });
   applyGooglePlanUi();
 
