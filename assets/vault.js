@@ -693,6 +693,56 @@ async function checkIncomingSharedStack() {
 }
 
 // =========================================================================
+// BESPOKE ADVISORY CONFIG (Kaio Andrade)
+// =========================================================================
+// Set whatsapp digits (with country code, no + or spaces, e.g. '61412345678')
+// to automatically enable the pre-filled WhatsApp consultation CTA.
+const ADVISORY_CONFIG = {
+  name: 'Kaio Andrade',
+  website: 'https://kaioandrade.com',
+  whatsapp: '',
+};
+
+function syncAdvisorySection() {
+  const isPt = window.__appBridge?.state?.lang === 'pt';
+  const role = window.__appBridge?.getProfessionDisplayName() || '';
+  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+  const byline = document.getElementById('advisory-footer-byline');
+  if (byline) {
+    byline.innerHTML = isPt
+      ? `Curadoria de <strong class="text-slate-200 font-medium">${esc(ADVISORY_CONFIG.name)}</strong> · Consultoria em IA &amp; Automação`
+      : `Curated by <strong class="text-slate-200 font-medium">${esc(ADVISORY_CONFIG.name)}</strong> · AI &amp; Automation Advisory`;
+  }
+  set('advisory-eyebrow', isPt ? `Consultoria Privada · ${ADVISORY_CONFIG.name}` : `Private Advisory · ${ADVISORY_CONFIG.name}`);
+  set('advisory-title', isPt ? 'Precisa de IA & Automação sob medida para o seu negócio?' : 'Need tailored AI & Automation for your business?');
+  set(
+    'advisory-desc',
+    isPt
+      ? 'De agentes personalizados no Google Workspace a fluxos operacionais completos — desenhados e implementados 1-a-1 para líderes e equipes.'
+      : 'From custom Google Workspace agents to end-to-end operational workflows — designed and implemented 1-on-1 for leaders and teams.'
+  );
+  set('advisory-wa-label', isPt ? 'Falar no WhatsApp' : 'WhatsApp');
+
+  const digits = String(ADVISORY_CONFIG.whatsapp || '').replace(/\D/g, '');
+  const waMsg = isPt
+    ? `Olá ${ADVISORY_CONFIG.name}, vi o Playbook Gemini Workspace${role ? ` (${role})` : ''} e gostaria de conversar sobre consultoria em IA & Automação.`
+    : `Hi ${ADVISORY_CONFIG.name}, I explored the Gemini Workspace Playbook${role ? ` (${role})` : ''} and would love to discuss AI & Automation consulting.`;
+  const waHref = digits ? `https://wa.me/${digits}?text=${encodeURIComponent(waMsg)}` : '';
+
+  ['advisory-footer-wa', 'advisory-card-wa'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (waHref) {
+      el.href = waHref;
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+}
+
+// =========================================================================
 // UI SYNC & RENDERING
 // =========================================================================
 function syncAuthCopy() {
@@ -710,6 +760,7 @@ function syncAuthCopy() {
   set('stack-share-link-label', ct('shareLink'));
   set('builder-saved-title', ct('savedBuilderTitle'));
   set('builder-saved-sub', ct('savedBuilderSub'));
+  syncAdvisorySection();
 }
 
 function updateAuthButtons() {
