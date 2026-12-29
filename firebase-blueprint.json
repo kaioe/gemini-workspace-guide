@@ -102,6 +102,11 @@
           "description": "Google account type for Setup Wizard.",
           "pattern": "^(personal|work)$"
         },
+        "googlePlan": {
+          "type": "string",
+          "description": "User-selected Google plan tier for adapting workflow badges and tips.",
+          "pattern": "^(free|ai_pro|workspace)$"
+        },
         "lang": {
           "type": "string",
           "description": "Preferred UI language.",

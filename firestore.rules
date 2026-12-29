@@ -160,6 +160,7 @@ service cloud.firestore {
           'customProfessionName',
           'isCustom',
           'accountType',
+          'googlePlan',
           'lang',
           'theme',
           'completedSteps',
@@ -173,6 +174,7 @@ service cloud.firestore {
         && (!('customProfessionName' in data) || (data.customProfessionName is string && data.customProfessionName.size() <= 120))
         && (!('isCustom' in data) || data.isCustom is bool)
         && (!('accountType' in data) || (data.accountType is string && data.accountType in ['personal', 'work']))
+        && (!('googlePlan' in data) || (data.googlePlan is string && data.googlePlan in ['free', 'ai_pro', 'workspace']))
         && (!('lang' in data) || (data.lang is string && data.lang in ['en', 'pt']))
         && (!('theme' in data) || (data.theme is string && data.theme in ['dark', 'light']))
         && (!('completedSteps' in data) || isValidCompletedSteps(data.completedSteps))

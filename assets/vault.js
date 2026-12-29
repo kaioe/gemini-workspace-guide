@@ -480,6 +480,7 @@ function schedulePreferencesSync() {
       customProfessionName: String(s.customProfessionName || '').slice(0, 120),
       isCustom: Boolean(s.isCustom),
       accountType: s.accountType === 'work' ? 'work' : 'personal',
+      googlePlan: ['free', 'ai_pro', 'workspace'].includes(s.googlePlan) ? s.googlePlan : 'free',
       lang: s.lang === 'pt' ? 'pt' : 'en',
       theme: s.theme === 'light' ? 'light' : 'dark',
       completedSteps: sanitizeCompletedSteps(s.completedSteps),
@@ -500,6 +501,13 @@ async function loadCloudPreferences(user) {
   try {
     const snap = await getDoc(doc(db, 'userPreferences', user.uid));
     if (!snap.exists()) {
+      const email = String(user.email || '').toLowerCase();
+      const domain = email.includes('@') ? email.split('@')[1] : '';
+      if (domain && domain !== 'gmail.com' && domain !== 'googlemail.com') {
+        bridge.state.accountType = 'work';
+        bridge.saveState?.();
+        bridge.renderSetup?.();
+      }
       schedulePreferencesSync();
       return;
     }
@@ -520,6 +528,11 @@ async function loadCloudPreferences(user) {
       }
       if (data.accountType === 'personal' || data.accountType === 'work') {
         s.accountType = data.accountType;
+      }
+      if (['free', 'ai_pro', 'workspace'].includes(data.googlePlan)) {
+        s.googlePlan = data.googlePlan;
+        bridge.saveState?.();
+        applyGooglePlanUi();
       }
       if (data.theme === 'dark' || data.theme === 'light') {
         s.theme = data.theme;
@@ -779,6 +792,62 @@ function initFontSizeController() {
 }
 
 // =========================================================================
+// GOOGLE PLAN SELECTOR (Free / AI Pro / Workspace)
+// =========================================================================
+let activePaidModalWfId = null;
+
+function applyGooglePlanUi() {
+  const bridge = window.__appBridge;
+  const isPt = bridge?.state?.lang === 'pt';
+  const plan = ['free', 'ai_pro', 'workspace'].includes(bridge?.state?.googlePlan)
+    ? bridge.state.googlePlan
+    : 'free';
+
+  const menuLabel = document.getElementById('menu-plan-label');
+  if (menuLabel) menuLabel.textContent = isPt ? 'Meu plano Google' : 'My Google Plan';
+  const modalLabel = document.getElementById('paid-modal-plan-label');
+  if (modalLabel) modalLabel.textContent = isPt ? 'Qual é o seu plano Google?' : "What's your Google plan?";
+
+  document.querySelectorAll('.google-plan-btn').forEach((btn) => {
+    const val = btn.dataset.googlePlan;
+    if (val === 'free') btn.textContent = isPt ? 'Gratuito' : 'Free';
+    if (val === 'ai_pro') btn.textContent = 'AI Pro';
+    if (val === 'workspace') btn.textContent = 'Workspace';
+
+    const active = val === plan;
+    const isModalBtn = Boolean(btn.closest('#paid-plan-modal'));
+    const padCls = isModalBtn ? 'px-2 py-1.5 text-[11px]' : 'px-1.5 py-1 text-[10px]';
+    btn.className = `google-plan-btn ${padCls} rounded-lg font-semibold transition text-center whitespace-nowrap ${
+      active
+        ? 'gemini-gradient text-white shadow-sm'
+        : 'text-slate-400 hover:text-slate-200'
+    }`;
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function setGooglePlan(plan) {
+  const bridge = window.__appBridge;
+  if (!bridge) return;
+  const valid = ['free', 'ai_pro', 'workspace'].includes(plan) ? plan : 'free';
+  bridge.state.googlePlan = valid;
+  bridge.state.accountType = valid === 'workspace' ? 'work' : 'personal';
+  bridge.saveState?.();
+  applyGooglePlanUi();
+  bridge.renderUseCases?.();
+  bridge.renderSetup?.();
+  schedulePreferencesSync();
+
+  const isPt = bridge.state.lang === 'pt';
+  const planNames = isPt
+    ? { free: 'Conta Gratuita', ai_pro: 'Google AI Pro', workspace: 'Google Workspace' }
+    : { free: 'Free Account', ai_pro: 'Google AI Pro', workspace: 'Google Workspace' };
+  bridge.showToast?.(
+    isPt ? `Plano atualizado: ${planNames[valid]}` : `Plan updated: ${planNames[valid]}`
+  );
+}
+
+// =========================================================================
 // UI SYNC & RENDERING
 // =========================================================================
 function syncAuthCopy() {
@@ -798,6 +867,7 @@ function syncAuthCopy() {
   set('builder-saved-title', ct('savedBuilderTitle'));
   set('builder-saved-sub', ct('savedBuilderSub'));
   set('menu-font-size-label', isPt ? 'Tamanho' : 'Text Size');
+  applyGooglePlanUi();
   syncAdvisorySection();
 }
 
@@ -1352,16 +1422,59 @@ function wireUiInteractions() {
 
   // Paid Plan info modal
   const openPaidPlanModal = (wfId) => {
+    activePaidModalWfId = wfId;
     const wf = bridge.getCurrentWorkflows().find((w) => w.id === wfId);
+    const cloudDoc = !wf ? cloudPrompts.find((p) => p.id === wfId || p.sourceWorkflowId === wfId) : null;
     const isPt = bridge.state.lang === 'pt';
-    const isAtt = Boolean(wf && wf.id && wf.id.includes('auto-att'));
+    const isAtt = Boolean(wfId && String(wfId).includes('auto-att'));
+    const plan = bridge.state.googlePlan || 'free';
+    const isPaid = plan === 'ai_pro' || plan === 'workspace';
+    const planLabel = plan === 'workspace' ? 'Google Workspace' : 'Google AI Pro';
     const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
 
-    set('paid-modal-eyebrow', isPt ? 'Plano Pago do Google' : 'Google Paid Plan');
-    set('paid-modal-title', isPt ? 'Por que este workflow requer plano pago?' : 'Why does this workflow require a paid plan?');
-    set('paid-modal-wf-name', wf ? `${wf.title}${wf.trigger ? ` · ${wf.trigger}` : ''}` : '');
+    const badgeEl = document.getElementById('paid-modal-badge');
+    if (badgeEl) {
+      badgeEl.className = `${isPaid ? 'badge-plan-included' : 'badge-paid-plan'} inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider mb-2`;
+      badgeEl.innerHTML = `<i data-lucide="${isPaid ? 'check-circle-2' : 'crown'}" class="w-3 h-3"></i><span id="paid-modal-eyebrow">${
+        isPaid
+          ? (isPt ? `Incluído · ${planLabel}` : `Included · ${planLabel}`)
+          : (isPt ? 'Plano Pago do Google' : 'Google Paid Plan')
+      }</span>`;
+    }
 
-    if (isPt) {
+    const wfLabel = wf
+      ? `${wf.title}${wf.trigger ? ` · ${wf.trigger}` : ''}`
+      : (cloudDoc ? cloudDoc.title : '');
+    const wfNameEl = document.getElementById('paid-modal-wf-name');
+    if (wfNameEl) {
+      wfNameEl.textContent = wfLabel;
+      wfNameEl.classList.toggle('hidden', !wfLabel);
+    }
+
+    if (isPaid) {
+      set(
+        'paid-modal-title',
+        isPt ? 'Disponível no seu plano!' : 'Available on your plan!'
+      );
+      set(
+        'paid-modal-body',
+        isPt
+          ? `Com o seu plano ${planLabel}, você pode configurar este fluxo como uma Ação Agendada (Scheduled Action) no Gemini para rodar automaticamente no seu Gmail, Agenda e Drive.`
+          : `With your ${planLabel} plan, you can set up this workflow as a Gemini Scheduled Action to run automatically across your Gmail, Calendar, and Drive.`
+      );
+      set(
+        'paid-modal-tip',
+        isPt
+          ? (plan === 'workspace'
+            ? 'Dica: em contas Google Workspace, confirme que o administrador liberou o app Gemini e as extensões do Workspace na sua organização.'
+            : 'Dica: abra o Gemini, cole o prompt e peça para executá-lo na frequência desejada (ex: "todo dia útil às 8h").')
+          : (plan === 'workspace'
+            ? 'Tip: on Google Workspace accounts, make sure your admin has enabled Gemini and Workspace extensions for your organization.'
+            : 'Tip: open Gemini, paste the prompt, and ask it to run on your preferred schedule (e.g. "every weekday at 8am").')
+      );
+      set('paid-modal-ok-btn', isPt ? 'Fechar' : 'Close');
+    } else if (isPt) {
+      set('paid-modal-title', 'Por que este workflow requer plano pago?');
       set(
         'paid-modal-body',
         isAtt
@@ -1371,6 +1484,7 @@ function wireUiInteractions() {
       set('paid-modal-tip', 'Dica: mesmo em uma conta gratuita do Google, você ainda pode copiar este prompt e colar manualmente no Gemini sempre que precisar.');
       set('paid-modal-ok-btn', 'Entendi');
     } else {
+      set('paid-modal-title', 'Why does this workflow require a paid plan?');
       set(
         'paid-modal-body',
         isAtt
@@ -1381,16 +1495,34 @@ function wireUiInteractions() {
       set('paid-modal-ok-btn', 'Got it');
     }
 
+    applyGooglePlanUi();
     document.getElementById('paid-plan-modal')?.classList.remove('hidden');
     if (window.lucide) window.lucide.createIcons();
   };
 
-  const closePaidPlanModal = () => document.getElementById('paid-plan-modal')?.classList.add('hidden');
+  const closePaidPlanModal = () => {
+    activePaidModalWfId = null;
+    document.getElementById('paid-plan-modal')?.classList.add('hidden');
+  };
   document.getElementById('close-paid-modal-btn')?.addEventListener('click', closePaidPlanModal);
   document.getElementById('paid-modal-ok-btn')?.addEventListener('click', closePaidPlanModal);
   document.getElementById('paid-plan-modal')?.addEventListener('click', (e) => {
     if (e.target.id === 'paid-plan-modal') closePaidPlanModal();
   });
+
+  // Wire Google Plan selector buttons (both in settings menu and inside Paid Plan modal)
+  document.querySelectorAll('.google-plan-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setGooglePlan(btn.dataset.googlePlan);
+      const modal = document.getElementById('paid-plan-modal');
+      if (modal && !modal.classList.contains('hidden') && activePaidModalWfId) {
+        openPaidPlanModal(activePaidModalWfId);
+      }
+    });
+  });
+  applyGooglePlanUi();
+
   document.getElementById('use-cases-container')?.addEventListener('click', (e) => {
     const badge = e.target.closest('[data-paid-info-wf]');
     if (!badge) return;

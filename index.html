@@ -80,7 +80,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="assets/styles.css?v=3" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
   <div class="fixed inset-0 hero-glow pointer-events-none"></div>
@@ -116,7 +116,7 @@
         </button>
 
         <!-- Clean Overflow Menu -->
-        <div id="header-menu-panel" class="hidden absolute right-0 top-12 w-56 glass-strong rounded-2xl p-2 shadow-2xl border-white/10 space-y-1 z-50 fade-in">
+        <div id="header-menu-panel" class="hidden absolute right-0 top-12 w-64 glass-strong rounded-2xl p-2 shadow-2xl border-white/10 space-y-1 z-50 fade-in">
           <div class="flex items-center justify-between px-2.5 py-2">
             <span class="text-xs text-slate-400" data-i18n="menuLanguage">Language</span>
             <div class="inline-flex p-0.5 rounded-full bg-[#090d16] border border-white/10" role="group" aria-label="Language switch">
@@ -134,6 +134,14 @@
               <button type="button" data-font-size="sm" class="font-size-btn px-2 py-0.5 rounded-full text-[10px] font-semibold transition" title="Compact">A-</button>
               <button type="button" data-font-size="md" class="font-size-btn px-2 py-0.5 rounded-full text-[11px] font-semibold transition" title="Default">A</button>
               <button type="button" data-font-size="lg" class="font-size-btn px-2 py-0.5 rounded-full text-[12.5px] font-semibold transition" title="Large">A+</button>
+            </div>
+          </div>
+          <div class="px-2.5 py-2 space-y-1.5">
+            <span id="menu-plan-label" class="block text-xs text-slate-400">Google Plan</span>
+            <div class="grid grid-cols-3 p-0.5 rounded-xl bg-[#090d16] border border-white/10 gap-0.5" role="group" aria-label="Google Plan">
+              <button type="button" data-google-plan="free" class="google-plan-btn px-1.5 py-1 rounded-lg text-[10px] font-semibold transition text-center whitespace-nowrap">Free</button>
+              <button type="button" data-google-plan="ai_pro" class="google-plan-btn px-1.5 py-1 rounded-lg text-[10px] font-semibold transition text-center whitespace-nowrap">AI Pro</button>
+              <button type="button" data-google-plan="workspace" class="google-plan-btn px-1.5 py-1 rounded-lg text-[10px] font-semibold transition text-center whitespace-nowrap">Workspace</button>
             </div>
           </div>
           <button id="menu-pin-btn" type="button" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs text-slate-200 hover:bg-white/5 transition">
@@ -825,7 +833,7 @@
     <div class="glass-strong w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl border-white/10 fade-in space-y-4">
       <div class="flex items-start justify-between gap-3">
         <div>
-          <span class="badge-paid-plan inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider mb-2">
+          <span id="paid-modal-badge" class="badge-paid-plan inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider mb-2">
             <i data-lucide="crown" class="w-3 h-3"></i>
             <span id="paid-modal-eyebrow">Plano Pago do Google</span>
           </span>
@@ -841,6 +849,15 @@
       <p id="paid-modal-body" class="text-xs sm:text-[13px] text-slate-200 leading-relaxed"></p>
 
       <div id="paid-modal-tip" class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-3.5 py-2.5 text-[11.5px] text-emerald-200 leading-relaxed"></div>
+
+      <div class="pt-1 space-y-1.5">
+        <span id="paid-modal-plan-label" class="block text-[11px] font-medium text-slate-400">Qual é o seu plano Google?</span>
+        <div class="grid grid-cols-3 p-1 rounded-xl bg-[#090d16] border border-white/10 gap-1" role="group" aria-label="Google Plan">
+          <button type="button" data-google-plan="free" class="google-plan-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold transition text-center whitespace-nowrap">Gratuito</button>
+          <button type="button" data-google-plan="ai_pro" class="google-plan-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold transition text-center whitespace-nowrap">AI Pro</button>
+          <button type="button" data-google-plan="workspace" class="google-plan-btn px-2 py-1.5 rounded-lg text-[11px] font-semibold transition text-center whitespace-nowrap">Workspace</button>
+        </div>
+      </div>
 
       <button id="paid-modal-ok-btn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold gemini-gradient active:scale-[0.98] transition">
         Entendi
@@ -985,6 +1002,9 @@
         compatScheduled: 'Plan w/ Schedules',
         paidTag: 'Paid Plan',
         paidTagTooltip: 'Exclusive to paid Google AI / Workspace plans (Scheduled Actions)',
+        planIncludedTag: 'Included',
+        planIncludedTooltip: 'Included in your selected Google plan (click to view or change plan)',
+        planIncludedDetail: 'Included in your plan',
         myCollectionTitle: 'My Collection',
         myCollectionSub: n => n === 1 ? '1 saved prompt' : `${n} saved prompts`,
         newPromptBtn: '+ New Prompt',
@@ -1142,6 +1162,9 @@
         compatScheduled: 'Plano c/ Agendamento',
         paidTag: 'Plano Pago',
         paidTagTooltip: 'Exclusivo para planos pagos do Google (Ações Agendadas)',
+        planIncludedTag: 'Incluído',
+        planIncludedTooltip: 'Disponível no seu plano Google selecionado (clique para ver ou alterar)',
+        planIncludedDetail: 'Incluído no seu plano',
         myCollectionTitle: 'Minha Coleção',
         myCollectionSub: n => n === 1 ? '1 prompt salvo' : `${n} prompts salvos`,
         newPromptBtn: '+ Novo Prompt',
@@ -8649,6 +8672,7 @@
       activeTab: 'use-cases',
       filterApp: 'all',
       accountType: 'personal',
+      googlePlan: 'free',
       completedSteps: {},
       customVars: {},
       builderApps: { gmail: true, calendar: true, drive: true },
@@ -8672,6 +8696,25 @@
       pinnedCustomName: '',
       pinnedIsCustom: false
     };
+
+    function isPaidGooglePlan() {
+      return state.googlePlan === 'ai_pro' || state.googlePlan === 'workspace';
+    }
+
+    function renderPaidPlanBadge(wfId, detailed) {
+      const paid = isPaidGooglePlan();
+      const cls = paid ? 'badge-plan-included' : 'badge-paid-plan';
+      const icon = paid ? 'check-circle-2' : 'crown';
+      const label = detailed
+        ? (paid ? t('planIncludedDetail') : t('compatScheduled'))
+        : (paid ? t('planIncludedTag') : t('paidTag'));
+      const tip = paid ? t('planIncludedTooltip') : t('paidTagTooltip');
+      const sizeCls = detailed
+        ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold'
+        : 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide uppercase';
+      const iconCls = detailed ? 'w-3 h-3' : 'w-2.5 h-2.5';
+      return `<span role="button" tabindex="0" data-paid-info-wf="${escapeHtml(wfId)}" title="${escapeHtml(tip)}" class="${cls} cursor-pointer hover:brightness-110 active:scale-95 transition ${sizeCls}"><i data-lucide="${icon}" class="${iconCls}"></i>${escapeHtml(label)}</span>`;
+    }
 
     function t(key) {
       return (I18N[state.lang] && I18N[state.lang][key] !== undefined) ? I18N[state.lang][key] : I18N.en[key];
@@ -8707,6 +8750,7 @@
           customProfessionName: state.customProfessionName,
           isCustom: state.isCustom,
           accountType: state.accountType,
+          googlePlan: state.googlePlan,
           completedSteps: state.completedSteps,
           savedStack: state.savedStack,
           customStackItems: state.customStackItems,
@@ -8736,6 +8780,9 @@
               state.langManuallySet = true;
             }
             state.accountType = parsed.accountType === 'work' ? 'work' : 'personal';
+            if (['free', 'ai_pro', 'workspace'].includes(parsed.googlePlan)) {
+              state.googlePlan = parsed.googlePlan;
+            }
             state.completedSteps = parsed.completedSteps || {};
             state.savedStack = parsed.savedStack || {};
             state.customStackItems = Array.isArray(parsed.customStackItems) ? parsed.customStackItems : [];
@@ -9366,7 +9413,7 @@
               <button type="button" data-toggle-wf="${escapeHtml(item.id)}" aria-expanded="${isOpen}" class="flex-1 min-w-0 flex items-center justify-between gap-2 pl-3.5 pr-2 py-3 text-left hover:bg-white/[0.02] active:bg-white/5 transition">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="text-sm font-semibold text-white leading-snug truncate">${escapeHtml(item.title)}</span>
-                  ${item.mode === 'auto' ? `<span role="button" tabindex="0" data-paid-info-wf="${escapeHtml(paidWfId)}" title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide uppercase"><i data-lucide="crown" class="w-2.5 h-2.5"></i>${escapeHtml(t('paidTag'))}</span>` : ''}
+                  ${item.mode === 'auto' ? renderPaidPlanBadge(paidWfId, false) : ''}
                   ${doc.activated ? `<span class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">${escapeHtml(t('collectionActive'))}</span>` : ''}
                 </div>
                 <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-amber-300' : ''}"></i>
@@ -9417,7 +9464,7 @@
                       ${item.trigger ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30"><i data-lucide="zap" class="w-3 h-3"></i>${escapeHtml(item.trigger)}</span>` : ''}
                       ${item.autoKind ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-200 border border-indigo-400/30">${escapeHtml(item.autoKind)}</span>` : ''}
                       ${item.mode === 'auto'
-                        ? `<span role="button" tabindex="0" data-paid-info-wf="${escapeHtml(paidWfId)}" title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan cursor-pointer hover:brightness-110 active:scale-95 transition inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i data-lucide="crown" class="w-3 h-3"></i>${t('compatScheduled')}</span>`
+                        ? renderPaidPlanBadge(paidWfId, true)
                         : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-400/25">${t('compatFree')}</span>`}
                       ${doc.source === 'builder' ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-500/15 text-indigo-200 border border-indigo-400/25">${escapeHtml(t('collectionSourceBuilder'))}</span>` : ''}
                       ${doc.source === 'custom' ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-200 border border-amber-400/25">${escapeHtml(t('collectionSourceCustom'))}</span>` : ''}
@@ -9859,7 +9906,7 @@
               <button type="button" data-toggle-wf="${wf.id}" aria-expanded="${isOpen}" class="flex-1 min-w-0 flex items-center justify-between gap-2 pl-3.5 pr-2 py-3 text-left hover:bg-white/[0.02] active:bg-white/5 transition">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="text-sm font-semibold text-white leading-snug truncate">${escapeHtml(wf.title)}</span>
-                  ${wf.mode === 'auto' ? `<span role="button" tabindex="0" data-paid-info-wf="${wf.id}" title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide uppercase"><i data-lucide="crown" class="w-2.5 h-2.5"></i>${escapeHtml(t('paidTag'))}</span>` : ''}
+                  ${wf.mode === 'auto' ? renderPaidPlanBadge(wf.id, false) : ''}
                 </div>
                 <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-indigo-300' : ''}"></i>
               </button>
@@ -9876,7 +9923,7 @@
                     ${wf.trigger ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30"><i data-lucide="zap" class="w-3 h-3"></i>${escapeHtml(wf.trigger)}</span>` : ''}
                     ${wf.autoKind ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-200 border border-indigo-400/30">${escapeHtml(wf.autoKind)}</span>` : ''}
                     ${wf.mode === 'auto'
-                      ? `<span role="button" tabindex="0" data-paid-info-wf="${wf.id}" title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan cursor-pointer hover:brightness-110 active:scale-95 transition inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i data-lucide="crown" class="w-3 h-3"></i>${t('compatScheduled')}</span>`
+                      ? renderPaidPlanBadge(wf.id, true)
                       : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-400/25">${t('compatFree')}</span>`}
                   </div>
                   <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
@@ -10746,6 +10793,6 @@
   </script>
 
   <!-- MODULAR FIREBASE AUTH, CLOUD VAULT, PROFILE SYNC & SHAREABLE STACKS -->
-  <script type="module" src="assets/vault.js?v=3"></script>
+  <script type="module" src="assets/vault.js?v=4"></script>
 </body>
 </html>
