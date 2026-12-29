@@ -716,7 +716,7 @@ async function checkIncomingSharedStack() {
 const ADVISORY_CONFIG = {
   name: 'Kaio Andrade',
   website: 'https://kaioandrade.com',
-  whatsapp: '',
+  whatsapp: '61426652622',
 };
 
 function syncAdvisorySection() {
