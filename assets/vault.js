@@ -744,11 +744,14 @@ function syncAdvisorySection() {
 
 const FONT_SIZE_KEY = 'gemini_playbook_font_size';
 
+const FONT_SIZE_MAP = { sm: '14px', md: '16px', lg: '19px' };
+
 function applyFontSize(size) {
   const valid = ['sm', 'md', 'lg'].includes(size) ? size : 'md';
   const root = document.documentElement;
   root.classList.remove('font-size-sm', 'font-size-md', 'font-size-lg');
   root.classList.add(`font-size-${valid}`);
+  root.style.fontSize = FONT_SIZE_MAP[valid];
   try { localStorage.setItem(FONT_SIZE_KEY, valid); } catch {}
   document.querySelectorAll('.font-size-btn').forEach((btn) => {
     const active = btn.dataset.fontSize === valid;

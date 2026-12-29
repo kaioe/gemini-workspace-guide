@@ -74,7 +74,7 @@ const server = http.createServer((req, res) => {
 
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || "application/octet-stream";
-    const isNoCache = reqUrl.pathname === "/sw.js" || reqUrl.pathname === "/firebase-applet-config.json";
+    const isNoCache = reqUrl.pathname === "/sw.js" || reqUrl.pathname === "/firebase-applet-config.json" || ext === ".js" || ext === ".css";
     const cacheControl = isNoCache ? "no-cache" : (ext === ".html" ? "public, max-age=300" : "public, max-age=86400");
 
     res.writeHead(200, {

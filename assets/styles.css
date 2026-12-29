@@ -21,9 +21,9 @@ html, body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-html.font-size-sm { font-size: 14.5px; }
-html.font-size-md { font-size: 16px; }
-html.font-size-lg { font-size: 18px; }
+html.font-size-sm { font-size: 14px !important; }
+html.font-size-md { font-size: 16px !important; }
+html.font-size-lg { font-size: 19px !important; }
 
 /* Subtle tactile film grain for depth */
 body::before {
