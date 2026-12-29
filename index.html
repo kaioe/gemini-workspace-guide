@@ -80,7 +80,7 @@
       }
     };
   </script>
-  <link rel="stylesheet" href="assets/styles.css?v=2" />
+  <link rel="stylesheet" href="assets/styles.css?v=3" />
 </head>
 <body class="min-h-screen antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
   <div class="fixed inset-0 hero-glow pointer-events-none"></div>
@@ -367,6 +367,9 @@
           </button>
         </div>
       </div>
+
+      <!-- Inline New Prompt Form (My Collection view) -->
+      <div id="collection-new-form-wrap" class="hidden"></div>
 
       <!-- Workflow Cards Container -->
       <div id="use-cases-container" class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start"></div>
@@ -982,6 +985,29 @@
         compatScheduled: 'Plan w/ Schedules',
         paidTag: 'Paid Plan',
         paidTagTooltip: 'Exclusive to paid Google AI / Workspace plans (Scheduled Actions)',
+        myCollectionTitle: 'My Collection',
+        myCollectionSub: n => n === 1 ? '1 saved prompt' : `${n} saved prompts`,
+        newPromptBtn: '+ New Prompt',
+        collectionEdit: 'Edit',
+        collectionDelete: 'Remove',
+        collectionSave: 'Save',
+        collectionCancel: 'Cancel',
+        collectionResetOriginal: 'Reset to original',
+        collectionActive: 'Active',
+        collectionMarkActive: 'Mark active',
+        collectionNewHeading: 'Create New Prompt',
+        collectionTitleLabel: 'Title',
+        collectionTitlePlaceholder: 'e.g. Weekly Executive Brief',
+        collectionTagsLabel: 'Tags (comma separated)',
+        collectionTagsPlaceholder: 'e.g. weekly, clients, ops',
+        collectionAppsLabel: 'Connected Apps',
+        collectionPromptLabel: 'Prompt (supports {{variable}} placeholders)',
+        collectionPromptPlaceholder: 'Write your Gemini prompt... Use {{topic}} for live editable fields.',
+        collectionSourceBuilder: 'Builder',
+        collectionSourceCustom: 'Custom',
+        collectionSavedToast: 'Prompt updated!',
+        collectionCreatedToast: 'New prompt saved to My Collection!',
+        collectionDeletedToast: 'Prompt removed from My Collection',
         menuLanguage: 'Language',
         menuTheme: 'Appearance',
         setAsStart: 'Set as Start Page',
@@ -1116,6 +1142,29 @@
         compatScheduled: 'Plano c/ Agendamento',
         paidTag: 'Plano Pago',
         paidTagTooltip: 'Exclusivo para planos pagos do Google (Ações Agendadas)',
+        myCollectionTitle: 'Minha Coleção',
+        myCollectionSub: n => n === 1 ? '1 prompt salvo' : `${n} prompts salvos`,
+        newPromptBtn: '+ Novo Prompt',
+        collectionEdit: 'Editar',
+        collectionDelete: 'Remover',
+        collectionSave: 'Salvar',
+        collectionCancel: 'Cancelar',
+        collectionResetOriginal: 'Restaurar original',
+        collectionActive: 'Ativo',
+        collectionMarkActive: 'Marcar ativo',
+        collectionNewHeading: 'Criar Novo Prompt',
+        collectionTitleLabel: 'Título',
+        collectionTitlePlaceholder: 'ex: Resumo Executivo Semanal',
+        collectionTagsLabel: 'Tags (separadas por vírgula)',
+        collectionTagsPlaceholder: 'ex: semanal, clientes, rotina',
+        collectionAppsLabel: 'Apps Conectados',
+        collectionPromptLabel: 'Prompt (aceita campos {{variável}})',
+        collectionPromptPlaceholder: 'Escreva seu prompt para o Gemini... Use {{tema}} para campos editáveis ao vivo.',
+        collectionSourceBuilder: 'Criador',
+        collectionSourceCustom: 'Personalizado',
+        collectionSavedToast: 'Prompt atualizado!',
+        collectionCreatedToast: 'Novo prompt salvo na Minha Coleção!',
+        collectionDeletedToast: 'Prompt removido da Minha Coleção',
         menuLanguage: 'Idioma',
         menuTheme: 'Aparência',
         setAsStart: 'Definir como Início',
@@ -8589,6 +8638,8 @@
       return 'en';
     }
 
+    const MY_COLLECTION_ID = 'my-collection';
+
     const state = {
       lang: 'en',
       langManuallySet: false,
@@ -8605,6 +8656,9 @@
       expandedWorkflows: {},
       expandedTurnOn: {},
       collapsedGroups: { auto: false, manual: false },
+      editingCollectionId: null,
+      creatingCollectionPrompt: false,
+      collectionVarValues: {},
       searchQuery: '',
       savedStack: {},
       customStackItems: [],
@@ -8624,9 +8678,24 @@
     }
 
     function getProfessionDisplayName() {
+      if (state.professionId === MY_COLLECTION_ID) return t('myCollectionTitle');
       if (state.isCustom) return state.customProfessionName || (state.lang === 'pt' ? 'Profissional' : 'Professional');
       const p = PROFESSIONS.find(x => x.id === state.professionId);
       return p ? p.name[state.lang] : '';
+    }
+
+    function findPresetWorkflowById(wfId) {
+      if (!wfId) return null;
+      const langs = [state.lang, state.lang === 'pt' ? 'en' : 'pt'];
+      for (const l of langs) {
+        for (const profId of Object.keys(WORKFLOW_LIBRARY)) {
+          const list = WORKFLOW_LIBRARY[profId] && WORKFLOW_LIBRARY[profId][l];
+          if (!list) continue;
+          const match = list.find(w => w.id === wfId);
+          if (match) return match;
+        }
+      }
+      return null;
     }
 
     function saveState() {
@@ -9028,9 +9097,40 @@
     // =========================================================================
     // RENDERERS
     // =========================================================================
+    function showOnboardingView() {
+      state.editingCollectionId = null;
+      state.creatingCollectionPrompt = false;
+      document.getElementById('app-header').classList.add('hidden');
+      document.getElementById('main-view').classList.add('hidden');
+      document.getElementById('mobile-nav').classList.add('hidden');
+      document.getElementById('onboarding-view').classList.remove('hidden');
+      renderOnboardingGrid();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      lucide.createIcons();
+    }
+
     function renderOnboardingGrid() {
       const grid = document.getElementById('profession-grid');
-      grid.innerHTML = PROFESSIONS.map(p => `
+      if (!grid) return;
+
+      const vault = window.__vaultApi;
+      const cloudPrompts = (vault && vault.isSignedIn()) ? (vault.getCloudPrompts() || []) : [];
+      const collectionCard = cloudPrompts.length > 0 ? `
+        <button type="button" data-prof-id="${MY_COLLECTION_ID}" class="prof-card prof-card-collection text-left p-3 rounded-xl active:scale-[0.98] flex flex-col justify-between min-h-[82px]">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-300">
+              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+            </div>
+            <span class="px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/30">${cloudPrompts.length}</span>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-white leading-tight">${escapeHtml(t('myCollectionTitle'))}</div>
+            <div class="text-[10px] text-amber-200/80 mt-0.5 leading-tight">${escapeHtml(t('myCollectionSub')(cloudPrompts.length))}</div>
+          </div>
+        </button>
+      ` : '';
+
+      grid.innerHTML = collectionCard + PROFESSIONS.map(p => `
         <button type="button" data-prof-id="${p.id}" class="prof-card prof-card-matte text-left p-3 rounded-xl active:scale-[0.98] flex flex-col justify-between min-h-[82px]">
           <div class="w-7 h-7 rounded-lg bg-indigo-500/12 border border-indigo-400/20 flex items-center justify-center text-indigo-300 mb-2">
             <i data-lucide="${p.icon}" class="w-3.5 h-3.5"></i>
@@ -9045,6 +9145,7 @@
       grid.querySelectorAll('.prof-card').forEach(btn => {
         btn.addEventListener('click', () => selectProfession(btn.dataset.profId, '', false));
       });
+      if (window.lucide) lucide.createIcons();
     }
 
     function selectProfession(id, customName, isCustom) {
@@ -9052,6 +9153,8 @@
       state.customProfessionName = customName || '';
       state.isCustom = isCustom;
       state.filterApp = 'all';
+      state.editingCollectionId = null;
+      state.creatingCollectionPrompt = false;
       saveState();
 
       const displayName = getProfessionDisplayName();
@@ -9064,8 +9167,9 @@
       document.getElementById('role-title-name').textContent = displayName;
       document.getElementById('share-card-role').textContent = displayName;
 
+      const isCollection = id === MY_COLLECTION_ID;
       const profObj = PROFESSIONS.find(p => p.id === id);
-      document.getElementById('role-icon-wrap').innerHTML = `<i data-lucide="${profObj ? profObj.icon : 'briefcase'}" class="w-4 h-4"></i>`;
+      document.getElementById('role-icon-wrap').innerHTML = `<i data-lucide="${isCollection ? 'bookmark' : (profObj ? profObj.icon : 'briefcase')}" class="w-4 h-4"></i>`;
 
       updatePwaMeta();
       trackStat('role', displayName);
@@ -9099,6 +9203,541 @@
       lucide.createIcons();
     }
 
+    function resolveCollectionPrompt(doc) {
+      const vault = window.__vaultApi;
+      const text = String(doc.prompt || '');
+      if (vault && typeof vault.substituteTemplateVars === 'function') {
+        return vault.substituteTemplateVars(text, state.collectionVarValues[doc.id] || {});
+      }
+      return text;
+    }
+
+    function renderMyCollectionUseCases(container, q) {
+      const vault = window.__vaultApi;
+      const cloudPrompts = (vault && vault.isSignedIn()) ? (vault.getCloudPrompts() || []) : [];
+
+      // Swap "+ Auto-Pilot Pack" button into "+ New Prompt"
+      const autoPackBtn = document.getElementById('add-autopack-btn');
+      if (autoPackBtn) {
+        autoPackBtn.className = 'inline-flex items-center gap-1 text-amber-300 hover:text-amber-200 font-medium transition';
+        autoPackBtn.innerHTML = `<i data-lucide="plus" class="w-3 h-3"></i><span>${escapeHtml(t('newPromptBtn'))}</span>`;
+      }
+
+      // Render inline New Prompt form if open
+      const formWrap = document.getElementById('collection-new-form-wrap');
+      if (formWrap) {
+        if (state.creatingCollectionPrompt) {
+          formWrap.classList.remove('hidden');
+          formWrap.innerHTML = `
+            <div class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/35 space-y-3 fade-in">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-6 h-6 rounded-lg bg-amber-500/15 border border-amber-400/35 flex items-center justify-center text-amber-300">
+                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                  </span>
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-amber-200">${escapeHtml(t('collectionNewHeading'))}</h3>
+                </div>
+                <button type="button" id="col-new-close-x" class="p-1 rounded-lg text-slate-400 hover:text-white transition" aria-label="${escapeHtml(t('collectionCancel'))}">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <label class="block">
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(t('collectionTitleLabel'))}</span>
+                  <input id="col-new-title" type="text" maxlength="200" placeholder="${escapeHtml(t('collectionTitlePlaceholder'))}" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+                </label>
+                <label class="block">
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(t('collectionTagsLabel'))}</span>
+                  <input id="col-new-tags" type="text" maxlength="160" placeholder="${escapeHtml(t('collectionTagsPlaceholder'))}" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+                </label>
+              </div>
+              <div>
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5">${escapeHtml(t('collectionAppsLabel'))}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-slate-800/80 border border-slate-700/70 text-slate-200 cursor-pointer">
+                    <input type="checkbox" class="col-new-app accent-amber-400" value="gmail" checked /> Gmail
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-slate-800/80 border border-slate-700/70 text-slate-200 cursor-pointer">
+                    <input type="checkbox" class="col-new-app accent-amber-400" value="calendar" /> ${escapeHtml(t('appCalendar'))}
+                  </label>
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] bg-slate-800/80 border border-slate-700/70 text-slate-200 cursor-pointer">
+                    <input type="checkbox" class="col-new-app accent-amber-400" value="drive" /> Drive
+                  </label>
+                </div>
+              </div>
+              <label class="block">
+                <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(t('collectionPromptLabel'))}</span>
+                <textarea id="col-new-prompt" rows="4" maxlength="5000" placeholder="${escapeHtml(t('collectionPromptPlaceholder'))}" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition leading-relaxed"></textarea>
+              </label>
+              <div class="flex items-center justify-end gap-2">
+                <button type="button" id="col-new-cancel-btn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 transition">${escapeHtml(t('collectionCancel'))}</button>
+                <button type="button" id="col-new-save-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold gemini-gradient text-white hover:opacity-95 active:scale-95 transition">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  <span>${escapeHtml(t('collectionSave'))}</span>
+                </button>
+              </div>
+            </div>
+          `;
+          const closeForm = () => {
+            state.creatingCollectionPrompt = false;
+            renderUseCases();
+          };
+          formWrap.querySelector('#col-new-close-x')?.addEventListener('click', closeForm);
+          formWrap.querySelector('#col-new-cancel-btn')?.addEventListener('click', closeForm);
+          formWrap.querySelector('#col-new-save-btn')?.addEventListener('click', async () => {
+            if (!vault) return;
+            const titleVal = (formWrap.querySelector('#col-new-title')?.value || '').trim();
+            const promptVal = (formWrap.querySelector('#col-new-prompt')?.value || '').trim();
+            const tagsRaw = (formWrap.querySelector('#col-new-tags')?.value || '').trim();
+            const tags = tagsRaw ? tagsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+            const apps = Array.from(formWrap.querySelectorAll('.col-new-app:checked')).map(el => el.value);
+            const createdId = await vault.createPrompt({
+              title: titleVal,
+              prompt: promptVal,
+              source: 'custom',
+              professionId: MY_COLLECTION_ID,
+              apps,
+              tags,
+            });
+            if (createdId) {
+              state.creatingCollectionPrompt = false;
+              state.expandedWorkflows[createdId] = true;
+              showToast(t('collectionCreatedToast'));
+              renderUseCases();
+            }
+          });
+        } else {
+          formWrap.classList.add('hidden');
+          formWrap.innerHTML = '';
+        }
+      }
+
+      const items = cloudPrompts.map(doc => {
+        const preset = findPresetWorkflowById(doc.sourceWorkflowId);
+        const mode = preset ? preset.mode : 'manual';
+        const apps = (Array.isArray(doc.apps) && doc.apps.length) ? doc.apps : (preset && Array.isArray(preset.apps) ? preset.apps : []);
+        const tags = Array.isArray(doc.tags) ? doc.tags : [];
+        return {
+          id: doc.id,
+          doc,
+          preset,
+          mode,
+          apps,
+          tags,
+          title: doc.title || preset?.title || 'Prompt',
+          summary: preset?.summary || '',
+          trigger: preset?.trigger || '',
+          autoKind: preset?.autoKind || '',
+          timeSaved: preset?.timeSaved || '',
+          sampleOutput: preset?.sampleOutput || '',
+        };
+      });
+
+      const filtered = items.filter(item => {
+        const appOk = state.filterApp === 'all' || item.apps.includes(state.filterApp);
+        if (!appOk) return false;
+        if (!q) return true;
+        const hay = `${item.title} ${item.doc.prompt || ''} ${item.summary} ${item.tags.join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+
+      const allExpanded = filtered.length > 0 && filtered.every(item => Boolean(state.expandedWorkflows[item.id]));
+      const expBtnText = document.getElementById('toggle-expand-all-text');
+      if (expBtnText) expBtnText.textContent = allExpanded ? t('collapseAll') : t('expandAll');
+
+      const autoList = filtered.filter(item => item.mode === 'auto');
+      const manualList = filtered.filter(item => item.mode !== 'auto');
+
+      function renderCollectionCard(item) {
+        const doc = item.doc;
+        const isOpen = Boolean(state.expandedWorkflows[item.id]);
+        const isEditing = state.editingCollectionId === item.id;
+        const resolved = resolveCollectionPrompt(doc);
+        const varKeys = (vault && typeof vault.extractTemplateVars === 'function')
+          ? vault.extractTemplateVars(doc.prompt || '')
+          : [];
+        const varVals = state.collectionVarValues[item.id] || {};
+        const canReset = Boolean(doc.originalPrompt && doc.originalPrompt !== doc.prompt);
+        const paidWfId = doc.sourceWorkflowId || item.id;
+
+        return `
+          <article class="glass rounded-2xl border ${isOpen ? 'border-amber-400/45 shadow-lg shadow-black/40' : 'border-slate-700/60 hover:border-amber-400/35'} overflow-hidden transition">
+            <div class="flex items-center">
+              <button type="button" data-toggle-wf="${escapeHtml(item.id)}" aria-expanded="${isOpen}" class="flex-1 min-w-0 flex items-center justify-between gap-2 pl-3.5 pr-2 py-3 text-left hover:bg-white/[0.02] active:bg-white/5 transition">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-sm font-semibold text-white leading-snug truncate">${escapeHtml(item.title)}</span>
+                  ${item.mode === 'auto' ? `<span role="button" tabindex="0" data-paid-info-wf="${escapeHtml(paidWfId)}" title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan cursor-pointer hover:brightness-110 active:scale-95 transition shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide uppercase"><i data-lucide="crown" class="w-2.5 h-2.5"></i>${escapeHtml(t('paidTag'))}</span>` : ''}
+                  ${doc.activated ? `<span class="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">${escapeHtml(t('collectionActive'))}</span>` : ''}
+                </div>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-amber-300' : ''}"></i>
+              </button>
+              <button type="button" data-col-quick-edit="${escapeHtml(item.id)}" aria-label="${escapeHtml(t('collectionEdit'))}" title="${escapeHtml(t('collectionEdit'))}" class="px-3 py-3 text-slate-400 hover:text-amber-300 transition shrink-0">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            ${isOpen ? `
+              <div class="px-4 pb-4 pt-1 space-y-3 border-t border-slate-700/50 fade-in">
+                ${isEditing ? `
+                  <div class="pt-2 space-y-2.5">
+                    <label class="block">
+                      <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(t('collectionTitleLabel'))}</span>
+                      <input id="col-edit-title-${escapeHtml(item.id)}" type="text" maxlength="200" value="${escapeHtml(doc.title || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-white focus:outline-none focus:border-amber-400 transition" />
+                    </label>
+                    <label class="block">
+                      <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(t('collectionTagsLabel'))}</span>
+                      <input id="col-edit-tags-${escapeHtml(item.id)}" type="text" maxlength="160" value="${escapeHtml(item.tags.join(', '))}" placeholder="${escapeHtml(t('collectionTagsPlaceholder'))}" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+                    </label>
+                    <label class="block">
+                      <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(t('collectionPromptLabel'))}</span>
+                      <textarea id="col-edit-prompt-${escapeHtml(item.id)}" rows="5" maxlength="5000" class="w-full px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-slate-100 focus:outline-none focus:border-amber-400 transition leading-relaxed">${escapeHtml(doc.prompt || '')}</textarea>
+                    </label>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <div>
+                        ${canReset ? `
+                          <button type="button" data-col-reset="${escapeHtml(item.id)}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-amber-300 hover:bg-amber-500/10 border border-amber-400/25 transition">
+                            <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                            <span>${escapeHtml(t('collectionResetOriginal'))}</span>
+                          </button>
+                        ` : ''}
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button type="button" data-col-cancel="${escapeHtml(item.id)}" class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-slate-200 transition">${escapeHtml(t('collectionCancel'))}</button>
+                        <button type="button" data-col-save="${escapeHtml(item.id)}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold gemini-gradient text-white hover:opacity-95 active:scale-95 transition">
+                          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                          <span>${escapeHtml(t('collectionSave'))}</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${item.apps.map(getAppChip).join('')}
+                      ${item.trigger ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30"><i data-lucide="zap" class="w-3 h-3"></i>${escapeHtml(item.trigger)}</span>` : ''}
+                      ${item.autoKind ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-200 border border-indigo-400/30">${escapeHtml(item.autoKind)}</span>` : ''}
+                      ${item.mode === 'auto'
+                        ? `<span role="button" tabindex="0" data-paid-info-wf="${escapeHtml(paidWfId)}" title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan cursor-pointer hover:brightness-110 active:scale-95 transition inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i data-lucide="crown" class="w-3 h-3"></i>${t('compatScheduled')}</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-400/25">${t('compatFree')}</span>`}
+                      ${doc.source === 'builder' ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-indigo-500/15 text-indigo-200 border border-indigo-400/25">${escapeHtml(t('collectionSourceBuilder'))}</span>` : ''}
+                      ${doc.source === 'custom' ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-200 border border-amber-400/25">${escapeHtml(t('collectionSourceCustom'))}</span>` : ''}
+                      ${item.tags.map(tag => `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-800/80 text-slate-300 border border-slate-700/70">#${escapeHtml(tag)}</span>`).join('')}
+                    </div>
+                    ${item.timeSaved ? `
+                      <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                        <i data-lucide="clock" class="w-3 h-3"></i>
+                        ${t('savePrefix')}${escapeHtml(item.timeSaved)}
+                      </span>
+                    ` : ''}
+                  </div>
+
+                  ${item.summary ? `<p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(item.summary)}</p>` : ''}
+
+                  ${varKeys.length ? `
+                    <div class="grid grid-cols-1 sm:grid-cols-${Math.min(varKeys.length, 2)} gap-2 pt-0.5">
+                      ${varKeys.map(k => `
+                        <label class="block">
+                          <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(k)}</span>
+                          <input type="text" data-col-var-id="${escapeHtml(item.id)}" data-col-var-key="${escapeHtml(k)}" value="${escapeHtml(varVals[k] || '')}" placeholder="{{${escapeHtml(k)}}}" class="col-var-input w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-sky-200 placeholder-slate-500 focus:outline-none focus:border-amber-400 transition" />
+                        </label>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+
+                  ${item.mode === 'auto' ? `
+                    <div class="rounded-xl border border-amber-400/25 bg-amber-500/[0.06] overflow-hidden">
+                      <button type="button" data-toggle-turnon="${escapeHtml(item.id)}" aria-expanded="${Boolean(state.expandedTurnOn[item.id])}" class="w-full flex items-center justify-between gap-2 px-3 py-2 text-left text-[11px] font-semibold text-amber-200 hover:bg-amber-500/10 transition">
+                        <span class="inline-flex items-center gap-1.5">
+                          <i data-lucide="info" class="w-3.5 h-3.5 shrink-0"></i>
+                          <span>${t('turnOnTitle')}</span>
+                        </span>
+                        <i data-lucide="chevron-down" class="w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${state.expandedTurnOn[item.id] ? 'rotate-180' : ''}"></i>
+                      </button>
+                      ${state.expandedTurnOn[item.id] ? `
+                        <div class="px-3 pb-3 pt-1 space-y-2 border-t border-amber-400/15 text-[11px] text-slate-200 fade-in">
+                          <ol class="space-y-1.5 list-decimal list-inside text-slate-300 leading-relaxed">
+                            <li>${t('turnOnStep1')}</li>
+                            <li>${t('turnOnStep2')}</li>
+                            <li>${t('turnOnStep3')}</li>
+                          </ol>
+                          <div class="rounded-lg bg-[#090d16]/80 border border-amber-400/20 px-2.5 py-2 text-[10.5px] leading-relaxed text-amber-100/90">
+                            <strong class="text-amber-300">${String(paidWfId).includes('auto-att') ? t('limitAttTitle') : t('limitSchedTitle')}:</strong>
+                            ${String(paidWfId).includes('auto-att') ? t('limitAttBody') : t('limitSchedBody')}
+                          </div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+
+                  <div class="rounded-xl bg-[#090d16] border border-white/10 p-3.5">
+                    <div class="text-[10px] font-semibold uppercase tracking-wider text-indigo-300 mb-1">${t('promptLabel')}</div>
+                    <p id="prompt-text-${escapeHtml(item.id)}" class="text-xs sm:text-[13px] text-slate-100 leading-relaxed whitespace-pre-wrap">${escapeHtml(resolved)}</p>
+                  </div>
+
+                  <div class="grid ${item.sampleOutput ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+                    <button type="button" data-col-copy="${escapeHtml(item.id)}" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-white active:scale-95 transition">
+                      <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                      <span>${t('btnCopy')}</span>
+                    </button>
+                    ${item.sampleOutput ? `
+                      <button type="button" data-col-sim="${escapeHtml(item.id)}" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/35 text-sky-200 active:scale-95 transition">
+                        <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                        <span>${t('btnSimulate')}</span>
+                      </button>
+                    ` : ''}
+                    <button type="button" data-col-launch="${escapeHtml(item.id)}" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-2 rounded-xl text-xs font-semibold gemini-gradient text-white hover:opacity-95 active:scale-95 transition">
+                      <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                      <span>${t('btnRunLive')}</span>
+                    </button>
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/40">
+                    <button type="button" data-col-active="${escapeHtml(item.id)}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-medium transition ${doc.activated ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-400/30' : 'text-slate-400 hover:text-slate-200 border border-slate-700/60 hover:border-slate-600'}">
+                      <i data-lucide="${doc.activated ? 'check-circle-2' : 'circle'}" class="w-3.5 h-3.5"></i>
+                      <span>${escapeHtml(doc.activated ? t('collectionActive') : t('collectionMarkActive'))}</span>
+                    </button>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-col-edit="${escapeHtml(item.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-amber-300 hover:bg-amber-500/10 border border-amber-400/25 transition">
+                        <i data-lucide="pencil" class="w-3 h-3"></i>
+                        <span>${escapeHtml(t('collectionEdit'))}</span>
+                      </button>
+                      <button type="button" data-col-delete="${escapeHtml(item.id)}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-rose-300 hover:bg-rose-500/10 border border-rose-400/25 transition">
+                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                        <span>${escapeHtml(t('collectionDelete'))}</span>
+                      </button>
+                    </div>
+                  </div>
+                `}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }
+
+      const sections = [];
+      const autoCollapsed = !q && Boolean(state.collapsedGroups && state.collapsedGroups.auto);
+      const manualCollapsed = !q && Boolean(state.collapsedGroups && state.collapsedGroups.manual);
+
+      if (autoList.length) {
+        sections.push(`
+          <div class="${manualList.length ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-2.5">
+            <button type="button" data-toggle-group="auto" aria-expanded="${!autoCollapsed}" title="${escapeHtml(autoCollapsed ? t('groupExpand') : t('groupCollapse'))}" class="w-full flex items-center justify-between gap-2 text-left rounded-2xl transition ${autoCollapsed ? 'glass border border-slate-700/60 hover:border-emerald-400/35 px-3.5 py-3' : 'px-2 py-1.5 -mx-1 hover:bg-white/[0.03] border border-transparent hover:border-slate-700/40'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+                  <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">${t('groupAutoTitle')}</h3>
+                  <p class="text-[11px] text-slate-400 truncate">${t('groupAutoSub')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">${autoList.length}</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 ${!autoCollapsed ? 'rotate-180 text-emerald-300/80' : ''}"></i>
+              </div>
+            </button>
+            ${!autoCollapsed ? `
+              <div class="space-y-2 fade-in">
+                ${autoList.map(renderCollectionCard).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `);
+      }
+
+      if (manualList.length) {
+        sections.push(`
+          <div class="${autoList.length ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-2.5">
+            <button type="button" data-toggle-group="manual" aria-expanded="${!manualCollapsed}" title="${escapeHtml(manualCollapsed ? t('groupExpand') : t('groupCollapse'))}" class="w-full flex items-center justify-between gap-2 text-left rounded-2xl transition ${manualCollapsed ? 'glass border border-slate-700/60 hover:border-sky-400/35 px-3.5 py-3' : 'px-2 py-1.5 -mx-1 hover:bg-white/[0.03] border border-transparent hover:border-slate-700/40'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 shrink-0">
+                  <i data-lucide="hand" class="w-3.5 h-3.5"></i>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">${t('groupManualTitle')}</h3>
+                  <p class="text-[11px] text-slate-400 truncate">${t('groupManualSub')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/25">${manualList.length}</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 ${!manualCollapsed ? 'rotate-180 text-sky-300/80' : ''}"></i>
+              </div>
+            </button>
+            ${!manualCollapsed ? `
+              <div class="space-y-2 fade-in">
+                ${manualList.map(renderCollectionCard).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `);
+      }
+
+      container.innerHTML = sections.length
+        ? sections.join('')
+        : `<div class="lg:col-span-12 glass rounded-2xl p-6 text-center text-xs text-slate-400">${t('noMatches')}</div>`;
+
+      // Bind group collapse/expand
+      container.querySelectorAll('[data-toggle-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const group = btn.dataset.toggleGroup;
+          if (!state.collapsedGroups) state.collapsedGroups = { auto: false, manual: false };
+          state.collapsedGroups[group] = !state.collapsedGroups[group];
+          saveState();
+          renderUseCases();
+        });
+      });
+
+      // Bind card expand/collapse
+      container.querySelectorAll('[data-toggle-wf]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleWf;
+          state.expandedWorkflows[id] = !state.expandedWorkflows[id];
+          if (!state.expandedWorkflows[id] && state.editingCollectionId === id) {
+            state.editingCollectionId = null;
+          }
+          renderUseCases();
+        });
+      });
+
+      container.querySelectorAll('[data-toggle-turnon]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.toggleTurnon;
+          state.expandedTurnOn[id] = !state.expandedTurnOn[id];
+          renderUseCases();
+        });
+      });
+
+      // Quick edit icon on collapsed/expanded header
+      container.querySelectorAll('[data-col-quick-edit]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = btn.dataset.colQuickEdit;
+          state.expandedWorkflows[id] = true;
+          state.editingCollectionId = (state.editingCollectionId === id) ? null : id;
+          renderUseCases();
+        });
+      });
+
+      container.querySelectorAll('[data-col-edit]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.colEdit;
+          state.expandedWorkflows[id] = true;
+          state.editingCollectionId = id;
+          renderUseCases();
+        });
+      });
+
+      container.querySelectorAll('[data-col-cancel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.editingCollectionId = null;
+          renderUseCases();
+        });
+      });
+
+      container.querySelectorAll('[data-col-save]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!vault) return;
+          const id = btn.dataset.colSave;
+          const titleVal = (document.getElementById(`col-edit-title-${id}`)?.value || '').trim();
+          const promptVal = (document.getElementById(`col-edit-prompt-${id}`)?.value || '').trim();
+          const tagsRaw = (document.getElementById(`col-edit-tags-${id}`)?.value || '').trim();
+          const tags = tagsRaw ? tagsRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+          const ok = await vault.updatePrompt(id, { title: titleVal, prompt: promptVal, tags });
+          if (ok) {
+            state.editingCollectionId = null;
+            showToast(t('collectionSavedToast'));
+            renderUseCases();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-col-reset]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!vault) return;
+          const id = btn.dataset.colReset;
+          const item = items.find(x => x.id === id);
+          if (!item || !item.doc.originalPrompt) return;
+          const ok = await vault.updatePrompt(id, { prompt: item.doc.originalPrompt });
+          if (ok) {
+            state.editingCollectionId = null;
+            showToast(t('collectionSavedToast'));
+            renderUseCases();
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-col-active]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!vault) return;
+          const id = btn.dataset.colActive;
+          const item = items.find(x => x.id === id);
+          if (!item) return;
+          await vault.updatePrompt(id, { activated: !item.doc.activated });
+        });
+      });
+
+      container.querySelectorAll('[data-col-delete]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!vault) return;
+          const id = btn.dataset.colDelete;
+          const ok = await vault.deletePrompt(id);
+          if (ok) {
+            if (state.editingCollectionId === id) state.editingCollectionId = null;
+            showToast(t('collectionDeletedToast'));
+          }
+        });
+      });
+
+      container.querySelectorAll('.col-var-input').forEach(input => {
+        input.addEventListener('input', () => {
+          const id = input.dataset.colVarId;
+          const key = input.dataset.colVarKey;
+          if (!state.collectionVarValues[id]) state.collectionVarValues[id] = {};
+          state.collectionVarValues[id][key] = input.value;
+          const item = items.find(x => x.id === id);
+          if (item) {
+            const p = document.getElementById(`prompt-text-${id}`);
+            if (p) p.textContent = resolveCollectionPrompt(item.doc);
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-col-copy]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = items.find(x => x.id === btn.dataset.colCopy);
+          if (item) { trackStat('copy'); copyText(resolveCollectionPrompt(item.doc), t('toastPromptCopied')); }
+        });
+      });
+
+      container.querySelectorAll('[data-col-launch]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = items.find(x => x.id === btn.dataset.colLaunch);
+          if (item) {
+            trackStat('launch');
+            copyText(resolveCollectionPrompt(item.doc), t('toastOpenGemini'));
+            window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-col-sim]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = items.find(x => x.id === btn.dataset.colSim);
+          if (item && item.preset) {
+            trackStat('sim');
+            openSimulator({
+              ...item.preset,
+              title: item.title,
+              template: resolveCollectionPrompt(item.doc),
+              vars: {},
+            });
+          }
+        });
+      });
+
+      lucide.createIcons();
+    }
+
     function renderUseCases() {
       if (!window.__useCasesBound) {
         window.__useCasesBound = true;
@@ -9108,9 +9747,12 @@
         });
 
         document.getElementById('toggle-expand-all-btn').addEventListener('click', () => {
-          const all = getCurrentWorkflows();
-          const allOpen = all.length > 0 && all.every(w => Boolean(state.expandedWorkflows[w.id]));
-          all.forEach(w => { state.expandedWorkflows[w.id] = !allOpen; });
+          const isCollection = state.professionId === MY_COLLECTION_ID;
+          const ids = isCollection
+            ? ((window.__vaultApi && window.__vaultApi.isSignedIn()) ? (window.__vaultApi.getCloudPrompts() || []).map(d => d.id) : [])
+            : getCurrentWorkflows().map(w => w.id);
+          const allOpen = ids.length > 0 && ids.every(id => Boolean(state.expandedWorkflows[id]));
+          ids.forEach(id => { state.expandedWorkflows[id] = !allOpen; });
           if (!allOpen) {
             state.collapsedGroups = { auto: false, manual: false };
             saveState();
@@ -9119,6 +9761,14 @@
         });
 
         document.getElementById('add-autopack-btn').addEventListener('click', () => {
+          if (state.professionId === MY_COLLECTION_ID) {
+            state.creatingCollectionPrompt = !state.creatingCollectionPrompt;
+            renderUseCases();
+            if (state.creatingCollectionPrompt) {
+              setTimeout(() => document.getElementById('col-new-title')?.focus(), 50);
+            }
+            return;
+          }
           const autos = getCurrentWorkflows().filter(w => w.mode === 'auto');
           autos.forEach(w => { state.savedStack[w.id] = true; });
           saveState();
@@ -9154,8 +9804,26 @@
       });
 
       const container = document.getElementById('use-cases-container');
-      const all = getCurrentWorkflows();
       const q = (state.searchQuery || '').trim().toLowerCase();
+
+      if (state.professionId === MY_COLLECTION_ID) {
+        renderMyCollectionUseCases(container, q);
+        return;
+      }
+
+      // Restore standard "+ Auto-Pilot Pack" button and hide inline new-prompt form
+      const formWrap = document.getElementById('collection-new-form-wrap');
+      if (formWrap) {
+        formWrap.classList.add('hidden');
+        formWrap.innerHTML = '';
+      }
+      const autoPackBtn = document.getElementById('add-autopack-btn');
+      if (autoPackBtn) {
+        autoPackBtn.className = 'inline-flex items-center gap-1 text-emerald-300/90 hover:text-emerald-200 transition';
+        autoPackBtn.innerHTML = `<i data-lucide="zap" class="w-3 h-3"></i><span data-i18n="addAutoPack">${escapeHtml(t('addAutoPack'))}</span>`;
+      }
+
+      const all = getCurrentWorkflows();
       const filtered = all.filter(w => {
         const appOk = state.filterApp === 'all' || w.apps.includes(state.filterApp);
         if (!appOk) return false;
@@ -9902,14 +10570,7 @@
         selectProfession('custom', val, true);
       });
 
-      document.getElementById('change-profession-btn').addEventListener('click', () => {
-        document.getElementById('app-header').classList.add('hidden');
-        document.getElementById('main-view').classList.add('hidden');
-        document.getElementById('mobile-nav').classList.add('hidden');
-        document.getElementById('onboarding-view').classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        lucide.createIcons();
-      });
+      document.getElementById('change-profession-btn').addEventListener('click', showOnboardingView);
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
@@ -10049,20 +10710,23 @@
 
       // Deep-link ?profession= OR saved pinnedProfession opens directly into that profession!
       const params = new URLSearchParams(window.location.search);
-      if (params.get('profession') && state.professionId) {
+      if (params.get('profession') && state.professionId && state.professionId !== MY_COLLECTION_ID) {
         selectProfession(state.professionId, state.customProfessionName, state.isCustom);
-      } else if (state.pinnedProfession) {
+      } else if (state.pinnedProfession && state.pinnedProfession !== MY_COLLECTION_ID) {
         selectProfession(state.pinnedProfession, state.pinnedCustomName, state.pinnedIsCustom);
       }
 
       // Expose bridge for modular Firebase Cloud Vault (assets/vault.js)
       window.__appBridge = {
+        MY_COLLECTION_ID,
         state,
         getCurrentWorkflows,
         resolvePrompt,
         buildDynamicPrompt,
         getProfessionDisplayName,
         calcWeeklyHoursSaved,
+        renderOnboardingGrid,
+        showOnboardingView,
         renderUseCases,
         renderSetup,
         selectProfession,
@@ -10082,6 +10746,6 @@
   </script>
 
   <!-- MODULAR FIREBASE AUTH, CLOUD VAULT, PROFILE SYNC & SHAREABLE STACKS -->
-  <script type="module" src="assets/vault.js?v=2"></script>
+  <script type="module" src="assets/vault.js?v=3"></script>
 </body>
 </html>

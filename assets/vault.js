@@ -526,8 +526,11 @@ async function loadCloudPreferences(user) {
         bridge.applyTheme?.();
       }
       const urlParams = new URLSearchParams(window.location.search);
+      const myColId = bridge.MY_COLLECTION_ID || 'my-collection';
       if (!urlParams.get('profession') && !s.professionId && data.professionId) {
-        bridge.selectProfession?.(data.professionId, data.customProfessionName || '', Boolean(data.isCustom));
+        if (data.professionId !== myColId || cloudPrompts.length > 0) {
+          bridge.selectProfession?.(data.professionId, data.customProfessionName || '', Boolean(data.isCustom));
+        }
       } else {
         bridge.renderSetup?.();
         bridge.renderUseCases?.();
@@ -1502,7 +1505,8 @@ function wireUiInteractions() {
 
   // "+ Auto-Pilot Pack" (only when signed in; guests add locally without login)
   document.getElementById('add-autopack-btn')?.addEventListener('click', async (e) => {
-    if (!currentUser) return;
+    const myColId = bridge.MY_COLLECTION_ID || 'my-collection';
+    if (!currentUser || bridge.state.professionId === myColId) return;
     e.stopImmediatePropagation();
     const autos = bridge.getCurrentWorkflows().filter((w) => w.mode === 'auto');
     let added = 0;
@@ -1564,6 +1568,8 @@ async function initFirebase() {
     // Check if opened via ?stack=<shareId> (works for both guests and signed-in users)
     checkIncomingSharedStack();
 
+    let autoOpenedPinnedCollection = false;
+
     onAuthStateChanged(auth, (user) => {
       if (unsubPrompts) {
         unsubPrompts();
@@ -1575,12 +1581,23 @@ async function initFirebase() {
       editingStackDocId = null;
       editingBuilderDocId = null;
       creatingNewInStack = false;
+      autoOpenedPinnedCollection = false;
       updateAuthButtons();
       renderBuilderSavedList();
 
+      const bridge = window.__appBridge;
+      const myColId = bridge?.MY_COLLECTION_ID || 'my-collection';
+
       if (!user) {
         syncedGuestStackForUid = null;
-        window.__appBridge?.renderUseCases();
+        if (bridge?.state?.professionId === myColId) {
+          bridge.state.professionId = null;
+          bridge.saveState?.();
+          bridge.showOnboardingView?.();
+        } else {
+          bridge?.renderOnboardingGrid?.();
+          bridge?.renderUseCases?.();
+        }
         return;
       }
 
@@ -1610,7 +1627,28 @@ async function initFirebase() {
           }
           syncPresetBookmarksFromCloud();
           updateAuthButtons();
-          window.__appBridge?.renderUseCases();
+
+          const liveBridge = window.__appBridge;
+          const liveMyColId = liveBridge?.MY_COLLECTION_ID || 'my-collection';
+          liveBridge?.renderOnboardingGrid?.();
+
+          if (items.length === 0 && liveBridge?.state?.professionId === liveMyColId) {
+            liveBridge.state.professionId = null;
+            liveBridge.saveState?.();
+            liveBridge.showOnboardingView?.();
+          } else if (
+            items.length > 0 &&
+            !autoOpenedPinnedCollection &&
+            !liveBridge?.state?.professionId &&
+            liveBridge?.state?.pinnedProfession === liveMyColId &&
+            !new URLSearchParams(window.location.search).get('profession')
+          ) {
+            autoOpenedPinnedCollection = true;
+            liveBridge.selectProfession?.(liveMyColId, '', false);
+          } else {
+            liveBridge?.renderUseCases?.();
+          }
+
           updateStackCountBadge();
           renderBuilderSavedList();
           const stackModal = document.getElementById('stack-modal');
@@ -1627,6 +1665,23 @@ async function initFirebase() {
     console.error('Firebase initialization failed:', err);
   }
 }
+
+// Expose Vault API for My Collection virtual profession view
+window.__vaultApi = {
+  isSignedIn: () => Boolean(currentUser),
+  getCloudPrompts: () => cloudPrompts,
+  createPrompt: (opts) => createCloudPrompt(opts),
+  updatePrompt: (docId, updates) => updateCloudPrompt(docId, updates),
+  deletePrompt: (docId) => deleteCloudPrompt(docId),
+  extractTemplateVars,
+  substituteTemplateVars: (text, vals) => {
+    const map = vals || {};
+    return String(text || '').replace(/\{\{\s*([a-zA-Z0-9_\-\s]{1,40})\s*\}\}/g, (full, rawKey) => {
+      const key = rawKey.trim();
+      return map[key] && String(map[key]).trim() ? String(map[key]).trim() : full;
+    });
+  },
+};
 
 // Register Offline PWA Service Worker
 if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
