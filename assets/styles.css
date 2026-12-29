@@ -97,6 +97,16 @@ body::before {
 .chip-gmail { background: rgba(214, 118, 118, 0.10); color: #E8B0B0; border: 1px solid rgba(214, 118, 118, 0.22); }
 .chip-calendar { background: rgba(139, 178, 207, 0.10); color: #B8D3E8; border: 1px solid rgba(139, 178, 207, 0.22); }
 .chip-drive { background: rgba(114, 176, 148, 0.10); color: #A6D4BF; border: 1px solid rgba(114, 176, 148, 0.22); }
+.badge-paid-plan {
+  background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(217, 119, 6, 0.12) 100%);
+  color: #FCD34D;
+  border: 1px solid rgba(251, 191, 36, 0.40);
+}
+html.light .badge-paid-plan {
+  background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+  color: #92400E !important;
+  border: 1px solid #F59E0B;
+}
 
 .fade-in { animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 @keyframes fadeIn {

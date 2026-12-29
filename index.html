@@ -950,6 +950,8 @@
         turnedOnCount: (d, t) => `${d}/${t} turned on`,
         compatFree: 'Free Account',
         compatScheduled: 'Plan w/ Schedules',
+        paidTag: 'Paid Plan',
+        paidTagTooltip: 'Exclusive to paid Google AI / Workspace plans (Scheduled Actions)',
         menuLanguage: 'Language',
         menuTheme: 'Appearance',
         setAsStart: 'Set as Start Page',
@@ -1080,6 +1082,8 @@
         turnedOnCount: (d, t) => `${d}/${t} ativados`,
         compatFree: 'Conta Gratuita',
         compatScheduled: 'Plano c/ Agendamento',
+        paidTag: 'Plano Pago',
+        paidTagTooltip: 'Exclusivo para planos pagos do Google (Ações Agendadas)',
         menuLanguage: 'Idioma',
         menuTheme: 'Aparência',
         setAsStart: 'Definir como Início',
@@ -9141,7 +9145,10 @@
           <article class="glass rounded-2xl border ${isOpen ? 'border-indigo-400/45 shadow-lg shadow-indigo-950/40' : 'border-slate-700/60 hover:border-indigo-500/35'} overflow-hidden transition">
             <div class="flex items-center">
               <button type="button" data-toggle-wf="${wf.id}" aria-expanded="${isOpen}" class="flex-1 min-w-0 flex items-center justify-between gap-2 pl-3.5 pr-2 py-3 text-left hover:bg-white/[0.02] active:bg-white/5 transition">
-                <span class="text-sm font-semibold text-white leading-snug truncate">${escapeHtml(wf.title)}</span>
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-sm font-semibold text-white leading-snug truncate">${escapeHtml(wf.title)}</span>
+                  ${wf.mode === 'auto' ? `<span title="${escapeHtml(t('paidTagTooltip'))}" class="badge-paid-plan shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9.5px] font-semibold tracking-wide uppercase"><i data-lucide="crown" class="w-2.5 h-2.5"></i>${escapeHtml(t('paidTag'))}</span>` : ''}
+                </div>
                 <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-indigo-300' : ''}"></i>
               </button>
               <button type="button" data-bookmark-wf="${wf.id}" aria-label="Save to stack" class="px-3 py-3 text-slate-400 hover:text-indigo-300 transition shrink-0">
@@ -9157,7 +9164,7 @@
                     ${wf.trigger ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/30"><i data-lucide="zap" class="w-3 h-3"></i>${escapeHtml(wf.trigger)}</span>` : ''}
                     ${wf.autoKind ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/15 text-indigo-200 border border-indigo-400/30">${escapeHtml(wf.autoKind)}</span>` : ''}
                     ${wf.mode === 'auto'
-                      ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-200 border border-amber-400/25">${t('compatScheduled')}</span>`
+                      ? `<span class="badge-paid-plan inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"><i data-lucide="crown" class="w-3 h-3"></i>${t('compatScheduled')}</span>`
                       : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-400/25">${t('compatFree')}</span>`}
                   </div>
                   <span class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
