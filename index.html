@@ -935,6 +935,8 @@
         groupAutoSub: 'Set once & let it repeat',
         groupManualTitle: 'On-Demand',
         groupManualSub: 'Run anytime you need it',
+        groupCollapse: 'Collapse group',
+        groupExpand: 'Expand group',
         tapToExpand: 'Tap to expand',
         searchPlaceholder: 'Search workflows...',
         expandAll: 'Expand all',
@@ -1067,6 +1069,8 @@
         groupAutoSub: 'Configure uma vez e pronto',
         groupManualTitle: 'Sob Demanda',
         groupManualSub: 'Execute quando precisar',
+        groupCollapse: 'Recolher grupo',
+        groupExpand: 'Expandir grupo',
         tapToExpand: 'Toque para abrir',
         searchPlaceholder: 'Buscar fluxos...',
         expandAll: 'Expandir tudo',
@@ -8600,6 +8604,7 @@
       activeSimPrompt: '',
       expandedWorkflows: {},
       expandedTurnOn: {},
+      collapsedGroups: { auto: false, manual: false },
       searchQuery: '',
       savedStack: {},
       customStackItems: [],
@@ -8641,7 +8646,8 @@
           localStats: state.localStats,
           pinnedProfession: state.pinnedProfession,
           pinnedCustomName: state.pinnedCustomName,
-          pinnedIsCustom: state.pinnedIsCustom
+          pinnedIsCustom: state.pinnedIsCustom,
+          collapsedGroups: state.collapsedGroups
         }));
       } catch (e) {}
     }
@@ -8669,6 +8675,12 @@
             state.pinnedProfession = parsed.pinnedProfession || null;
             state.pinnedCustomName = parsed.pinnedCustomName || '';
             state.pinnedIsCustom = Boolean(parsed.pinnedIsCustom);
+            if (parsed.collapsedGroups && typeof parsed.collapsedGroups === 'object') {
+              state.collapsedGroups = {
+                auto: Boolean(parsed.collapsedGroups.auto),
+                manual: Boolean(parsed.collapsedGroups.manual)
+              };
+            }
             if (parsed.localStats && typeof parsed.localStats === 'object') state.localStats = Object.assign({ roles: {}, copies: 0, launches: 0, sims: 0 }, parsed.localStats);
             if (parsed.professionId) {
               state.professionId = parsed.professionId;
@@ -9099,6 +9111,10 @@
           const all = getCurrentWorkflows();
           const allOpen = all.length > 0 && all.every(w => Boolean(state.expandedWorkflows[w.id]));
           all.forEach(w => { state.expandedWorkflows[w.id] = !allOpen; });
+          if (!allOpen) {
+            state.collapsedGroups = { auto: false, manual: false };
+            saveState();
+          }
           renderUseCases();
         });
 
@@ -9265,24 +9281,32 @@
       }
 
       const sections = [];
+      const autoCollapsed = !q && Boolean(state.collapsedGroups && state.collapsedGroups.auto);
+      const manualCollapsed = !q && Boolean(state.collapsedGroups && state.collapsedGroups.manual);
+
       if (autoList.length) {
         sections.push(`
           <div class="${manualList.length ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-2.5">
-            <div class="flex items-center justify-between px-1">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300">
+            <button type="button" data-toggle-group="auto" aria-expanded="${!autoCollapsed}" title="${escapeHtml(autoCollapsed ? t('groupExpand') : t('groupCollapse'))}" class="w-full flex items-center justify-between gap-2 text-left rounded-2xl transition ${autoCollapsed ? 'glass border border-slate-700/60 hover:border-emerald-400/35 px-3.5 py-3' : 'px-2 py-1.5 -mx-1 hover:bg-white/[0.03] border border-transparent hover:border-slate-700/40'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
                   <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
                 </span>
-                <div>
+                <div class="min-w-0">
                   <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">${t('groupAutoTitle')}</h3>
-                  <p class="text-[11px] text-slate-400">${t('groupAutoSub')}</p>
+                  <p class="text-[11px] text-slate-400 truncate">${t('groupAutoSub')}</p>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">${autoList.length}</span>
-            </div>
-            <div class="space-y-2">
-              ${autoList.map(renderCard).join('')}
-            </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">${autoList.length}</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 ${!autoCollapsed ? 'rotate-180 text-emerald-300/80' : ''}"></i>
+              </div>
+            </button>
+            ${!autoCollapsed ? `
+              <div class="space-y-2 fade-in">
+                ${autoList.map(renderCard).join('')}
+              </div>
+            ` : ''}
           </div>
         `);
       }
@@ -9290,26 +9314,41 @@
       if (manualList.length) {
         sections.push(`
           <div class="${autoList.length ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-2.5">
-            <div class="flex items-center justify-between px-1">
-              <div class="flex items-center gap-2">
-                <span class="w-6 h-6 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300">
+            <button type="button" data-toggle-group="manual" aria-expanded="${!manualCollapsed}" title="${escapeHtml(manualCollapsed ? t('groupExpand') : t('groupCollapse'))}" class="w-full flex items-center justify-between gap-2 text-left rounded-2xl transition ${manualCollapsed ? 'glass border border-slate-700/60 hover:border-sky-400/35 px-3.5 py-3' : 'px-2 py-1.5 -mx-1 hover:bg-white/[0.03] border border-transparent hover:border-slate-700/40'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-300 shrink-0">
                   <i data-lucide="hand" class="w-3.5 h-3.5"></i>
                 </span>
-                <div>
+                <div class="min-w-0">
                   <h3 class="text-xs font-bold uppercase tracking-wider text-sky-300">${t('groupManualTitle')}</h3>
-                  <p class="text-[11px] text-slate-400">${t('groupManualSub')}</p>
+                  <p class="text-[11px] text-slate-400 truncate">${t('groupManualSub')}</p>
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/25">${manualList.length}</span>
-            </div>
-            <div class="space-y-2">
-              ${manualList.map(renderCard).join('')}
-            </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/25">${manualList.length}</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 ${!manualCollapsed ? 'rotate-180 text-sky-300/80' : ''}"></i>
+              </div>
+            </button>
+            ${!manualCollapsed ? `
+              <div class="space-y-2 fade-in">
+                ${manualList.map(renderCard).join('')}
+              </div>
+            ` : ''}
           </div>
         `);
       }
 
       container.innerHTML = sections.length ? sections.join('') : `<div class="lg:col-span-12 glass rounded-2xl p-6 text-center text-xs text-slate-400">${t('noMatches')}</div>`;
+
+      container.querySelectorAll('[data-toggle-group]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const group = btn.dataset.toggleGroup;
+          if (!state.collapsedGroups) state.collapsedGroups = { auto: false, manual: false };
+          state.collapsedGroups[group] = !state.collapsedGroups[group];
+          saveState();
+          renderUseCases();
+        });
+      });
 
       container.querySelectorAll('[data-bookmark-wf]').forEach(btn => {
         btn.addEventListener('click', (e) => {
