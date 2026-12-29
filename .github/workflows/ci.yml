@@ -16,10 +16,11 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate server.js, sw.js, and assets/vault.js syntax
+      - name: Validate server.js, sw.js, assets/workflows.js, and assets/vault.js syntax
         run: |
           node --check server.js
           node --check sw.js
+          node --check assets/workflows.js
           node --check assets/vault.js
 
       - name: Validate inline scripts in index.html
@@ -53,19 +54,22 @@ jobs:
           print('JSON and Firestore rules structural checks passed.')
           EOF
 
-      - name: Smoke test HTTP server routes
+      - name: Smoke test HTTP server routes & dynamic OG tags
         run: |
           PORT=18089 node server.js &
           SPID=$!
           sleep 1
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/styles.css)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/workflows.js)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/vault.js)" = "200"
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/hero.jpg)" = "200"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/hero.webp)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/assets/logo.svg)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/sw.js)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/firebase-applet-config.json)" = "200"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:18089/server.js)" = "404"
           curl -sI -H "Accept-Encoding: gzip" http://127.0.0.1:18089/ | grep -qi "x-frame-options: SAMEORIGIN"
+          curl -s "http://127.0.0.1:18089/?profession=growers" | grep -q "Gemini × Google Workspace for Growers"
+          curl -s "http://127.0.0.1:18089/?profession=growers&lang=pt" | grep -q "Produtores Rurais"
           kill $SPID 2>/dev/null || true
-          echo "All HTTP smoke tests passed."
+          echo "All HTTP & dynamic OG smoke tests passed."

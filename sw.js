@@ -1,8 +1,8 @@
-const CACHE_NAME = 'gemini-playbook-v3';
+const CACHE_NAME = 'gemini-playbook-v4';
 const CORE_ASSETS = [
   '/',
   '/index.html',
-  '/assets/hero.jpg',
+  '/assets/hero.webp',
   '/assets/logo.svg',
 ];
 

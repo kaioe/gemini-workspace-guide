@@ -2,10 +2,13 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
+const { PROFESSIONS, WORKFLOW_LIBRARY } = require("./assets/workflows.js");
 
 const PORT = Number(process.env.PORT) || 8080;
 const ROOT = __dirname;
 const ASSETS_DIR = path.join(ROOT, "assets");
+const INDEX_PATH = path.join(ROOT, "index.html");
+const BASE_HTML = fs.readFileSync(INDEX_PATH, "utf8");
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -22,6 +25,54 @@ const MIME_TYPES = {
 
 const COMPRESSIBLE_EXTS = new Set([".html", ".css", ".js", ".json", ".svg"]);
 
+function escapeAttr(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function renderDynamicHtml(reqUrl) {
+  const profParam = (reqUrl.searchParams.get("profession") || "").trim();
+  if (!profParam) return BASE_HTML;
+
+  const lang = reqUrl.searchParams.get("lang") === "pt" ? "pt" : "en";
+  const lower = profParam.toLowerCase();
+  const match = PROFESSIONS.find(
+    (p) =>
+      p.id === lower ||
+      p.name.en.toLowerCase() === lower ||
+      p.name.pt.toLowerCase() === lower
+  );
+
+  const roleName = match
+    ? match.name[lang]
+    : profParam.replace(/[<>]/g, "").slice(0, 48);
+  if (!roleName) return BASE_HTML;
+
+  const subtitle = match ? match.subtitle[lang] : "";
+  const wfCount = match && WORKFLOW_LIBRARY[match.id]?.[lang]?.length
+    ? WORKFLOW_LIBRARY[match.id][lang].length
+    : 8;
+
+  const title = lang === "pt"
+    ? `Gemini × Google Workspace para ${roleName} — Guia Interativo`
+    : `Gemini × Google Workspace for ${roleName} — Executive Playbook`;
+  const desc = lang === "pt"
+    ? `${wfCount} prompts prontos do Gemini para ${roleName}${subtitle ? ` (${subtitle})` : ""} integrando Gmail, Google Agenda e Google Drive.`
+    : `${wfCount} ready-to-use Gemini prompts for ${roleName}${subtitle ? ` (${subtitle})` : ""} connecting Gmail, Google Calendar, and Google Drive.`;
+  const canonicalUrl = `https://automation-ai-guide.cloud.run/?profession=${encodeURIComponent(match ? match.id : roleName)}${lang === "pt" ? "&lang=pt" : ""}`;
+
+  return BASE_HTML
+    .replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(title)}</title>`)
+    .replace(/(<meta\s+property="og:title"\s+content=")[^"]*(")/, `$1${escapeAttr(title)}$2`)
+    .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/, `$1${escapeAttr(desc)}$2`)
+    .replace(/(<meta\s+property="og:url"\s+content=")[^"]*(")/, `$1${escapeAttr(canonicalUrl)}$2`)
+    .replace(/(<meta\s+name="twitter:title"\s+content=")[^"]*(")/, `$1${escapeAttr(title)}$2`)
+    .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/, `$1${escapeAttr(desc)}$2`);
+}
+
 function resolvePublicFile(urlPath) {
   let decoded;
   try {
@@ -31,7 +82,7 @@ function resolvePublicFile(urlPath) {
   }
 
   if (decoded === "/" || decoded === "/index.html") {
-    return path.join(ROOT, "index.html");
+    return INDEX_PATH;
   }
 
   if (decoded === "/firebase-applet-config.json") {
@@ -68,6 +119,32 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  const securityHeaders = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "SAMEORIGIN",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Vary": "Accept-Encoding",
+  };
+
+  // Serve index.html with dynamic per-profession Open Graph tags when ?profession= is provided
+  if (filePath === INDEX_PATH && reqUrl.searchParams.get("profession")) {
+    const htmlBuf = Buffer.from(renderDynamicHtml(reqUrl), "utf8");
+    const acceptEncoding = String(req.headers["accept-encoding"] || "");
+    const shouldGzip = req.method === "GET" && /\bgzip\b/i.test(acceptEncoding);
+    const body = shouldGzip ? zlib.gzipSync(htmlBuf, { level: 6 }) : htmlBuf;
+    const headers = {
+      ...securityHeaders,
+      "Content-Type": MIME_TYPES[".html"],
+      "Cache-Control": "no-cache",
+      "Content-Length": body.length,
+    };
+    if (shouldGzip) headers["Content-Encoding"] = "gzip";
+    res.writeHead(200, headers);
+    res.end(req.method === "HEAD" ? undefined : body);
+    return;
+  }
+
   fs.stat(filePath, (statErr, stats) => {
     if (statErr || !stats.isFile()) {
       res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
@@ -92,13 +169,9 @@ const server = http.createServer((req, res) => {
       /\bgzip\b/i.test(acceptEncoding);
 
     const headers = {
+      ...securityHeaders,
       "Content-Type": contentType,
       "Cache-Control": cacheControl,
-      "X-Content-Type-Options": "nosniff",
-      "X-Frame-Options": "SAMEORIGIN",
-      "Referrer-Policy": "strict-origin-when-cross-origin",
-      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
-      "Vary": "Accept-Encoding",
     };
 
     if (shouldGzip) {

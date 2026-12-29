@@ -2261,10 +2261,16 @@ function renderAiResearchBanner() {
             </span>
             <span class="text-xs font-medium text-emerald-200">${isPt ? `Pesquisado com Gemini + Google Search para "${role}"` : `Researched with Gemini + Google Search for "${role}"`}</span>
           </div>
-          <button type="button" id="ai-banner-refresh-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-white/10 transition shrink-0">
-            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>${isPt ? 'Atualizar pesquisa' : 'Re-research'}</span>
-          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="ai-banner-save-all-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-amber-200 hover:text-white bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 transition">
+              <i data-lucide="bookmark-plus" class="w-3 h-3"></i>
+              <span>${isPt ? 'Salvar na Coleção' : 'Save all to Collection'}</span>
+            </button>
+            <button type="button" id="ai-banner-refresh-btn" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700 border border-white/10 transition">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+              <span>${isPt ? 'Atualizar pesquisa' : 'Re-research'}</span>
+            </button>
+          </div>
         </div>
         ${sourcesHtml}
       </div>
@@ -2300,6 +2306,34 @@ function renderAiResearchBanner() {
   banner.querySelector('#ai-banner-refresh-btn')?.addEventListener('click', () => {
     runAiProfessionResearch(s.customProfessionName, s.lang, true);
   });
+  banner.querySelector('#ai-banner-save-all-btn')?.addEventListener('click', async () => {
+    if (!cached || !Array.isArray(cached.workflows) || !cached.workflows.length) return;
+    const user = await ensureSignedIn();
+    if (!user) return;
+    const roleTag = String(s.customProfessionName || '').trim().toLowerCase().slice(0, 36);
+    let savedCount = 0;
+    for (const wf of cached.workflows) {
+      if (!cloudPrompts.some((p) => p.sourceWorkflowId === wf.id)) {
+        const resolved = bridge.resolvePrompt ? bridge.resolvePrompt(wf) : wf.template;
+        const createdId = await createCloudPrompt({
+          title: wf.title,
+          prompt: resolved,
+          originalPrompt: resolved,
+          source: 'custom',
+          sourceWorkflowId: wf.id,
+          professionId: 'custom',
+          apps: wf.apps || [],
+          tags: roleTag ? [roleTag] : [],
+        });
+        if (createdId) savedCount += 1;
+      }
+    }
+    bridge.showToast?.(
+      isPt
+        ? (savedCount > 0 ? `${savedCount} workflows salvos na Minha Coleção!` : 'Estes workflows já estão na sua Coleção.')
+        : (savedCount > 0 ? `Saved ${savedCount} workflows to My Collection!` : 'These workflows are already in your Collection.')
+    );
+  });
   if (window.lucide) window.lucide.createIcons();
 }
 
@@ -2317,6 +2351,71 @@ function openAiKeyModal() {
 
 function closeAiKeyModal() {
   document.getElementById('ai-key-modal')?.classList.add('hidden');
+}
+
+// =========================================================================
+// GLOBAL PROFILE CONTEXT MODAL (Auto-append Business / Tone / Schedule)
+// =========================================================================
+function syncContextUi() {
+  const bridge = window.__appBridge;
+  const isPt = bridge?.state?.lang === 'pt';
+  const ctx = bridge?.state?.globalContext || { enabled: true, org: '', tone: '', schedule: '' };
+  const hasValues = Boolean((ctx.org || '').trim() || (ctx.tone || '').trim() || (ctx.schedule || '').trim());
+  const isActive = Boolean(ctx.enabled && hasValues);
+
+  const menuLabel = document.getElementById('menu-context-label');
+  if (menuLabel) {
+    menuLabel.innerHTML = `<i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-indigo-300/80"></i><span>${isPt ? 'Meu Contexto' : 'My Context'}</span>`;
+  }
+  const menuStatus = document.getElementById('menu-context-status');
+  if (menuStatus) {
+    menuStatus.textContent = isActive ? (isPt ? 'Ativo' : 'Active') : (isPt ? 'Opcional' : 'Optional');
+    menuStatus.className = isActive
+      ? 'px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30'
+      : 'px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-slate-800 text-slate-400 border border-white/10';
+  }
+
+  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  set('ctx-modal-eyebrow', isPt ? 'Contexto Pessoal' : 'Personal Context');
+  set('ctx-modal-title', isPt ? 'Personalize Todos os Prompts' : 'Tailor Every Prompt Automatically');
+  set(
+    'ctx-modal-desc',
+    isPt
+      ? 'Padrões opcionais incluídos automaticamente quando você copia ou executa qualquer prompt no Gemini. Salvos localmente neste dispositivo.'
+      : 'Optional defaults appended automatically when you copy or launch any prompt in Gemini. Saved locally on this device.'
+  );
+  set('ctx-org-label', isPt ? 'Nome do Negócio, Fazenda ou Empresa' : 'Business, Farm or Company Name');
+  set('ctx-tone-label', isPt ? 'Estilo / Tom Preferido' : 'Preferred Output Style / Tone');
+  set('ctx-schedule-label', isPt ? 'Horário de Trabalho e Fuso' : 'Working Hours & Timezone');
+  set('ctx-enabled-label', isPt ? 'Incluir contexto automaticamente nos prompts' : 'Include context automatically in prompts');
+  set('ctx-clear-btn', isPt ? 'Limpar' : 'Clear');
+  set('ctx-cancel-btn', isPt ? 'Cancelar' : 'Cancel');
+  set('ctx-save-label', isPt ? 'Salvar Contexto' : 'Save Context');
+  set('stack-download-md-label', isPt ? 'Playbook .md' : 'Playbook .md');
+}
+
+function openContextModal() {
+  const modal = document.getElementById('context-modal');
+  const bridge = window.__appBridge;
+  if (!modal || !bridge) return;
+  syncContextUi();
+  const ctx = bridge.state.globalContext || { enabled: true, org: '', tone: '', schedule: '' };
+  const orgEl = document.getElementById('ctx-org-input');
+  const toneEl = document.getElementById('ctx-tone-input');
+  const schedEl = document.getElementById('ctx-schedule-input');
+  const enEl = document.getElementById('ctx-enabled-input');
+  if (orgEl) orgEl.value = ctx.org || '';
+  if (toneEl) toneEl.value = ctx.tone || '';
+  if (schedEl) schedEl.value = ctx.schedule || '';
+  if (enEl) enEl.checked = ctx.enabled !== false;
+  modal.classList.remove('hidden');
+  document.getElementById('header-menu-panel')?.classList.add('hidden');
+  setTimeout(() => orgEl?.focus(), 60);
+  if (window.lucide) window.lucide.createIcons();
+}
+
+function closeContextModal() {
+  document.getElementById('context-modal')?.classList.add('hidden');
 }
 
 function wireAiResearchControls() {
@@ -2356,7 +2455,47 @@ function wireAiResearchControls() {
     syncAiKeyUi();
     bridge?.showToast?.(isPt ? 'Chave removida deste navegador.' : 'API key removed from this browser.');
   });
+
+  // Global Profile Context modal handlers
+  document.getElementById('menu-context-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    openContextModal();
+  });
+  document.getElementById('close-ctx-btn')?.addEventListener('click', closeContextModal);
+  document.getElementById('ctx-cancel-btn')?.addEventListener('click', closeContextModal);
+  document.getElementById('context-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'context-modal') closeContextModal();
+  });
+  document.getElementById('ctx-save-btn')?.addEventListener('click', () => {
+    const bridge = window.__appBridge;
+    if (!bridge) return;
+    const isPt = bridge.state.lang === 'pt';
+    bridge.state.globalContext = {
+      enabled: Boolean(document.getElementById('ctx-enabled-input')?.checked),
+      org: (document.getElementById('ctx-org-input')?.value || '').trim().slice(0, 100),
+      tone: (document.getElementById('ctx-tone-input')?.value || '').trim().slice(0, 100),
+      schedule: (document.getElementById('ctx-schedule-input')?.value || '').trim().slice(0, 100),
+    };
+    bridge.saveState?.();
+    closeContextModal();
+    syncContextUi();
+    bridge.renderUseCases?.();
+    bridge.showToast?.(isPt ? 'Contexto pessoal salvo!' : 'Personal context saved!');
+  });
+  document.getElementById('ctx-clear-btn')?.addEventListener('click', () => {
+    const bridge = window.__appBridge;
+    if (!bridge) return;
+    const isPt = bridge.state.lang === 'pt';
+    bridge.state.globalContext = { enabled: true, org: '', tone: '', schedule: '' };
+    bridge.saveState?.();
+    closeContextModal();
+    syncContextUi();
+    bridge.renderUseCases?.();
+    bridge.showToast?.(isPt ? 'Contexto pessoal limpo.' : 'Personal context cleared.');
+  });
+
   syncAiKeyUi();
+  syncContextUi();
 }
 
 window.__aiResearchApi = {
@@ -2372,6 +2511,7 @@ window.__aiResearchApi = {
   },
   syncUi: () => {
     syncAiKeyUi();
+    syncContextUi();
     const s = window.__appBridge?.state;
     if (s?.isCustom && s?.customProfessionName && getByokApiKey() && !getCachedAiEntry(s.customProfessionName, s.lang)) {
       runAiProfessionResearch(s.customProfessionName, s.lang, false);
