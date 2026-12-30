@@ -2511,6 +2511,7 @@ function wirePolishInteractions() {
     'promo-video-modal',
     'owner-stats-modal',
     'legal-modal',
+    'consulting-plans-modal',
     'feedback-modal',
     'share-modal',
     'simulator-modal',

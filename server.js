@@ -290,7 +290,9 @@ function resolvePublicFile(urlPath) {
     decoded === "/privacy" ||
     decoded === "/privacy-policy" ||
     decoded === "/terms" ||
-    decoded === "/terms-of-use"
+    decoded === "/terms-of-use" ||
+    decoded === "/consulting" ||
+    decoded === "/planos"
   ) {
     return INDEX_PATH;
   }

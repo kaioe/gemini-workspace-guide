@@ -253,6 +253,7 @@ html.light .bg-\[\#090d16\] { background-color: #F2EFE9 !important; }
 html.light .bg-\[\#131b2c\] { background-color: #F8F6F1 !important; }
 html.light .bg-\[\#0f1523\] { background-color: #FCFBF8 !important; }
 html.light .bg-\[\#0d111a\]\/80, html.light .bg-\[\#0d111a\]\/70 { background-color: #F4F1EA !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85); }
+html.light #consulting-plans-modal .bg-gradient-to-b { background: linear-gradient(180deg, #FBF4E4 0%, #F4F1EA 100%) !important; }
 html.light #owner-stats-modal .bg-white\/\[0\.03\], html.light #owner-stats-modal .bg-white\/5 { background-color: #FCFBF8 !important; border-color: rgba(26, 22, 17, 0.10) !important; }
 html.light #owner-stats-modal .border-white\/5 { border-color: rgba(26, 22, 17, 0.10) !important; }
 html.light #owner-stats-modal .divide-white\/5 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(26, 22, 17, 0.09) !important; }
