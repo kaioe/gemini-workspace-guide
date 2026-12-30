@@ -8,12 +8,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Gemini × Google Workspace — Executive Playbook" />
   <meta property="og:description" content="Interactive bilingual playbook with 15 tailored professions, Auto-Pilot prompts, Setup Wizard, Prompt Builder, and Cloud Prompt Vault." />
-  <meta property="og:image" content="https://automation-ai-guide.cloud.run/assets/hero.jpg" />
+  <meta property="og:image" content="https://automation-ai-guide.cloud.run/assets/og-cover.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:url" content="https://automation-ai-guide.cloud.run/" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Gemini × Google Workspace — Executive Playbook" />
   <meta name="twitter:description" content="Connect Google Gemini to Gmail, Google Calendar, and Google Drive with tailored executive workflows." />
-  <meta name="twitter:image" content="https://automation-ai-guide.cloud.run/assets/hero.jpg" />
+  <meta name="twitter:image" content="https://automation-ai-guide.cloud.run/assets/og-cover.png" />
   <meta name="theme-color" content="#0A0A0B" />
   <link id="dynamic-manifest" rel="manifest" href="" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -441,6 +443,9 @@
       <!-- My Collection Active vs Pending Tracker Bar -->
       <div id="collection-status-bar" class="hidden"></div>
 
+      <!-- Recently Used Quick Strip (last 3 copied/launched workflows) -->
+      <div id="recent-workflows-strip" class="hidden"></div>
+
       <!-- Workflow Cards Container -->
       <div id="use-cases-container" class="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 items-start"></div>
 
@@ -778,6 +783,7 @@
           </button>
         </div>
       </div>
+      <div id="stack-roi-bar" class="hidden mb-3"></div>
       <div id="stack-modal-body" class="overflow-y-auto space-y-2.5 pr-1 flex-1"></div>
       <div class="pt-4 mt-3 border-t border-white/10 grid grid-cols-3 gap-2">
         <button id="stack-copy-bundle-btn" type="button" class="inline-flex items-center justify-center gap-1.5 py-2.5 px-2.5 rounded-xl text-xs font-semibold gemini-gradient text-white transition">
@@ -928,6 +934,12 @@
         </div>
       </div>
 
+      <a id="paid-modal-referral-link" href="https://workspace.google.com/pricing.html" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 transition">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span id="paid-modal-referral-label">Explore Google Workspace Plans</span>
+        <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+      </a>
+
       <button id="paid-modal-ok-btn" type="button" class="w-full py-2.5 px-4 rounded-xl text-xs font-semibold gemini-gradient active:scale-[0.98] transition">
         Entendi
       </button>
@@ -1020,6 +1032,10 @@
           </span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="owner-export-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 transition" title="Export Registered Users CSV">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">CSV</span>
+          </button>
           <button id="owner-refresh-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-200 transition">
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Refresh</span>
@@ -1065,6 +1081,18 @@
           <div id="owner-kpi-prompts" class="text-2xl sm:text-3xl font-bold text-white mt-1.5">—</div>
           <div id="owner-kpi-prompts-sub" class="text-[11px] text-slate-400 mt-1">0 avg / registered user</div>
         </div>
+      </div>
+
+      <!-- Persistent 14-Day Activity Sparkline -->
+      <div id="owner-sparkline-card" class="rounded-xl bg-[#0d111a]/70 border border-white/10 p-4">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div>
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-200">14-Day Registered Activity Trend</h4>
+            <p class="text-[10.5px] text-slate-400">Persistent Firestore active &amp; new accounts (survives container restarts)</p>
+          </div>
+          <span id="owner-sparkline-summary" class="text-[11px] font-semibold text-amber-300"></span>
+        </div>
+        <div id="owner-sparkline-svg" class="w-full h-20"></div>
       </div>
 
       <!-- Live Sessions + Audience Breakdown -->
@@ -3211,7 +3239,7 @@
         const varKeys = Object.keys(wf.vars);
         const overrides = state.customVars[`${state.lang}_${wf.id}`] || {};
         return `
-          <article class="glass rounded-2xl border ${isOpen ? 'border-indigo-400/45 shadow-lg shadow-indigo-950/40' : 'border-slate-700/60 hover:border-indigo-500/35'} overflow-hidden transition">
+          <article id="wf-card-${wf.id}" class="glass rounded-2xl border ${isOpen ? 'border-indigo-400/45 shadow-lg shadow-indigo-950/40' : 'border-slate-700/60 hover:border-indigo-500/35'} overflow-hidden transition">
             <div class="flex items-center">
               <button type="button" data-toggle-wf="${wf.id}" aria-expanded="${isOpen}" class="flex-1 min-w-0 flex items-center justify-between gap-2 pl-3.5 pr-2 py-3 text-left hover:bg-white/[0.02] active:bg-white/5 transition">
                 <div class="flex items-center gap-2 min-w-0">
@@ -3220,7 +3248,10 @@
                 <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 text-indigo-300' : ''}"></i>
               </button>
               ${wf.mode === 'auto' && !isPaidGooglePlan() ? `<div class="shrink-0 pl-1">${renderPaidPlanBadge(wf.id, false)}</div>` : ''}
-              <button type="button" data-bookmark-wf="${wf.id}" aria-label="Save to stack" class="px-3 py-3 text-slate-400 hover:text-indigo-300 transition shrink-0">
+              <button type="button" data-share-wf="${wf.id}" aria-label="${state.lang === 'pt' ? 'Copiar link deste workflow' : 'Copy direct link to this workflow'}" title="${state.lang === 'pt' ? 'Copiar link direto' : 'Copy direct link'}" class="px-2 py-3 text-slate-400 hover:text-amber-300 transition shrink-0">
+                <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
+              </button>
+              <button type="button" data-bookmark-wf="${wf.id}" aria-label="Save to stack" class="pl-1.5 pr-3 py-3 text-slate-400 hover:text-indigo-300 transition shrink-0">
                 <i data-lucide="bookmark" class="w-4 h-4 ${state.savedStack[wf.id] ? 'text-indigo-400 fill-indigo-400' : ''}"></i>
               </button>
             </div>
@@ -3246,12 +3277,22 @@
 
                 ${varKeys.length ? `
                   <div class="grid grid-cols-1 sm:grid-cols-${Math.min(varKeys.length, 2)} gap-2 pt-0.5">
-                    ${varKeys.map(k => `
+                    ${varKeys.map(k => {
+                      const rawDef = String(wf.vars[k] || '');
+                      const chips = rawDef.split(/\s+(?:OR|OU)\s+|\s+\/\s+/i).map(s => s.trim()).filter(s => s.length >= 2 && s.length <= 34);
+                      const showChips = chips.length >= 2 ? chips.slice(0, 3) : [];
+                      return `
                       <label class="block">
                         <span class="block text-[10px] font-semibold uppercase tracking-wider text-slate-400 mb-1">${escapeHtml(k)}</span>
                         <input type="text" data-wf-id="${wf.id}" data-var-key="${k}" value="${escapeHtml(overrides[k] !== undefined ? overrides[k] : wf.vars[k])}" class="wf-var-input w-full px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 text-xs text-sky-200 focus:outline-none focus:border-indigo-400 transition" />
+                        ${showChips.length ? `
+                          <div class="flex flex-wrap gap-1 mt-1.5">
+                            ${showChips.map(c => `<button type="button" data-preset-wf="${wf.id}" data-preset-key="${escapeHtml(k)}" data-preset-val="${escapeHtml(c)}" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-white/5 hover:bg-amber-500/15 border border-white/10 hover:border-amber-400/35 text-slate-300 hover:text-amber-200 transition">${escapeHtml(c)}</button>`).join('')}
+                          </div>
+                        ` : ''}
                       </label>
-                    `).join('')}
+                    `;
+                    }).join('')}
                   </div>
                 ` : ''}
 
@@ -3403,6 +3444,39 @@
         });
       });
 
+      container.querySelectorAll('[data-share-wf]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const wfId = btn.dataset.shareWf;
+          const qs = new URLSearchParams();
+          if (state.professionId) qs.set('profession', state.isCustom ? state.customProfessionName : state.professionId);
+          qs.set('wf', wfId);
+          if (state.lang === 'pt') qs.set('lang', 'pt');
+          const shareUrl = `${window.location.origin}/?${qs.toString()}`;
+          copyText(shareUrl, state.lang === 'pt' ? 'Link direto do workflow copiado!' : 'Direct workflow link copied!');
+        });
+      });
+
+      container.querySelectorAll('[data-preset-wf]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const wfId = btn.dataset.presetWf;
+          const key = btn.dataset.presetKey;
+          const val = btn.dataset.presetVal;
+          const storeKey = `${state.lang}_${wfId}`;
+          if (!state.customVars[storeKey]) state.customVars[storeKey] = {};
+          state.customVars[storeKey][key] = val;
+          const inp = container.querySelector(`.wf-var-input[data-wf-id="${wfId}"][data-var-key="${key}"]`);
+          if (inp) inp.value = val;
+          const wf = all.find(x => x.id === wfId);
+          if (wf) {
+            const p = document.getElementById(`prompt-text-${wfId}`);
+            if (p) p.textContent = resolvePrompt(wf);
+          }
+          saveState();
+        });
+      });
+
       container.querySelectorAll('.wf-var-input').forEach(input => {
         input.addEventListener('input', () => {
           const wfId = input.dataset.wfId;
@@ -3420,7 +3494,12 @@
       container.querySelectorAll('[data-copy-wf]').forEach(btn => {
         btn.addEventListener('click', () => {
           const wf = all.find(x => x.id === btn.dataset.copyWf);
-          if (wf) { trackStat('copy'); copyText(resolvePrompt(wf), t('toastPromptCopied')); flashButtonCopied(btn); }
+          if (wf) {
+            trackStat('copy');
+            recordRecentWorkflow(wf);
+            copyText(resolvePrompt(wf), t('toastPromptCopied'));
+            flashButtonCopied(btn);
+          }
         });
       });
       container.querySelectorAll('[data-launch-wf]').forEach(btn => {
@@ -3428,11 +3507,13 @@
           const wf = all.find(x => x.id === btn.dataset.launchWf);
           if (wf) {
             trackStat('launch');
+            recordRecentWorkflow(wf);
             copyText(resolvePrompt(wf), t('toastOpenGemini'));
             window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
           }
         });
       });
+      renderRecentWorkflowsStrip();
       container.querySelectorAll('[data-sim-wf]').forEach(btn => {
         btn.addEventListener('click', () => {
           const wf = all.find(x => x.id === btn.dataset.simWf);
@@ -3846,12 +3927,108 @@
       ].filter(Boolean).join('\n\n');
     }
 
+    function getRecentWorkflows() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('gemini_ws_recent_wfs') || '[]');
+        return Array.isArray(raw) ? raw.slice(0, 3) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function recordRecentWorkflow(wf) {
+      if (!wf || !wf.id) return;
+      try {
+        const profId = state.isCustom ? '' : (state.professionId || '');
+        const entry = { id: wf.id, title: wf.title, profId };
+        const list = [entry, ...getRecentWorkflows().filter(x => x.id !== wf.id)].slice(0, 3);
+        localStorage.setItem('gemini_ws_recent_wfs', JSON.stringify(list));
+        renderRecentWorkflowsStrip();
+      } catch {}
+    }
+
+    function renderRecentWorkflowsStrip() {
+      const el = document.getElementById('recent-workflows-strip');
+      if (!el) return;
+      const list = getRecentWorkflows();
+      if (!list.length || state.professionId === MY_COLLECTION_ID) {
+        el.classList.add('hidden');
+        el.innerHTML = '';
+        return;
+      }
+      const isPt = state.lang === 'pt';
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+          <span class="shrink-0 inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wider text-slate-400">
+            <i data-lucide="history" class="w-3 h-3 text-amber-300/80"></i>
+            <span>${isPt ? 'Recentes' : 'Recent'}:</span>
+          </span>
+          ${list.map(item => `
+            <button type="button" data-jump-recent-id="${escapeHtml(item.id)}" data-jump-recent-prof="${escapeHtml(item.profId || '')}" class="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/25 text-amber-200 max-w-[200px] transition">
+              <span class="truncate">${escapeHtml(item.title)}</span>
+            </button>
+          `).join('')}
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons({ nodes: [el] });
+      el.querySelectorAll('[data-jump-recent-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wfId = btn.dataset.jumpRecentId;
+          const profId = btn.dataset.jumpRecentProf;
+          if (profId && profId !== state.professionId) {
+            selectProfession(profId);
+          }
+          state.expandedWorkflows[wfId] = true;
+          renderUseCases();
+          setTimeout(() => {
+            const card = document.getElementById(`wf-card-${wfId}`);
+            if (card) {
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              card.classList.add('ring-2', 'ring-amber-300/70');
+              setTimeout(() => card.classList.remove('ring-2', 'ring-amber-300/70'), 1800);
+            }
+          }, 80);
+        });
+      });
+    }
+
     function openStackModal() {
       const all = getCurrentWorkflows();
       const saved = all.filter(w => Boolean(state.savedStack[w.id]));
       const body = document.getElementById('stack-modal-body');
+      const roiBar = document.getElementById('stack-roi-bar');
       const totalHrs = calcWeeklyHoursSaved(saved);
       const totalCount = saved.length + state.customStackItems.length;
+
+      if (roiBar) {
+        if (totalCount > 0) {
+          const hrsWeek = totalHrs > 0 ? totalHrs : Number((totalCount * 0.4).toFixed(1));
+          const hrsYear = Math.round(hrsWeek * 50);
+          const isPt = state.lang === 'pt';
+          const waMsg = encodeURIComponent(
+            isPt
+              ? `Olá Kaio! Montei uma coleção com ${totalCount} automações no Gemini Workspace Guide (~${hrsWeek}h/sem) e gostaria de saber sobre consultoria para minha equipe.`
+              : `Hi Kaio! I built a ${totalCount}-workflow stack in Gemini Workspace Guide (~${hrsWeek} hrs/wk saved) and would love to discuss automating this for my team.`
+          );
+          roiBar.classList.remove('hidden');
+          roiBar.innerHTML = `
+            <div class="rounded-xl bg-amber-500/10 border border-amber-400/30 px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="text-xs">
+                <div class="font-semibold text-amber-200">${isPt ? `Economia estimada: ~${hrsWeek}h/semana (~${hrsYear}h/ano)` : `Estimated ROI: ~${hrsWeek} hrs/week (~${hrsYear} hrs/year)`}</div>
+                <div class="text-[11px] text-slate-300">${isPt ? 'Quer implementar essa rotina completa na sua equipe?' : 'Want this automated end-to-end for your team?'}</div>
+              </div>
+              <a href="https://wa.me/61426652622?text=${waMsg}" target="_blank" rel="noopener noreferrer" class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/45 text-amber-100 transition">
+                <span>${isPt ? 'Falar com Kaio' : 'Ask Kaio'}</span>
+                <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
+              </a>
+            </div>
+          `;
+        } else {
+          roiBar.classList.add('hidden');
+          roiBar.innerHTML = '';
+        }
+      }
 
       if (!totalCount) {
         body.innerHTML = `<div class="rounded-xl bg-[#090d16] border border-white/10 p-6 text-center text-xs text-slate-400">${t('stackEmpty')}</div>`;
@@ -4166,12 +4343,25 @@
       if (pinBtn) pinBtn.addEventListener('click', togglePinProfession);
       if (menuPinBtn) menuPinBtn.addEventListener('click', () => { togglePinProfession(); if (menuPanel) menuPanel.classList.add('hidden'); });
 
-      // Deep-link ?profession= OR saved pinnedProfession opens directly into that profession!
+      // Deep-link ?profession= (+ optional ?wf=) OR saved pinnedProfession opens directly into that profession!
       const params = new URLSearchParams(window.location.search);
+      const deepWfId = (params.get('wf') || '').trim();
       if (params.get('profession') && state.professionId && state.professionId !== MY_COLLECTION_ID) {
+        if (deepWfId) state.expandedWorkflows[deepWfId] = true;
         selectProfession(state.professionId, state.customProfessionName, state.isCustom);
       } else if (state.pinnedProfession && state.pinnedProfession !== MY_COLLECTION_ID) {
+        if (deepWfId) state.expandedWorkflows[deepWfId] = true;
         selectProfession(state.pinnedProfession, state.pinnedCustomName, state.pinnedIsCustom);
+      }
+      if (deepWfId) {
+        setTimeout(() => {
+          const card = document.getElementById(`wf-card-${deepWfId}`);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('ring-2', 'ring-amber-300/75');
+            setTimeout(() => card.classList.remove('ring-2', 'ring-amber-300/75'), 2400);
+          }
+        }, 160);
       }
 
       // Expose bridge for modular Firebase Cloud Vault (assets/vault.js)
@@ -4204,6 +4394,6 @@
   </script>
 
   <!-- MODULAR FIREBASE AUTH, CLOUD VAULT, PROFILE SYNC & SHAREABLE STACKS -->
-  <script type="module" src="assets/vault.js?v=9"></script>
+  <script type="module" src="assets/vault.js?v=10"></script>
 </body>
 </html>

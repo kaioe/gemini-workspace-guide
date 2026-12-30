@@ -227,7 +227,8 @@ function escapeAttr(str) {
 
 function renderDynamicHtml(reqUrl) {
   const profParam = (reqUrl.searchParams.get("profession") || "").trim();
-  if (!profParam) return BASE_HTML;
+  const wfParam = (reqUrl.searchParams.get("wf") || "").trim();
+  if (!profParam && !wfParam) return BASE_HTML;
 
   const lang = reqUrl.searchParams.get("lang") === "pt" ? "pt" : "en";
   const lower = profParam.toLowerCase();
@@ -241,20 +242,30 @@ function renderDynamicHtml(reqUrl) {
   const roleName = match
     ? match.name[lang]
     : profParam.replace(/[<>]/g, "").slice(0, 48);
-  if (!roleName) return BASE_HTML;
+
+  const wfList = match && WORKFLOW_LIBRARY[match.id]?.[lang] ? WORKFLOW_LIBRARY[match.id][lang] : [];
+  const wfMatch = wfParam ? wfList.find((w) => w.id === wfParam) : null;
+
+  if (!roleName && !wfMatch) return BASE_HTML;
 
   const subtitle = match ? match.subtitle[lang] : "";
-  const wfCount = match && WORKFLOW_LIBRARY[match.id]?.[lang]?.length
-    ? WORKFLOW_LIBRARY[match.id][lang].length
-    : 8;
+  const wfCount = wfList.length || 8;
 
-  const title = lang === "pt"
-    ? `Gemini × Google Workspace para ${roleName} — Guia Interativo`
-    : `Gemini × Google Workspace for ${roleName} — Executive Playbook`;
-  const desc = lang === "pt"
-    ? `${wfCount} prompts prontos do Gemini para ${roleName}${subtitle ? ` (${subtitle})` : ""} integrando Gmail, Google Agenda e Google Drive.`
-    : `${wfCount} ready-to-use Gemini prompts for ${roleName}${subtitle ? ` (${subtitle})` : ""} connecting Gmail, Google Calendar, and Google Drive.`;
-  const canonicalUrl = `https://automation-ai-guide.cloud.run/?profession=${encodeURIComponent(match ? match.id : roleName)}${lang === "pt" ? "&lang=pt" : ""}`;
+  const title = wfMatch
+    ? `${wfMatch.title} — Gemini × Workspace (${roleName || "Playbook"})`
+    : lang === "pt"
+      ? `Gemini × Google Workspace para ${roleName} — Guia Interativo`
+      : `Gemini × Google Workspace for ${roleName} — Executive Playbook`;
+  const desc = wfMatch
+    ? `${wfMatch.summary} (${lang === "pt" ? "Economize" : "Save"} ~${wfMatch.timeSaved})`
+    : lang === "pt"
+      ? `${wfCount} prompts prontos do Gemini para ${roleName}${subtitle ? ` (${subtitle})` : ""} integrando Gmail, Google Agenda e Google Drive.`
+      : `${wfCount} ready-to-use Gemini prompts for ${roleName}${subtitle ? ` (${subtitle})` : ""} connecting Gmail, Google Calendar, and Google Drive.`;
+  const qs = new URLSearchParams();
+  if (match || roleName) qs.set("profession", match ? match.id : roleName);
+  if (wfMatch) qs.set("wf", wfMatch.id);
+  if (lang === "pt") qs.set("lang", "pt");
+  const canonicalUrl = `https://automation-ai-guide.cloud.run/?${qs.toString()}`;
 
   return BASE_HTML
     .replace(/<title>[^<]*<\/title>/, `<title>${escapeAttr(title)}</title>`)

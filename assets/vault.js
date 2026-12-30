@@ -718,12 +718,20 @@ const ADVISORY_CONFIG = {
   name: 'Kaio Andrade',
   website: 'https://kaioandrade.com',
   whatsapp: '61426652622',
+  // Paste your personal Impact Advocate Google Workspace referral link here once copied from https://googleworkspacereferral.advocate.impact.com/
+  workspaceReferralUrl: 'https://workspace.google.com/pricing.html',
 };
 
 function syncAdvisorySection() {
   const isPt = window.__appBridge?.state?.lang === 'pt';
   const role = window.__appBridge?.getProfessionDisplayName() || '';
   const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+
+  const refLink = document.getElementById('paid-modal-referral-link');
+  if (refLink && ADVISORY_CONFIG.workspaceReferralUrl) {
+    refLink.href = ADVISORY_CONFIG.workspaceReferralUrl;
+  }
+  set('paid-modal-referral-label', isPt ? 'Conhecer Planos Google Workspace' : 'Explore Google Workspace Plans');
 
   const byline = document.getElementById('advisory-footer-byline');
   if (byline) {
@@ -2947,6 +2955,7 @@ async function loadOwnerStats() {
 
     const searchVal = document.getElementById('owner-users-search')?.value || '';
     renderOwnerUsersList(searchVal);
+    renderOwnerSparkline(users);
 
     if (updEl) {
       const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -2958,6 +2967,100 @@ async function loadOwnerStats() {
       errEl.classList.remove('hidden');
     }
   }
+}
+
+function renderOwnerSparkline(users) {
+  const svgWrap = document.getElementById('owner-sparkline-svg');
+  const sumEl = document.getElementById('owner-sparkline-summary');
+  if (!svgWrap) return;
+
+  const days = 14;
+  const now = new Date();
+  const buckets = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    buckets.push({ key, label: `${d.getMonth() + 1}/${d.getDate()}`, active: 0, joined: 0 });
+  }
+  const map = new Map(buckets.map((b) => [b.key, b]));
+  (users || []).forEach((u) => {
+    if (u.lastSeenMs) {
+      const k = new Date(u.lastSeenMs).toISOString().slice(0, 10);
+      if (map.has(k)) map.get(k).active += 1;
+    }
+    if (u.firstSeenMs) {
+      const k = new Date(u.firstSeenMs).toISOString().slice(0, 10);
+      if (map.has(k)) map.get(k).joined += 1;
+    }
+  });
+
+  const totalActive14 = buckets.reduce((s, b) => s + b.active, 0);
+  const totalJoined14 = buckets.reduce((s, b) => s + b.joined, 0);
+  if (sumEl) {
+    sumEl.textContent = `${totalActive14} active · ${totalJoined14} new (14d)`;
+  }
+
+  const maxVal = Math.max(1, ...buckets.map((b) => b.active));
+  const w = 560;
+  const h = 72;
+  const padX = 12;
+  const padY = 10;
+  const stepX = (w - padX * 2) / Math.max(1, days - 1);
+
+  const pts = buckets.map((b, idx) => {
+    const x = padX + idx * stepX;
+    const y = h - padY - (b.active / maxVal) * (h - padY * 2);
+    return { x, y, ...b };
+  });
+
+  const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+  const areaD = `${lineD} L${pts[pts.length - 1].x.toFixed(1)},${(h - padY).toFixed(1)} L${pts[0].x.toFixed(1)},${(h - padY).toFixed(1)} Z`;
+
+  svgWrap.innerHTML = `
+    <svg viewBox="0 0 ${w} ${h + 14}" class="w-full h-full overflow-visible" role="img" aria-label="14-day registered activity trend">
+      <defs>
+        <linearGradient id="ownerGoldGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#D8B77C" stop-opacity="0.38" />
+          <stop offset="100%" stop-color="#D8B77C" stop-opacity="0.02" />
+        </linearGradient>
+      </defs>
+      <path d="${areaD}" fill="url(#ownerGoldGrad)" />
+      <path d="${lineD}" fill="none" stroke="#E5C794" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+      ${pts.map((p, idx) => `
+        <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.active > 0 ? 3.2 : 1.8}" fill="${p.active > 0 ? '#F4DFB4' : '#64748b'}">
+          <title>${p.label}: ${p.active} active, ${p.joined} new</title>
+        </circle>
+        ${idx === 0 || idx === 6 || idx === 13 ? `<text x="${p.x.toFixed(1)}" y="${h + 10}" text-anchor="${idx === 0 ? 'start' : idx === 13 ? 'end' : 'middle'}" font-size="9" fill="#94a3b8">${p.label}</text>` : ''}
+      `).join('')}
+    </svg>
+  `;
+}
+
+function exportOwnerUsersCsv() {
+  if (!isOwnerUser(currentUser)) return;
+  const csvEsc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const headers = ['Name', 'Email', 'Profession', 'Google Plan', 'Saved Prompts', 'Language', 'First Seen', 'Last Seen'];
+  const rows = (cachedDirectoryUsers || []).map((u) => [
+    u.displayName || '',
+    u.email || '',
+    u.professionId || '',
+    u.googlePlan || 'free',
+    Number(u.promptCount || 0),
+    u.lang || 'en',
+    u.firstSeenMs ? new Date(u.firstSeenMs).toISOString() : '',
+    u.lastSeenMs ? new Date(u.lastSeenMs).toISOString() : '',
+  ]);
+  const csv = [headers.map(csvEsc).join(','), ...rows.map((r) => r.map(csvEsc).join(','))].join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gemini-workspace-users-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.__appBridge?.showToast?.('Users CSV exported!');
 }
 
 function openOwnerStatsModal() {
@@ -2985,6 +3088,7 @@ function wireOwnerConsole() {
   document.getElementById('close-owner-modal-btn')?.addEventListener('click', closeOwnerStatsModal);
   document.getElementById('close-owner-modal-back-btn')?.addEventListener('click', closeOwnerStatsModal);
   document.getElementById('owner-refresh-btn')?.addEventListener('click', loadOwnerStats);
+  document.getElementById('owner-export-csv-btn')?.addEventListener('click', exportOwnerUsersCsv);
   document.getElementById('owner-stats-modal')?.addEventListener('click', (e) => {
     if (e.target.id === 'owner-stats-modal') closeOwnerStatsModal();
   });
