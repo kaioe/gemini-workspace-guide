@@ -14,3 +14,6 @@ coverage/
 *.d.ts
 *.tsbuildinfo
 README.md
+
+# Marketing ad video archive (landing page serves lightweight copies from assets/)
+ad-videos/
