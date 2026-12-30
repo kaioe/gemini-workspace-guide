@@ -718,8 +718,7 @@ const ADVISORY_CONFIG = {
   name: 'Kaio Andrade',
   website: 'https://kaioandrade.com',
   whatsapp: '61426652622',
-  // Paste your personal Impact Advocate Google Workspace referral link here once copied from https://googleworkspacereferral.advocate.impact.com/
-  workspaceReferralUrl: 'https://workspace.google.com/pricing.html',
+  workspaceReferralUrl: 'https://sharegoogleworkspace.advocate.impact.com/mzbaX0PT',
 };
 
 function syncAdvisorySection() {
