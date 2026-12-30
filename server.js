@@ -284,7 +284,14 @@ function resolvePublicFile(urlPath) {
     return null;
   }
 
-  if (decoded === "/" || decoded === "/index.html") {
+  if (
+    decoded === "/" ||
+    decoded === "/index.html" ||
+    decoded === "/privacy" ||
+    decoded === "/privacy-policy" ||
+    decoded === "/terms" ||
+    decoded === "/terms-of-use"
+  ) {
     return INDEX_PATH;
   }
 

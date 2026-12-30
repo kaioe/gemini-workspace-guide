@@ -2510,6 +2510,7 @@ function wirePolishInteractions() {
     'context-modal',
     'promo-video-modal',
     'owner-stats-modal',
+    'legal-modal',
     'feedback-modal',
     'share-modal',
     'simulator-modal',

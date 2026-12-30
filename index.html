@@ -386,7 +386,11 @@
         <span class="w-3.5 h-px bg-indigo-300/60 hidden sm:inline-block"></span>
         <span id="advisory-footer-byline">Curated by <strong class="text-slate-200 font-medium">Kaio Andrade</strong> · AI &amp; Automation Advisory</span>
       </div>
-      <div class="flex items-center gap-3.5">
+      <div class="flex flex-wrap items-center justify-center gap-3.5">
+        <a href="/privacy" data-open-legal="privacy" class="hover:text-white transition" data-i18n="legalPrivacyLink">Privacy Policy</a>
+        <span class="text-slate-600">·</span>
+        <a href="/terms" data-open-legal="terms" class="hover:text-white transition" data-i18n="legalTermsLink">Terms of Use</a>
+        <span class="text-slate-600">·</span>
         <a id="advisory-footer-site" href="https://kaioandrade.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-indigo-300 hover:text-indigo-200 transition">
           <span>kaioandrade.com</span>
           <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
@@ -551,6 +555,13 @@
 
       <!-- AI Live Research Banner (Custom Professions) -->
       <div id="ai-research-banner" class="hidden"></div>
+
+      <!-- Subtle Legal Footer Strip -->
+      <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+        <a href="/privacy" data-open-legal="privacy" class="hover:text-white transition" data-i18n="legalPrivacyLink">Privacy Policy</a>
+        <span class="text-slate-600">·</span>
+        <a href="/terms" data-open-legal="terms" class="hover:text-white transition" data-i18n="legalTermsLink">Terms of Use</a>
+      </div>
     </section>
 
     <!-- TAB 2: SETUP WIZARD -->
@@ -1190,6 +1201,22 @@
     </div>
   </div>
 
+  <!-- PRIVACY POLICY & TERMS OF USE MODAL -->
+  <div id="legal-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-2.5 sm:p-4">
+    <div class="glass-strong w-full max-w-2xl flex flex-col overflow-hidden rounded-2xl shadow-2xl border border-white/15 fade-in" style="max-height: calc(100dvh - 1.5rem);">
+      <div class="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-6 py-3 border-b border-white/10 bg-[#0f1523]">
+        <div class="inline-flex p-0.5 rounded-xl bg-[#090d16] border border-white/10 gap-0.5" role="tablist" aria-label="Legal documents">
+          <button id="legal-tab-privacy" type="button" data-legal-tab="privacy" role="tab" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Privacy Policy</button>
+          <button id="legal-tab-terms" type="button" data-legal-tab="terms" role="tab" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">Terms of Use</button>
+        </div>
+        <button id="close-legal-modal-btn" type="button" class="p-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-200 transition" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="legal-modal-body" class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 text-xs sm:text-[13px] text-slate-300 leading-relaxed"></div>
+    </div>
+  </div>
+
   <!-- GLOBAL PROFILE CONTEXT MODAL -->
   <div id="context-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4">
     <div class="glass-strong w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl border-white/10 fade-in space-y-4">
@@ -1326,6 +1353,8 @@
         trust3Title: 'Opt-In Privacy', trust3Sub: 'You stay in control',
         promoWatchLabel: 'Watch 30s Film',
         promoModalTitle: 'Gemini Workspace — 30s Overview',
+        legalPrivacyLink: 'Privacy Policy',
+        legalTermsLink: 'Terms of Use',
         tabUseCases: 'Use Cases', tabSetup: 'Setup Wizard', tabBuilder: 'Prompt Builder', tabLimits: 'Tips & Limits',
         navCases: 'Cases', navSetup: 'Setup', navBuilder: 'Builder', navLimits: 'Limits',
         preConfiguredFor: 'Pre-Configured for',
@@ -1488,6 +1517,8 @@
         trust3Title: 'Privacidade Ativa', trust3Sub: 'Você no controle',
         promoWatchLabel: 'Assistir Vídeo (30s)',
         promoModalTitle: 'Gemini Workspace — Prévia de 30s',
+        legalPrivacyLink: 'Política de Privacidade',
+        legalTermsLink: 'Termos de Uso',
         tabUseCases: 'Casos de Uso', tabSetup: 'Configuração', tabBuilder: 'Criador', tabLimits: 'Dicas e Limites',
         navCases: 'Casos', navSetup: 'Config.', navBuilder: 'Criador', navLimits: 'Limites',
         preConfiguredFor: 'Pré-configurado para',
@@ -4239,12 +4270,168 @@
     }
 
     // =========================================================================
+    // PRIVACY POLICY & TERMS OF USE MODAL (BILINGUAL EN / PT-BR)
+    // =========================================================================
+    let activeLegalTab = 'privacy';
+
+    function renderLegalContent(tab) {
+      activeLegalTab = tab === 'terms' ? 'terms' : 'privacy';
+      const isPt = state.lang === 'pt';
+      const tabPriv = document.getElementById('legal-tab-privacy');
+      const tabTerms = document.getElementById('legal-tab-terms');
+      if (tabPriv) {
+        tabPriv.textContent = isPt ? 'Política de Privacidade' : 'Privacy Policy';
+        tabPriv.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${activeLegalTab === 'privacy' ? 'gemini-gradient text-white' : 'text-slate-400 hover:text-slate-200'}`;
+        tabPriv.setAttribute('aria-selected', String(activeLegalTab === 'privacy'));
+      }
+      if (tabTerms) {
+        tabTerms.textContent = isPt ? 'Termos de Uso' : 'Terms of Use';
+        tabTerms.className = `px-3 py-1.5 rounded-lg text-xs font-semibold transition ${activeLegalTab === 'terms' ? 'gemini-gradient text-white' : 'text-slate-400 hover:text-slate-200'}`;
+        tabTerms.setAttribute('aria-selected', String(activeLegalTab === 'terms'));
+      }
+
+      const body = document.getElementById('legal-modal-body');
+      if (!body) return;
+
+      if (activeLegalTab === 'privacy') {
+        body.innerHTML = isPt ? `
+          <div>
+            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-white">Política de Privacidade</h3>
+            <p class="text-[11px] text-slate-400 mt-1">Última atualização: 30 de dezembro de 2026 · Operado por Kaio Andrade (kaioandrade.com, Austrália)</p>
+          </div>
+          <p>O <strong>Gemini × Google Workspace — Executive Playbook</strong> respeita sua privacidade e coleta apenas o mínimo necessário para oferecer sincronização em nuvem opcional e métricas agregadas de uso.</p>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">1. Visitantes sem login (Local)</h4>
+            <p>Suas preferências (idioma, tema, profissão, variáveis personalizadas, prompts recentes e <em>Meu Contexto</em>) ficam salvas <strong>apenas no seu navegador (localStorage)</strong>. Enviamos apenas pings anônimos sem dados pessoais (ID aleatório de sessão, página/profissão, idioma e tema) para contabilizar visitantes online.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">2. Usuários com Login Google (Opcional)</h4>
+            <p>Ao entrar com sua Conta Google via Firebase Authentication, armazenamos seu nome, e-mail verificado, foto de perfil, prompts salvos, preferências do app e datas de acesso no <strong>Google Cloud Firestore</strong> exclusivamente para sincronizar sua coleção entre dispositivos e exibir estatísticas agregadas ao administrador.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">3. Chave de API do Gemini (BYOK)</h4>
+            <p>Se você optar por inserir sua própria chave do Google AI Studio para pesquisa ao vivo de profissões, ela é guardada <strong>somente no localStorage do seu navegador</strong> e enviada diretamente à API oficial do Google — nunca ao nosso servidor ou banco de dados.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">4. Serviços de Terceiros e Seus Direitos</h4>
+            <p>Utilizamos Google Cloud Run (hospedagem), Firebase Auth &amp; Firestore (login e sincronização) e links de indicação do Google Workspace Referral Program. Você pode limpar dados locais a qualquer momento, excluir seus prompts no app ou solicitar a remoção completa da sua conta pelo site <a href="https://kaioandrade.com" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline">kaioandrade.com</a>.</p>
+          </div>
+        ` : `
+          <div>
+            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-white">Privacy Policy</h3>
+            <p class="text-[11px] text-slate-400 mt-1">Last updated: December 30, 2026 · Operated by Kaio Andrade (kaioandrade.com, Australia)</p>
+          </div>
+          <p><strong>Gemini × Google Workspace — Executive Playbook</strong> respects your privacy and collects only the minimum information required to provide optional cloud sync and aggregate traffic insights.</p>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">1. Guest Visitors (No Login Required)</h4>
+            <p>Your preferences (language, theme, profession, custom variables, recently used prompts, and <em>My Context</em>) are stored <strong>locally in your browser (localStorage)</strong>. We send only anonymous, PII-free session pings (random session ID, active role/page, language, and theme) to count live visitors.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">2. Signed-In Users (Optional Google Sign-In)</h4>
+            <p>If you sign in with Google via Firebase Authentication, we store your display name, verified email address, profile photo URL, saved prompts, app preferences, and basic activity timestamps in <strong>Google Cloud Firestore</strong> solely to sync your personal collection across devices and provide aggregate owner analytics.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">3. Optional Gemini API Key (BYOK)</h4>
+            <p>If you optionally enter a Google AI Studio API key for live custom-profession research, it is stored <strong>exclusively in your browser's localStorage</strong> and sent directly from your browser to Google's official API—never to our server or database.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">4. Third-Party Services &amp; Your Rights</h4>
+            <p>This app runs on Google Cloud Run and uses Firebase Authentication, Cloud Firestore, and Google Workspace Referral links. You can clear browser storage anytime, delete prompts in-app, or request full deletion of your Firestore account records via <a href="https://kaioandrade.com" target="_blank" rel="noopener noreferrer" class="text-indigo-300 underline">kaioandrade.com</a>.</p>
+          </div>
+        `;
+      } else {
+        body.innerHTML = isPt ? `
+          <div>
+            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-white">Termos de Uso</h3>
+            <p class="text-[11px] text-slate-400 mt-1">Última atualização: 30 de dezembro de 2026 · Kaio Andrade (kaioandrade.com)</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">1. Guia Independente (Sem Vínculo Oficial com o Google)</h4>
+            <p>Este aplicativo é um guia educacional e de produtividade independente criado por Kaio Andrade. Ele não é afiliado, patrocinado ou endossado oficialmente pela Google LLC. Google, Gemini, Gmail, Google Agenda, Google Drive e Google Workspace são marcas registradas da Google LLC.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">2. Uso Gratuito e Planos Pagos do Google</h4>
+            <p>Este guia é 100% gratuito. Alguns fluxos (como Ações Agendadas / Piloto Automático no Gemini) exigem um plano pago contratado diretamente junto ao Google (Google AI Pro ou Google Workspace qualificado).</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">3. Divulgação de Indicação (Referral)</h4>
+            <p>Links para conhecer planos do Google Workspace utilizam o Programa de Indicação do Google Workspace, podendo gerar comissão ao criador sem nenhum custo adicional para você.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">4. Isenção de Responsabilidade sobre IA</h4>
+            <p>Todos os prompts, exemplos e resultados gerados por IA (incluindo áreas jurídicas, médicas, contábeis ou agrícolas) têm finalidade apenas informativa e de produtividade. Sempre revise as saídas da IA antes de tomar decisões profissionais.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">5. Uso Aceitável e Foro</h4>
+            <p>É proibido abusar do serviço, realizar raspagem automatizada ou tentar acesso não autorizado. O serviço é fornecido "no estado em que se encontra", regido pelas leis da Austrália.</p>
+          </div>
+        ` : `
+          <div>
+            <h3 class="font-editorial text-2xl sm:text-3xl font-semibold text-white">Terms of Use</h3>
+            <p class="text-[11px] text-slate-400 mt-1">Last updated: December 30, 2026 · Kaio Andrade (kaioandrade.com)</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">1. Independent Guide (No Official Google Affiliation)</h4>
+            <p>This web application is an independent educational and productivity playbook created by Kaio Andrade. It is not affiliated with, endorsed by, or officially sponsored by Google LLC. Google, Gemini, Gmail, Google Calendar, Google Drive, and Google Workspace are trademarks of Google LLC.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">2. Free Playbook &amp; Paid Google Plans</h4>
+            <p>This playbook is 100% free to use. Certain workflows (such as Gemini Scheduled Actions / Auto-Pilot) require a paid subscription purchased directly from Google (Google AI Pro or a qualifying Google Workspace plan).</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">3. Referral Disclosure</h4>
+            <p>Links to explore Google Workspace plans participate in the Google Workspace Referral Program and may earn the creator a referral reward at no extra cost to you.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">4. AI Output &amp; Professional Disclaimer</h4>
+            <p>All prompts, templates, and AI-generated outputs (including legal, healthcare, financial, or agricultural workflows) are provided for productivity assistance only and do not constitute legal, medical, financial, or agronomic advice. Always review AI outputs before acting on them.</p>
+          </div>
+          <div class="space-y-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-amber-300">5. Acceptable Use &amp; Governing Law</h4>
+            <p>You agree not to abuse, scrape, or attempt unauthorized access to the service. The service is provided "as is" without warranties of any kind and is governed by the laws of Australia.</p>
+          </div>
+        `;
+      }
+    }
+
+    function openLegalModal(tab) {
+      renderLegalContent(tab);
+      document.getElementById('legal-modal')?.classList.remove('hidden');
+    }
+
+    function closeLegalModal() {
+      document.getElementById('legal-modal')?.classList.add('hidden');
+      if (/^\/(privacy|privacy-policy|terms|terms-of-use)$/.test(window.location.pathname)) {
+        try { window.history.replaceState({}, '', '/' + window.location.search); } catch {}
+      }
+    }
+
+    // =========================================================================
     // INIT
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
       applyLanguage();
       applyTheme();
+
+      document.querySelectorAll('[data-open-legal]').forEach(el => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          openLegalModal(el.dataset.openLegal);
+        });
+      });
+      document.querySelectorAll('[data-legal-tab]').forEach(btn => {
+        btn.addEventListener('click', () => renderLegalContent(btn.dataset.legalTab));
+      });
+      document.getElementById('close-legal-modal-btn')?.addEventListener('click', closeLegalModal);
+      document.getElementById('legal-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'legal-modal') closeLegalModal();
+      });
+      if (/^\/(privacy|privacy-policy)$/.test(window.location.pathname)) {
+        openLegalModal('privacy');
+      } else if (/^\/(terms|terms-of-use)$/.test(window.location.pathname)) {
+        openLegalModal('terms');
+      }
 
       document.getElementById('open-promo-video-btn')?.addEventListener('click', openPromoVideoModal);
       document.getElementById('close-promo-video-btn')?.addEventListener('click', closePromoVideoModal);
@@ -4460,6 +4647,6 @@
   </script>
 
   <!-- MODULAR FIREBASE AUTH, CLOUD VAULT, PROFILE SYNC & SHAREABLE STACKS -->
-  <script type="module" src="assets/vault.js?v=15"></script>
+  <script type="module" src="assets/vault.js?v=16"></script>
 </body>
 </html>
