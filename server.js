@@ -1,4 +1,6 @@
 const http = require("http");
+const https = require("https");
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
@@ -9,6 +11,194 @@ const ROOT = __dirname;
 const ASSETS_DIR = path.join(ROOT, "assets");
 const INDEX_PATH = path.join(ROOT, "index.html");
 const BASE_HTML = fs.readFileSync(INDEX_PATH, "utf8");
+
+const OWNER_EMAIL = "kaioed@gmail.com";
+let FIREBASE_API_KEY = "";
+try {
+  const fbCfg = JSON.parse(fs.readFileSync(path.join(ROOT, "firebase-applet-config.json"), "utf8"));
+  FIREBASE_API_KEY = String(fbCfg.apiKey || "");
+} catch {}
+
+// In-memory live visitor telemetry (no PII, bounded size, pruned after 2.5 min)
+const ONLINE_TTL_MS = 150000;
+const MAX_SESSIONS = 2000;
+const liveSessions = new Map();
+const ownerTokenCache = new Map(); // sha256(token) -> expiresAtMs
+const metrics24h = {
+  windowStart: Date.now(),
+  serverStartedAt: new Date().toISOString(),
+  uniqueSids: new Set(),
+  pageviews: 0,
+  videoPlays: 0,
+  professionHits: new Map(),
+};
+
+function resetMetricsIfExpired(now) {
+  if (now - metrics24h.windowStart > 86400000) {
+    metrics24h.windowStart = now;
+    metrics24h.uniqueSids.clear();
+    metrics24h.pageviews = 0;
+    metrics24h.videoPlays = 0;
+    metrics24h.professionHits.clear();
+  }
+}
+
+function pruneLiveSessions(now) {
+  for (const [sid, info] of liveSessions.entries()) {
+    if (now - info.lastSeenMs > ONLINE_TTL_MS) {
+      liveSessions.delete(sid);
+    }
+  }
+}
+
+function recordPing(payload) {
+  const now = Date.now();
+  resetMetricsIfExpired(now);
+  pruneLiveSessions(now);
+
+  const rawSid = String(payload.sid || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+  if (rawSid.length < 6) return;
+
+  const role = String(payload.role || "landing").replace(/[^a-zA-Z0-9 _-]/g, "").slice(0, 48) || "landing";
+  const lang = payload.lang === "pt" ? "pt" : "en";
+  const theme = payload.theme === "light" ? "light" : "dark";
+  const plan = ["free", "ai_pro", "workspace"].includes(payload.plan) ? payload.plan : "free";
+  const signedIn = Boolean(payload.signedIn);
+  const event = String(payload.event || "heartbeat");
+
+  if (!liveSessions.has(rawSid) && liveSessions.size >= MAX_SESSIONS) {
+    const oldestKey = liveSessions.keys().next().value;
+    if (oldestKey) liveSessions.delete(oldestKey);
+  }
+  const existing = liveSessions.get(rawSid);
+  liveSessions.set(rawSid, {
+    role,
+    lang,
+    theme,
+    plan,
+    signedIn,
+    firstSeenMs: existing ? existing.firstSeenMs : now,
+    lastSeenMs: now,
+  });
+
+  if (metrics24h.uniqueSids.size < 20000) metrics24h.uniqueSids.add(rawSid);
+  if (event === "pageview" || !existing) {
+    metrics24h.pageviews += 1;
+  }
+  if (event === "video_play") {
+    metrics24h.videoPlays += 1;
+  }
+  if (event === "profession" || (!existing && role !== "landing")) {
+    metrics24h.professionHits.set(role, (metrics24h.professionHits.get(role) || 0) + 1);
+  }
+}
+
+function buildLiveStatsSnapshot() {
+  const now = Date.now();
+  resetMetricsIfExpired(now);
+  pruneLiveSessions(now);
+
+  let onlineSignedIn = 0;
+  let onlineGuests = 0;
+  const langSplit = { en: 0, pt: 0 };
+  const themeSplit = { dark: 0, light: 0 };
+  const planSplit = { free: 0, ai_pro: 0, workspace: 0 };
+  const activeSessions = [];
+
+  for (const info of liveSessions.values()) {
+    if (info.signedIn) onlineSignedIn += 1;
+    else onlineGuests += 1;
+    langSplit[info.lang] = (langSplit[info.lang] || 0) + 1;
+    themeSplit[info.theme] = (themeSplit[info.theme] || 0) + 1;
+    planSplit[info.plan] = (planSplit[info.plan] || 0) + 1;
+    activeSessions.push({
+      role: info.role,
+      lang: info.lang,
+      theme: info.theme,
+      plan: info.plan,
+      signedIn: info.signedIn,
+      idleSec: Math.max(0, Math.round((now - info.lastSeenMs) / 1000)),
+    });
+  }
+  activeSessions.sort((a, b) => a.idleSec - b.idleSec);
+
+  const topProfessions = [...metrics24h.professionHits.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8);
+
+  return {
+    onlineTotal: liveSessions.size,
+    onlineSignedIn,
+    onlineGuests,
+    activeSessions: activeSessions.slice(0, 25),
+    unique24h: metrics24h.uniqueSids.size,
+    pageviews24h: metrics24h.pageviews,
+    videoPlays24h: metrics24h.videoPlays,
+    topProfessions,
+    langSplit,
+    themeSplit,
+    planSplit,
+    serverStartedAt: metrics24h.serverStartedAt,
+  };
+}
+
+function verifyOwnerToken(idToken) {
+  return new Promise((resolve) => {
+    if (!idToken || typeof idToken !== "string" || idToken.length > 4096 || !FIREBASE_API_KEY) {
+      resolve(false);
+      return;
+    }
+    const tokenHash = crypto.createHash("sha256").update(idToken).digest("hex");
+    const cachedExp = ownerTokenCache.get(tokenHash);
+    const now = Date.now();
+    if (cachedExp && cachedExp > now) {
+      resolve(true);
+      return;
+    }
+
+    const body = JSON.stringify({ idToken });
+    const req = https.request(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_API_KEY)}`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": Buffer.byteLength(body),
+        },
+        timeout: 6000,
+      },
+      (res) => {
+        let data = "";
+        res.on("data", (chunk) => {
+          data += chunk;
+          if (data.length > 65536) req.destroy();
+        });
+        res.on("end", () => {
+          try {
+            const parsed = JSON.parse(data);
+            const user = parsed && Array.isArray(parsed.users) ? parsed.users[0] : null;
+            const ok = Boolean(
+              user &&
+              String(user.email || "").toLowerCase() === OWNER_EMAIL &&
+              user.emailVerified === true
+            );
+            if (ok) {
+              if (ownerTokenCache.size > 50) ownerTokenCache.clear();
+              ownerTokenCache.set(tokenHash, now + 300000);
+            }
+            resolve(ok);
+          } catch {
+            resolve(false);
+          }
+        });
+      }
+    );
+    req.on("error", () => resolve(false));
+    req.on("timeout", () => { req.destroy(); resolve(false); });
+    req.write(body);
+    req.end();
+  });
+}
 
 const MIME_TYPES = {
   ".html": "text/html; charset=utf-8",
@@ -110,13 +300,71 @@ function resolvePublicFile(urlPath) {
 }
 
 const server = http.createServer((req, res) => {
+  const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
+
+  // Anonymous live presence & engagement heartbeat (no PII)
+  if (reqUrl.pathname === "/api/ping") {
+    if (req.method !== "POST") {
+      res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Method Not Allowed");
+      return;
+    }
+    let body = "";
+    let tooLarge = false;
+    req.on("data", (chunk) => {
+      body += chunk;
+      if (body.length > 2048) {
+        tooLarge = true;
+        req.destroy();
+      }
+    });
+    req.on("end", () => {
+      if (tooLarge) return;
+      try {
+        const parsed = JSON.parse(body || "{}");
+        if (parsed && typeof parsed === "object") recordPing(parsed);
+      } catch {}
+      res.writeHead(204, { "Cache-Control": "no-store" });
+      res.end();
+    });
+    return;
+  }
+
+  // Owner-exclusive live telemetry endpoint (cryptographically verified Firebase ID token)
+  if (reqUrl.pathname === "/api/owner/stats") {
+    if (req.method !== "GET") {
+      res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Method Not Allowed");
+      return;
+    }
+    const authHeader = String(req.headers.authorization || "");
+    const idToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    verifyOwnerToken(idToken).then((isOwnerOk) => {
+      if (!isOwnerOk) {
+        res.writeHead(403, {
+          "Content-Type": "application/json; charset=utf-8",
+          "Cache-Control": "no-store",
+        });
+        res.end(JSON.stringify({ error: "Forbidden" }));
+        return;
+      }
+      const snapshot = buildLiveStatsSnapshot();
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      });
+      res.end(JSON.stringify(snapshot));
+    });
+    return;
+  }
+
   if (req.method !== "GET" && req.method !== "HEAD") {
     res.writeHead(405, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Method Not Allowed");
     return;
   }
 
-  const reqUrl = new URL(req.url || "/", `http://${req.headers.host || "localhost"}`);
   const filePath = resolvePublicFile(reqUrl.pathname);
 
   if (!filePath) {

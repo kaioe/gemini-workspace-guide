@@ -266,7 +266,7 @@ html.light .chip-drive { background: #EDF6F1; color: #1E6A52; border-color: #C2D
 
 /* Clean Print Cheat-Sheet */
 @media print {
-  header, nav, #mobile-nav, #workflow-search-input, #toggle-expand-all-btn, #plan-filter-chip, #active-context-chip, #ai-research-banner, #open-promo-video-btn, #promo-video-modal, #share-modal, #stack-modal, #simulator-modal, #feedback-modal, #auth-modal, #shared-stack-modal, #paid-plan-modal, #ai-key-modal, #context-modal, #toast, .hero-glow, button[data-copy-wf], button[data-sim-wf], button[data-launch-wf], button[data-bookmark-wf] { display: none !important; }
+  header, nav, #mobile-nav, #workflow-search-input, #toggle-expand-all-btn, #plan-filter-chip, #active-context-chip, #ai-research-banner, #open-promo-video-btn, #promo-video-modal, #onboarding-owner-btn, #owner-stats-modal, #share-modal, #stack-modal, #simulator-modal, #feedback-modal, #auth-modal, #shared-stack-modal, #paid-plan-modal, #ai-key-modal, #context-modal, #toast, .hero-glow, button[data-copy-wf], button[data-sim-wf], button[data-launch-wf], button[data-bookmark-wf] { display: none !important; }
   body { background: #ffffff !important; color: #000000 !important; }
   body::before { display: none !important; }
   .glass { background: #ffffff !important; border: 1px solid #d1d5db !important; box-shadow: none !important; break-inside: avoid; }

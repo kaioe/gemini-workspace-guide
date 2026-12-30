@@ -14,6 +14,7 @@ import {
   where,
   onSnapshot,
   getDoc,
+  getDocs,
   setDoc,
   addDoc,
   updateDoc,
@@ -1793,6 +1794,8 @@ async function initFirebase() {
       creatingNewInStack = false;
       autoOpenedPinnedCollection = false;
       updateAuthButtons();
+      syncOwnerConsoleUi();
+      sendTelemetryPing('auth_change');
       renderBuilderSavedList();
 
       const bridge = window.__appBridge;
@@ -1800,6 +1803,7 @@ async function initFirebase() {
 
       if (!user) {
         syncedGuestStackForUid = null;
+        closeOwnerStatsModal();
         if (bridge?.state?.professionId === myColId) {
           bridge.state.professionId = null;
           bridge.saveState?.();
@@ -1812,6 +1816,7 @@ async function initFirebase() {
       }
 
       loadCloudPreferences(user);
+      setTimeout(() => syncUserDirectory(user), 1400);
 
       const pendingLocalStack = { ...(window.__appBridge?.state?.savedStack || {}) };
       const q = query(
@@ -2439,6 +2444,7 @@ function wirePolishInteractions() {
     'ai-key-modal',
     'context-modal',
     'promo-video-modal',
+    'owner-stats-modal',
     'feedback-modal',
     'share-modal',
     'simulator-modal',
@@ -2467,6 +2473,9 @@ function wirePolishInteractions() {
         if (el && !el.classList.contains('hidden')) {
           if (id === 'promo-video-modal') {
             document.getElementById('promo-video-player')?.pause();
+          }
+          if (id === 'owner-stats-modal') {
+            closeOwnerStatsModal();
           }
           el.classList.add('hidden');
           closedAny = true;
@@ -2582,6 +2591,7 @@ function wireAiResearchControls() {
 window.__aiResearchApi = {
   getCachedWorkflows: (roleName, lang) => getCachedAiEntry(roleName, lang)?.workflows || null,
   onProfessionSelected: () => {
+    sendTelemetryPing('profession');
     const s = window.__appBridge?.state;
     if (!s) return;
     if (s.isCustom && s.customProfessionName) {
@@ -2618,6 +2628,372 @@ window.__vaultApi = {
   },
 };
 
+// =========================================================================
+// OWNER-ONLY ANALYTICS CONSOLE & LIVE TELEMETRY
+// =========================================================================
+const OWNER_CONSOLE_EMAIL = 'kaioed@gmail.com';
+let ownerRefreshTimer = null;
+let cachedDirectoryUsers = [];
+let telemetryHeartbeatTimer = null;
+
+function isOwnerUser(user) {
+  return Boolean(
+    user &&
+    user.email &&
+    String(user.email).toLowerCase() === OWNER_CONSOLE_EMAIL &&
+    user.emailVerified !== false
+  );
+}
+
+function getTelemetrySid() {
+  try {
+    let sid = sessionStorage.getItem('gemini_ws_sid');
+    if (!sid) {
+      sid = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`);
+      sessionStorage.setItem('gemini_ws_sid', sid);
+    }
+    return sid;
+  } catch {
+    return 'anon-' + Math.random().toString(36).slice(2, 12);
+  }
+}
+
+function sendTelemetryPing(eventName = 'heartbeat') {
+  try {
+    const s = window.__appBridge?.state;
+    const role = s?.professionId
+      ? (s.isCustom && s.customProfessionName ? s.customProfessionName.slice(0, 40) : s.professionId)
+      : 'landing';
+    const payload = {
+      sid: getTelemetrySid(),
+      role,
+      lang: s?.lang === 'pt' ? 'pt' : 'en',
+      theme: s?.theme === 'light' ? 'light' : 'dark',
+      plan: ['free', 'ai_pro', 'workspace'].includes(s?.googlePlan) ? s.googlePlan : 'free',
+      signedIn: Boolean(currentUser),
+      event: eventName,
+    };
+    fetch('/api/ping', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {}
+}
+
+window.__ownerTelemetryPing = sendTelemetryPing;
+
+function initTelemetryHeartbeats() {
+  if (telemetryHeartbeatTimer) return;
+  sendTelemetryPing('pageview');
+  telemetryHeartbeatTimer = setInterval(() => {
+    if (document.visibilityState === 'visible') {
+      sendTelemetryPing('heartbeat');
+    }
+  }, 45000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      sendTelemetryPing('heartbeat');
+    }
+  });
+}
+
+async function syncUserDirectory(user) {
+  if (!db || !user || !user.uid) return;
+  try {
+    const s = window.__appBridge?.state;
+    const ref = doc(db, 'userDirectory', user.uid);
+    const snap = await getDoc(ref);
+    const baseData = {
+      uid: user.uid,
+      displayName: String(user.displayName || '').slice(0, 120),
+      photoURL: String(user.photoURL || '').startsWith('https://') ? String(user.photoURL).slice(0, 2048) : '',
+      professionId: String(s?.professionId || '').slice(0, 100),
+      googlePlan: ['free', 'ai_pro', 'workspace'].includes(s?.googlePlan) ? s.googlePlan : 'free',
+      lang: s?.lang === 'pt' ? 'pt' : 'en',
+      promptCount: Math.min(5000, Math.max(0, Array.isArray(cloudPrompts) ? cloudPrompts.length : 0)),
+      lastSeenAt: serverTimestamp(),
+    };
+    if (user.emailVerified && user.email) {
+      baseData.email = String(user.email).slice(0, 320);
+    }
+    if (!snap.exists()) {
+      await setDoc(ref, { ...baseData, firstSeenAt: serverTimestamp() });
+    } else {
+      await updateDoc(ref, baseData);
+    }
+  } catch (err) {
+    console.warn('[OwnerDirectory] sync skipped:', err?.message || err);
+  }
+}
+
+function syncOwnerConsoleUi() {
+  const show = isOwnerUser(currentUser);
+  const onbBtn = document.getElementById('onboarding-owner-btn');
+  const menuBtn = document.getElementById('menu-owner-btn');
+  if (onbBtn) onbBtn.classList.toggle('hidden', !show);
+  if (menuBtn) menuBtn.classList.toggle('hidden', !show);
+}
+
+function escOwnerHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function formatRelativeTime(ms) {
+  if (!ms) return '—';
+  const diffSec = Math.max(0, Math.round((Date.now() - ms) / 1000));
+  if (diffSec < 60) return `${diffSec}s ago`;
+  if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+  if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+  return `${Math.floor(diffSec / 86400)}d ago`;
+}
+
+function renderOwnerUsersList(queryText = '') {
+  const listEl = document.getElementById('owner-users-list');
+  if (!listEl) return;
+  const q = String(queryText || '').trim().toLowerCase();
+  const filtered = cachedDirectoryUsers.filter((u) => {
+    if (!q) return true;
+    return (
+      String(u.displayName || '').toLowerCase().includes(q) ||
+      String(u.email || '').toLowerCase().includes(q) ||
+      String(u.professionId || '').toLowerCase().includes(q) ||
+      String(u.googlePlan || '').toLowerCase().includes(q)
+    );
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="py-6 text-center text-slate-400">No registered users match this filter.</div>`;
+    return;
+  }
+
+  const planColors = {
+    workspace: 'bg-amber-500/15 text-amber-200 border-amber-400/35',
+    ai_pro: 'bg-indigo-500/15 text-indigo-200 border-indigo-400/35',
+    free: 'bg-slate-800 text-slate-300 border-white/10',
+  };
+
+  listEl.innerHTML = filtered
+    .map((u) => {
+      const plan = u.googlePlan || 'free';
+      const planCls = planColors[plan] || planColors.free;
+      const planLabel = plan === 'workspace' ? 'Workspace' : plan === 'ai_pro' ? 'AI Pro' : 'Free';
+      const avatar = u.photoURL
+        ? `<img src="${escOwnerHtml(u.photoURL)}" alt="" class="w-8 h-8 rounded-full border border-white/15 object-cover shrink-0" referrerpolicy="no-referrer" />`
+        : `<div class="w-8 h-8 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-200 font-semibold flex items-center justify-center shrink-0">${escOwnerHtml((u.displayName || u.email || 'U').charAt(0).toUpperCase())}</div>`;
+      return `
+        <div class="py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            ${avatar}
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-100 truncate">${escOwnerHtml(u.displayName || 'Unnamed User')}</div>
+              <div class="text-[11px] text-slate-400 truncate">${escOwnerHtml(u.email || u.uid)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+            ${u.professionId ? `<span class="px-2 py-0.5 rounded-full text-[10px] bg-white/5 border border-white/10 text-slate-300">${escOwnerHtml(u.professionId)}</span>` : ''}
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${planCls}">${planLabel}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] bg-sky-500/10 border border-sky-400/25 text-sky-200">${Number(u.promptCount || 0)} prompts</span>
+            <span class="text-[10px] text-slate-400 w-14 text-right">${formatRelativeTime(u.lastSeenMs)}</span>
+          </div>
+        </div>
+      `;
+    })
+    .join('');
+}
+
+function renderBarGroup(title, items, total) {
+  const safeTotal = Math.max(1, total);
+  if (!items.length) {
+    return `<div><div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">${escOwnerHtml(title)}</div><div class="text-[11px] text-slate-500">No data yet</div></div>`;
+  }
+  return `
+    <div>
+      <div class="text-[10px] uppercase tracking-wider text-slate-400 mb-1.5">${escOwnerHtml(title)}</div>
+      <div class="space-y-1.5">
+        ${items
+          .map(([label, count]) => {
+            const pct = Math.min(100, Math.round((count / safeTotal) * 100));
+            return `
+              <div class="space-y-0.5">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-slate-200 truncate">${escOwnerHtml(label)}</span>
+                  <span class="text-slate-400 font-medium">${count} (${pct}%)</span>
+                </div>
+                <div class="h-1.5 rounded-full bg-slate-800/90 overflow-hidden">
+                  <div class="h-full rounded-full bg-gradient-to-r from-[#C8A15A] to-[#E5C794]" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          })
+          .join('')}
+      </div>
+    </div>
+  `;
+}
+
+async function loadOwnerStats() {
+  if (!isOwnerUser(currentUser)) return;
+  const errEl = document.getElementById('owner-stats-error');
+  const updEl = document.getElementById('owner-stats-updated');
+  if (errEl) errEl.classList.add('hidden');
+
+  try {
+    const idToken = await currentUser.getIdToken();
+    const [liveRes, dirSnap] = await Promise.all([
+      fetch('/api/owner/stats', {
+        headers: { Authorization: `Bearer ${idToken}` },
+        cache: 'no-store',
+      }),
+      db ? getDocs(collection(db, 'userDirectory')) : Promise.resolve(null),
+    ]);
+
+    if (!liveRes.ok) {
+      throw new Error(`Live telemetry returned HTTP ${liveRes.status}`);
+    }
+    const live = await liveRes.json();
+
+    const users = [];
+    if (dirSnap) {
+      dirSnap.forEach((docSnap) => {
+        const d = docSnap.data() || {};
+        const lastSeenMs = d.lastSeenAt?.toMillis ? d.lastSeenAt.toMillis() : 0;
+        const firstSeenMs = d.firstSeenAt?.toMillis ? d.firstSeenAt.toMillis() : 0;
+        users.push({ id: docSnap.id, ...d, lastSeenMs, firstSeenMs });
+      });
+      users.sort((a, b) => (b.lastSeenMs || 0) - (a.lastSeenMs || 0));
+    }
+    cachedDirectoryUsers = users;
+
+    // KPIs
+    const setText = (id, txt) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    };
+    setText('owner-kpi-online', String(live.onlineTotal ?? 0));
+    setText('owner-kpi-online-sub', `${live.onlineSignedIn ?? 0} signed-in · ${live.onlineGuests ?? 0} guests`);
+    setText('owner-kpi-24h', String(live.unique24h ?? 0));
+    setText('owner-kpi-24h-sub', `${live.pageviews24h ?? 0} views · ${live.videoPlays24h ?? 0} video plays`);
+
+    const weekAgo = Date.now() - 7 * 86400000;
+    const new7d = users.filter((u) => u.firstSeenMs >= weekAgo).length;
+    const totalPrompts = users.reduce((sum, u) => sum + Number(u.promptCount || 0), 0);
+    const avgPrompts = users.length ? (totalPrompts / users.length).toFixed(1) : '0';
+
+    setText('owner-kpi-registered', String(users.length));
+    setText('owner-kpi-registered-sub', `${new7d} new in last 7d`);
+    setText('owner-kpi-prompts', String(totalPrompts));
+    setText('owner-kpi-prompts-sub', `${avgPrompts} avg / registered user`);
+
+    // Live active sessions list
+    const liveListEl = document.getElementById('owner-live-list');
+    if (liveListEl) {
+      const sessions = Array.isArray(live.activeSessions) ? live.activeSessions : [];
+      if (!sessions.length) {
+        liveListEl.innerHTML = `<div class="py-6 text-center text-slate-500">No active sessions right now.</div>`;
+      } else {
+        liveListEl.innerHTML = sessions
+          .map((s) => `
+            <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-white/[0.03] border border-white/5">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full ${s.signedIn ? 'bg-emerald-400' : 'bg-amber-300'} shrink-0"></span>
+                <span class="font-medium text-slate-100 truncate">${escOwnerHtml(s.role)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[9.5px] bg-white/5 text-slate-300">${s.signedIn ? 'User' : 'Guest'}</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[10px] text-slate-400 shrink-0">
+                <span class="uppercase">${escOwnerHtml(s.lang)}</span>
+                <span>·</span>
+                <span>${escOwnerHtml(s.theme)}</span>
+                <span>·</span>
+                <span>${s.idleSec}s</span>
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+    }
+
+    // Audience & Plan Breakdown
+    const bdEl = document.getElementById('owner-breakdowns');
+    if (bdEl) {
+      const planCounts = { free: 0, ai_pro: 0, workspace: 0 };
+      users.forEach((u) => {
+        const p = ['free', 'ai_pro', 'workspace'].includes(u.googlePlan) ? u.googlePlan : 'free';
+        planCounts[p] += 1;
+      });
+      const planItems = [
+        ['Google Workspace', planCounts.workspace],
+        ['Google AI Pro', planCounts.ai_pro],
+        ['Free Plan', planCounts.free],
+      ].filter(([, c]) => c > 0);
+      const langItems = [
+        ['English (EN)', live.langSplit?.en || 0],
+        ['Português (PT-BR)', live.langSplit?.pt || 0],
+      ].filter(([, c]) => c > 0);
+      const topProfs = (live.topProfessions || []).slice(0, 5);
+      const topProfTotal = topProfs.reduce((s, [, c]) => s + c, 0);
+
+      bdEl.innerHTML = [
+        renderBarGroup('Top Professions (24h)', topProfs, topProfTotal),
+        renderBarGroup('Registered Users by Plan', planItems, users.length),
+        renderBarGroup('Live Language Split', langItems, live.onlineTotal || 1),
+      ].join('');
+    }
+
+    const searchVal = document.getElementById('owner-users-search')?.value || '';
+    renderOwnerUsersList(searchVal);
+
+    if (updEl) {
+      const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      updEl.textContent = `Updated at ${nowStr} · Auto-refreshes every 15s · Signed in as ${OWNER_CONSOLE_EMAIL}`;
+    }
+  } catch (err) {
+    if (errEl) {
+      errEl.textContent = `Unable to load owner analytics: ${err?.message || err}`;
+      errEl.classList.remove('hidden');
+    }
+  }
+}
+
+function openOwnerStatsModal() {
+  if (!isOwnerUser(currentUser)) return;
+  document.getElementById('header-menu-dropdown')?.classList.add('hidden');
+  const modal = document.getElementById('owner-stats-modal');
+  if (!modal) return;
+  modal.classList.remove('hidden');
+  loadOwnerStats();
+  if (ownerRefreshTimer) clearInterval(ownerRefreshTimer);
+  ownerRefreshTimer = setInterval(loadOwnerStats, 15000);
+}
+
+function closeOwnerStatsModal() {
+  if (ownerRefreshTimer) {
+    clearInterval(ownerRefreshTimer);
+    ownerRefreshTimer = null;
+  }
+  document.getElementById('owner-stats-modal')?.classList.add('hidden');
+}
+
+function wireOwnerConsole() {
+  document.getElementById('onboarding-owner-btn')?.addEventListener('click', openOwnerStatsModal);
+  document.getElementById('menu-owner-btn')?.addEventListener('click', openOwnerStatsModal);
+  document.getElementById('close-owner-modal-btn')?.addEventListener('click', closeOwnerStatsModal);
+  document.getElementById('owner-refresh-btn')?.addEventListener('click', loadOwnerStats);
+  document.getElementById('owner-stats-modal')?.addEventListener('click', (e) => {
+    if (e.target.id === 'owner-stats-modal') closeOwnerStatsModal();
+  });
+  document.getElementById('owner-users-search')?.addEventListener('input', (e) => {
+    renderOwnerUsersList(e.target.value);
+  });
+  syncOwnerConsoleUi();
+  initTelemetryHeartbeats();
+}
+
 // Register Offline PWA Service Worker
 if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
   window.addEventListener('load', () => {
@@ -2628,10 +3004,12 @@ if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || wi
 if (window.__appBridge) {
   wireUiInteractions();
   wireAiResearchControls();
+  wireOwnerConsole();
 } else {
   window.addEventListener('app-bridge-ready', () => {
     wireUiInteractions();
     wireAiResearchControls();
+    wireOwnerConsole();
   }, { once: true });
 }
 initFontSizeController();
