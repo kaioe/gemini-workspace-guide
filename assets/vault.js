@@ -732,6 +732,17 @@ function syncAdvisorySection() {
   }
   set('paid-modal-referral-label', isPt ? 'Conhecer Planos Google Workspace' : 'Explore Google Workspace Plans');
 
+  const discWa = document.getElementById('paid-modal-discount-wa');
+  if (discWa && ADVISORY_CONFIG.whatsapp) {
+    const discMsg = encodeURIComponent(
+      isPt
+        ? 'Olá Kaio! Quero assinar o Google Workspace pelo Gemini Playbook e gostaria de um cupom de desconto para o 1º ano (Starter / Standard / Plus).'
+        : "Hi Kaio! I'm signing up for Google Workspace via the Gemini Playbook and would love a 1st-year discount code (Starter / Standard / Plus)."
+    );
+    discWa.href = `https://wa.me/${ADVISORY_CONFIG.whatsapp}?text=${discMsg}`;
+  }
+  set('paid-modal-discount-label', isPt ? 'Pedir Cupom de Desconto 1º Ano (WhatsApp)' : 'Request 1st-Year Discount Code (WhatsApp)');
+
   const byline = document.getElementById('advisory-footer-byline');
   if (byline) {
     byline.innerHTML = isPt
