@@ -1524,8 +1524,9 @@ function wireUiInteractions() {
 
     const badgeEl = document.getElementById('paid-modal-badge');
     if (badgeEl) {
+      const googleG = `<svg viewBox="0 0 24 24" class="w-3 h-3 shrink-0" aria-hidden="true"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.08.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28V6.62H1.29a12 12 0 0 0 0 10.76l3.99-3.1z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/></svg>`;
       badgeEl.className = `${isPaid ? 'badge-plan-included' : 'badge-paid-plan'} inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider mb-2`;
-      badgeEl.innerHTML = `<i data-lucide="${isPaid ? 'check-circle-2' : 'crown'}" class="w-3 h-3"></i><span id="paid-modal-eyebrow">${
+      badgeEl.innerHTML = `${isPaid ? '<i data-lucide="check-circle-2" class="w-3 h-3"></i>' : googleG}<span id="paid-modal-eyebrow">${
         isPaid
           ? (isPt ? `Incluído · ${planLabel}` : `Included · ${planLabel}`)
           : (isPt ? 'Plano Pago do Google' : 'Google Paid Plan')
@@ -1564,24 +1565,24 @@ function wireUiInteractions() {
       );
       set('paid-modal-ok-btn', isPt ? 'Fechar' : 'Close');
     } else if (isPt) {
-      set('paid-modal-title', 'Por que este workflow requer plano pago?');
+      set('paid-modal-title', 'Por que isso exige um plano pago do Google?');
       set(
         'paid-modal-body',
         isAtt
           ? 'Este workflow usa Ações Agendadas (Scheduled Actions) do Gemini para rodar automaticamente em horários recorrentes e verificar e-mails com anexos — um recurso exclusivo de planos pagos do Google (Google AI Pro / Ultra ou Google Workspace qualificado).'
           : 'Este workflow usa Ações Agendadas (Scheduled Actions) do Gemini para executar automaticamente em dias e horários recorrentes no seu Gmail, Agenda e Drive — um recurso exclusivo de planos pagos do Google (Google AI Pro / Ultra ou Google Workspace qualificado).'
       );
-      set('paid-modal-tip', 'Dica: mesmo em uma conta gratuita do Google, você ainda pode copiar este prompt e colar manualmente no Gemini sempre que precisar.');
+      set('paid-modal-tip', 'Este guia é 100% gratuito: mesmo em uma conta gratuita do Google, você ainda pode copiar este prompt e colar manualmente no Gemini sempre que precisar.');
       set('paid-modal-ok-btn', 'Entendi');
     } else {
-      set('paid-modal-title', 'Why does this workflow require a paid plan?');
+      set('paid-modal-title', 'Why does this require a paid Google plan?');
       set(
         'paid-modal-body',
         isAtt
           ? 'This workflow relies on Gemini Scheduled Actions to run automatically on a recurring schedule and scan emails with attachments — a capability exclusive to paid Google plans (Google AI Pro / Ultra or qualifying Google Workspace).'
           : 'This workflow relies on Gemini Scheduled Actions to run automatically on recurring days and times across your Gmail, Calendar, and Drive — a capability exclusive to paid Google plans (Google AI Pro / Ultra or qualifying Google Workspace).'
       );
-      set('paid-modal-tip', 'Tip: even on a free Google account, you can still copy this prompt and run it manually in Gemini whenever you need it.');
+      set('paid-modal-tip', 'This playbook is 100% free: even on a free Google account, you can still copy this prompt and run it manually in Gemini whenever you need it.');
       set('paid-modal-ok-btn', 'Got it');
     }
 
