@@ -869,6 +869,29 @@ function applyGooglePlanUi() {
       onbDisc.href = `https://wa.me/${ADVISORY_CONFIG.whatsapp}?text=${msg}`;
     }
   }
+  const onbAdv = document.getElementById('onboarding-advisory-promo-card');
+  if (onbAdv) {
+    onbAdv.classList.toggle('hidden', !isPaid);
+    const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setTxt('onb-adv-eyebrow', isPt ? `Consultoria Privada · ${ADVISORY_CONFIG.name}` : `Private Advisory · ${ADVISORY_CONFIG.name}`);
+    setTxt('onb-adv-title', isPt ? 'Pronto para automatizar além dos prompts?' : 'Ready to automate beyond prompts?');
+    setTxt('onb-adv-desc', isPt
+      ? 'Você já conta com um plano pago do Google—vamos desenhar automações no Workspace, agentes de IA e fluxos sob medida para o seu negócio.'
+      : 'You already have a paid Google AI plan—let’s design custom Workspace automations, AI agents, and team workflows tailored to your business.');
+    setTxt('onb-adv-wa-label', isPt ? 'Falar no WhatsApp' : 'Chat on WhatsApp');
+    setTxt('onb-adv-site-label', isPt ? 'Visitar kaioandrade.com' : 'Visit kaioandrade.com');
+    const advWa = document.getElementById('onb-adv-wa');
+    if (advWa && ADVISORY_CONFIG.whatsapp) {
+      const msg = encodeURIComponent(
+        isPt
+          ? 'Olá Kaio! Já uso um plano pago do Google com o seu Gemini Playbook e gostaria de conversar sobre consultoria em IA & Automação para o meu negócio.'
+          : "Hi Kaio! I'm using a paid Google plan with your Gemini Playbook and would love to discuss AI & Automation consulting for my business."
+      );
+      advWa.href = `https://wa.me/${ADVISORY_CONFIG.whatsapp}?text=${msg}`;
+    }
+    const advSite = document.getElementById('onb-adv-site');
+    if (advSite && ADVISORY_CONFIG.website) advSite.href = ADVISORY_CONFIG.website;
+  }
   const hideOn = Boolean(bridge?.state?.hideUnavailable);
   const menuSwitch = document.getElementById('menu-hide-unavailable-btn');
   const menuSwitchLabel = document.getElementById('menu-hide-unavailable-label');
