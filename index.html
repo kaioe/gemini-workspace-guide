@@ -445,16 +445,15 @@
             <h2 class="font-editorial text-2xl sm:text-[1.9rem] font-semibold leading-none text-white truncate">
               <span id="role-title-name">Your Role</span>
             </h2>
+            <button id="pin-profession-btn" type="button" aria-label="Set as Start Page" title="Set as Start Page" style="-webkit-touch-callout:none;" class="select-none w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 bg-[#131b2c] border border-white/10 text-slate-300 hover:text-white hover:border-indigo-400/40 transition">
+              <i data-lucide="pin" class="w-3.5 h-3.5 pointer-events-none"></i>
+            </button>
           </div>
           <p class="text-xs text-slate-400 mt-1" data-i18n="useCasesSub">
             Customize the highlighted fields inside any workflow, simulate the output, or copy and launch directly in Gemini.
           </p>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <button id="pin-profession-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#131b2c] border border-white/10 text-slate-200 hover:border-indigo-400/40 transition">
-            <i data-lucide="pin" class="w-3.5 h-3.5"></i>
-            <span id="pin-profession-label" data-i18n="setAsStart">Set as Start Page</span>
-          </button>
           <button id="banner-setup-cta" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-white transition">
             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
             <span id="banner-setup-text">Setup (0/4)</span>
@@ -2313,15 +2312,15 @@
     function updatePinUI() {
       const pinned = isCurrentPinned();
       const btn = document.getElementById('pin-profession-btn');
-      const lbl = document.getElementById('pin-profession-label');
       const menuLbl = document.getElementById('menu-pin-label');
       const text = pinned ? t('pinnedStart') : t('setAsStart');
-      if (lbl) lbl.textContent = text;
       if (menuLbl) menuLbl.textContent = text;
       if (btn) {
+        btn.setAttribute('title', text);
+        btn.setAttribute('aria-label', text);
         btn.className = pinned
-          ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-indigo-500/15 border border-indigo-400/35 text-indigo-200 transition'
-          : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#131b2c] border border-white/10 text-slate-200 hover:border-indigo-400/40 transition';
+          ? 'select-none w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 bg-amber-500/20 border border-amber-400/55 text-amber-200 transition'
+          : 'select-none w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 bg-[#131b2c] border border-white/10 text-slate-300 hover:text-white hover:border-indigo-400/40 transition';
       }
     }
 
@@ -5097,7 +5096,18 @@
       };
       const pinBtn = document.getElementById('pin-profession-btn');
       const menuPinBtn = document.getElementById('menu-pin-btn');
-      if (pinBtn) pinBtn.addEventListener('click', togglePinProfession);
+      if (pinBtn) {
+        attachLongPressTooltip(pinBtn, () => isCurrentPinned() ? t('pinnedStart') : t('setAsStart'));
+        pinBtn.addEventListener('click', (e) => {
+          if (pinBtn.dataset.longPressed === '1') {
+            pinBtn.dataset.longPressed = '';
+            e.preventDefault();
+            return;
+          }
+          hidePillTooltip();
+          togglePinProfession();
+        });
+      }
       if (menuPinBtn) menuPinBtn.addEventListener('click', () => { togglePinProfession(); if (menuPanel) menuPanel.classList.add('hidden'); });
 
       // Deep-link ?profession= (+ optional ?wf=) OR saved pinnedProfession opens directly into that profession!
