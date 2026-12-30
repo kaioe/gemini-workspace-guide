@@ -1,26 +1,203 @@
-// Bilingual Professions & Workflow Library (shared by browser UI and server.js OG tags)
-    const PROFESSIONS = [
-      { id: 'general', name: { en: 'General', pt: 'Geral' }, subtitle: { en: 'Everyday Use', pt: 'Uso no Dia a Dia' }, icon: 'sparkles', accent: 'from-indigo-500/25 to-sky-500/10 border-indigo-400/35' },
-      { id: 'legal', name: { en: 'Lawyers & Legal', pt: 'Advogados & Jurídico' }, subtitle: { en: 'Attorneys & Firms', pt: 'Escritórios e Prazos' }, icon: 'scale', accent: 'from-amber-500/25 to-orange-500/10 border-amber-400/35' },
-      { id: 'healthcare', name: { en: 'Healthcare', pt: 'Saúde & Clínicas' }, subtitle: { en: 'Doctors & Clinics', pt: 'Médicos e Dentistas' }, icon: 'stethoscope', accent: 'from-rose-500/25 to-pink-500/10 border-rose-400/30' },
-      { id: 'realestate', name: { en: 'Real Estate', pt: 'Imobiliário' }, subtitle: { en: 'Agents & Brokers', pt: 'Corretores e Gestão' }, icon: 'home', accent: 'from-emerald-500/25 to-teal-500/10 border-emerald-400/30' },
-      { id: 'marketing', name: { en: 'Marketing', pt: 'Marketing & Criação' }, subtitle: { en: 'Creative & Content', pt: 'Agências e Conteúdo' }, icon: 'megaphone', accent: 'from-fuchsia-500/25 to-purple-500/10 border-fuchsia-400/30' },
-      { id: 'engineering', name: { en: 'Software & Tech', pt: 'Tecnologia & Dev' }, subtitle: { en: 'Devs & PMs', pt: 'Devs e Produto' }, icon: 'code-2', accent: 'from-indigo-500/25 to-blue-500/10 border-indigo-400/30' },
-      { id: 'sales', name: { en: 'Sales & Founders', pt: 'Vendas & Gestão' }, subtitle: { en: 'BD & Leadership', pt: 'Comercial e Sócios' }, icon: 'trending-up', accent: 'from-sky-500/25 to-cyan-500/10 border-sky-400/30' },
-      { id: 'education', name: { en: 'Education', pt: 'Educação & Ensino' }, subtitle: { en: 'Teachers & Coaches', pt: 'Professores e Treinadores' }, icon: 'graduation-cap', accent: 'from-teal-500/25 to-emerald-500/10 border-teal-400/30' },
-      { id: 'operations', name: { en: 'Ops & HR', pt: 'Operações & RH' }, subtitle: { en: 'Managers & Admin', pt: 'Administrativo e Gente' }, icon: 'clipboard-check', accent: 'from-violet-500/25 to-indigo-500/10 border-violet-400/30' },
-      { id: 'accounting', name: { en: 'Accountants', pt: 'Contadores' }, subtitle: { en: 'Tax & Finance', pt: 'Fiscal e Contábil' }, icon: 'calculator', accent: 'from-cyan-500/25 to-sky-500/10 border-cyan-400/30' },
-      { id: 'architecture', name: { en: 'Architects', pt: 'Arquitetos' }, subtitle: { en: 'Design & Projects', pt: 'Projetos e Obras' }, icon: 'compass', accent: 'from-stone-500/25 to-slate-500/10 border-stone-400/30' },
-      { id: 'consulting', name: { en: 'Consultants', pt: 'Consultores' }, subtitle: { en: 'Strategy & Advisory', pt: 'Estratégia e Gestão' }, icon: 'briefcase', accent: 'from-indigo-500/25 to-violet-500/10 border-indigo-400/30' },
-      { id: 'freelance', name: { en: 'Freelancers', pt: 'Autônomos' }, subtitle: { en: 'Solo & Independent', pt: 'Projetos e Clientes' }, icon: 'user-check', accent: 'from-emerald-500/25 to-lime-500/10 border-emerald-400/30' },
-      { id: 'growers', name: { en: 'Growers', pt: 'Produtores Rurais' }, subtitle: { en: 'Farms & Horticulture', pt: 'Agronegócio e Lavoura' }, icon: 'sprout', accent: 'from-emerald-500/25 to-lime-500/10 border-emerald-400/30' },
-      { id: 'indoorgrowers', name: { en: 'Indoor Growers', pt: 'Cultivo Indoor' }, subtitle: { en: 'CEA, Hydro & Greenhouses', pt: 'Estufas e Hidroponia' }, icon: 'leaf', accent: 'from-teal-500/25 to-emerald-500/10 border-teal-400/30' }
-    ];
+// Auto-generated modular profession & workflow library (EN / PT-BR)
+const PROFESSIONS = [
+  {
+    "id": "general",
+    "name": {
+      "en": "General",
+      "pt": "Geral"
+    },
+    "subtitle": {
+      "en": "Everyday Use",
+      "pt": "Uso no Dia a Dia"
+    },
+    "icon": "sparkles",
+    "accent": "from-indigo-500/25 to-sky-500/10 border-indigo-400/35"
+  },
+  {
+    "id": "legal",
+    "name": {
+      "en": "Lawyers & Legal",
+      "pt": "Advogados & Jurídico"
+    },
+    "subtitle": {
+      "en": "Attorneys & Firms",
+      "pt": "Escritórios e Prazos"
+    },
+    "icon": "scale",
+    "accent": "from-amber-500/25 to-orange-500/10 border-amber-400/35"
+  },
+  {
+    "id": "healthcare",
+    "name": {
+      "en": "Healthcare",
+      "pt": "Saúde & Clínicas"
+    },
+    "subtitle": {
+      "en": "Doctors & Clinics",
+      "pt": "Médicos e Dentistas"
+    },
+    "icon": "stethoscope",
+    "accent": "from-rose-500/25 to-pink-500/10 border-rose-400/30"
+  },
+  {
+    "id": "realestate",
+    "name": {
+      "en": "Real Estate",
+      "pt": "Imobiliário"
+    },
+    "subtitle": {
+      "en": "Agents & Brokers",
+      "pt": "Corretores e Gestão"
+    },
+    "icon": "home",
+    "accent": "from-emerald-500/25 to-teal-500/10 border-emerald-400/30"
+  },
+  {
+    "id": "marketing",
+    "name": {
+      "en": "Marketing",
+      "pt": "Marketing & Criação"
+    },
+    "subtitle": {
+      "en": "Creative & Content",
+      "pt": "Agências e Conteúdo"
+    },
+    "icon": "megaphone",
+    "accent": "from-fuchsia-500/25 to-purple-500/10 border-fuchsia-400/30"
+  },
+  {
+    "id": "engineering",
+    "name": {
+      "en": "Software & Tech",
+      "pt": "Tecnologia & Dev"
+    },
+    "subtitle": {
+      "en": "Devs & PMs",
+      "pt": "Devs e Produto"
+    },
+    "icon": "code-2",
+    "accent": "from-indigo-500/25 to-blue-500/10 border-indigo-400/30"
+  },
+  {
+    "id": "sales",
+    "name": {
+      "en": "Sales & Founders",
+      "pt": "Vendas & Gestão"
+    },
+    "subtitle": {
+      "en": "BD & Leadership",
+      "pt": "Comercial e Sócios"
+    },
+    "icon": "trending-up",
+    "accent": "from-sky-500/25 to-cyan-500/10 border-sky-400/30"
+  },
+  {
+    "id": "education",
+    "name": {
+      "en": "Education",
+      "pt": "Educação & Ensino"
+    },
+    "subtitle": {
+      "en": "Teachers & Coaches",
+      "pt": "Professores e Treinadores"
+    },
+    "icon": "graduation-cap",
+    "accent": "from-teal-500/25 to-emerald-500/10 border-teal-400/30"
+  },
+  {
+    "id": "operations",
+    "name": {
+      "en": "Ops & HR",
+      "pt": "Operações & RH"
+    },
+    "subtitle": {
+      "en": "Managers & Admin",
+      "pt": "Administrativo e Gente"
+    },
+    "icon": "clipboard-check",
+    "accent": "from-violet-500/25 to-indigo-500/10 border-violet-400/30"
+  },
+  {
+    "id": "accounting",
+    "name": {
+      "en": "Accountants",
+      "pt": "Contadores"
+    },
+    "subtitle": {
+      "en": "Tax & Finance",
+      "pt": "Fiscal e Contábil"
+    },
+    "icon": "calculator",
+    "accent": "from-cyan-500/25 to-sky-500/10 border-cyan-400/30"
+  },
+  {
+    "id": "architecture",
+    "name": {
+      "en": "Architects",
+      "pt": "Arquitetos"
+    },
+    "subtitle": {
+      "en": "Design & Projects",
+      "pt": "Projetos e Obras"
+    },
+    "icon": "compass",
+    "accent": "from-stone-500/25 to-slate-500/10 border-stone-400/30"
+  },
+  {
+    "id": "consulting",
+    "name": {
+      "en": "Consultants",
+      "pt": "Consultores"
+    },
+    "subtitle": {
+      "en": "Strategy & Advisory",
+      "pt": "Estratégia e Gestão"
+    },
+    "icon": "briefcase",
+    "accent": "from-indigo-500/25 to-violet-500/10 border-indigo-400/30"
+  },
+  {
+    "id": "freelance",
+    "name": {
+      "en": "Freelancers",
+      "pt": "Autônomos"
+    },
+    "subtitle": {
+      "en": "Solo & Independent",
+      "pt": "Projetos e Clientes"
+    },
+    "icon": "user-check",
+    "accent": "from-emerald-500/25 to-lime-500/10 border-emerald-400/30"
+  },
+  {
+    "id": "growers",
+    "name": {
+      "en": "Growers",
+      "pt": "Produtores Rurais"
+    },
+    "subtitle": {
+      "en": "Farms & Horticulture",
+      "pt": "Agronegócio e Lavoura"
+    },
+    "icon": "sprout",
+    "accent": "from-emerald-500/25 to-lime-500/10 border-emerald-400/30"
+  },
+  {
+    "id": "indoorgrowers",
+    "name": {
+      "en": "Indoor Growers",
+      "pt": "Cultivo Indoor"
+    },
+    "subtitle": {
+      "en": "CEA, Hydro & Greenhouses",
+      "pt": "Estufas e Hidroponia"
+    },
+    "icon": "leaf",
+    "accent": "from-teal-500/25 to-emerald-500/10 border-teal-400/30"
+  }
+];
 
-    // =========================================================================
-    // WORKFLOWS (EN + PT-BR, with expanded Lawyer workflows!)
-    // =========================================================================
-    const WORKFLOW_LIBRARY = {
+const WORKFLOW_LIBRARY = {
   "general": {
     "en": [
       {
@@ -297,6 +474,69 @@
           "Reads document & summarizes"
         ],
         "simOutput": "5 key points & deadlines extracted with source link."
+      },
+      {
+        "id": "gn-man-reply",
+        "mode": "manual",
+        "title": "Draft a Diplomatic Email Reply",
+        "timeSaved": "10 min",
+        "apps": [
+          "gmail"
+        ],
+        "summary": "Reads a tricky or long email thread and drafts a calm, clear, ready-to-send response matching your goal.",
+        "template": "Find the recent email thread in @Gmail about {topic}, summarize the sender's main concern in 2 bullets, and draft a polite, concise reply that says: {goal}.",
+        "vars": {
+          "topic": "schedule change OR refund",
+          "goal": "we can accommodate next Tuesday afternoon"
+        },
+        "simSteps": [
+          "Reads latest thread in Gmail",
+          "Extracts sender concern",
+          "Drafts clear diplomatic reply"
+        ],
+        "simOutput": "Draft Reply Ready:\n• Concise 4-sentence response\n• Polite tone with clear next step"
+      },
+      {
+        "id": "gn-man-meeting",
+        "mode": "manual",
+        "title": "Extract Action Items from Meeting Notes",
+        "timeSaved": "15 min",
+        "apps": [
+          "drive",
+          "calendar"
+        ],
+        "summary": "Turns any raw meeting notes doc in Drive into an owner-by-owner task checklist with target dates.",
+        "template": "Open the meeting notes document in @Google Drive matching {doc_name}, list every decision made and every action item with owner and due date, and check @Google Calendar for any follow-up meeting already booked.",
+        "vars": {
+          "doc_name": "Weekly Sync Notes"
+        },
+        "simSteps": [
+          "Reads meeting notes in Drive",
+          "Extracts decisions & owners",
+          "Checks Calendar for follow-up"
+        ],
+        "simOutput": "Action Items Extracted:\n• 3 decisions logged\n• 5 action items with owners & dates"
+      },
+      {
+        "id": "gn-man-receipts",
+        "mode": "manual",
+        "title": "Find Receipts & Warranty Docs for an Item",
+        "timeSaved": "12 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Locates purchase receipts, order numbers, and warranty PDFs across Gmail and Drive in seconds.",
+        "template": "Search @Gmail and @Google Drive for receipts, invoices, or warranty documents related to {item}. List purchase date, vendor, amount, order number, and any return or warranty deadline.",
+        "vars": {
+          "item": "laptop OR appliance"
+        },
+        "simSteps": [
+          "Searches Gmail for receipts",
+          "Checks Drive for warranty PDFs",
+          "Compiles purchase summary"
+        ],
+        "simOutput": "Purchase Record Found:\n• Order #88412 · Purchased 8 months ago\n• 12-month warranty active"
       }
     ],
     "pt": [
@@ -574,6 +814,69 @@
           "Resume o documento"
         ],
         "simOutput": "5 pontos principais e datas extraídos com link."
+      },
+      {
+        "id": "gn-man-reply",
+        "mode": "manual",
+        "title": "Redigir Resposta Diplomática de E-mail",
+        "timeSaved": "10 min",
+        "apps": [
+          "gmail"
+        ],
+        "summary": "Lê uma conversa longa ou delicada no Gmail e redige uma resposta educada, objetiva e pronta para enviar.",
+        "template": "Encontre a conversa recente no @Gmail sobre {topic}, resuma o ponto principal do remetente em 2 tópicos e redija uma resposta educada e objetiva comunicando: {goal}.",
+        "vars": {
+          "topic": "reagendamento OU reembolso",
+          "goal": "podemos atender na próxima terça-feira à tarde"
+        },
+        "simSteps": [
+          "Lê conversa recente no Gmail",
+          "Identifica pedido principal",
+          "Redige resposta diplomática"
+        ],
+        "simOutput": "Rascunho Pronto:\n• Resposta objetiva em 4 frases\n• Tom cordial com próximo passo claro"
+      },
+      {
+        "id": "gn-man-meeting",
+        "mode": "manual",
+        "title": "Extrair Tarefas de Atas de Reunião",
+        "timeSaved": "15 min",
+        "apps": [
+          "drive",
+          "calendar"
+        ],
+        "summary": "Transforma anotações brutas no Drive em lista de decisões e tarefas por responsável com prazos.",
+        "template": "Abra o documento de ata no @Google Drive chamado {doc_name}, liste cada decisão tomada e cada tarefa com responsável e prazo, e verifique no @Google Calendar se já existe reunião de acompanhamento.",
+        "vars": {
+          "doc_name": "Ata Reunião Semanal"
+        },
+        "simSteps": [
+          "Lê ata no Google Drive",
+          "Extrai decisões e responsáveis",
+          "Confere retorno na Agenda"
+        ],
+        "simOutput": "Tarefas Extraídas:\n• 3 decisões registradas\n• 5 tarefas com responsáveis e prazos"
+      },
+      {
+        "id": "gn-man-receipts",
+        "mode": "manual",
+        "title": "Localizar Recibos e Garantias de uma Compra",
+        "timeSaved": "12 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Encontra notas fiscais, números de pedido e termos de garantia no Gmail e no Drive em segundos.",
+        "template": "Pesquise no @Gmail e no @Google Drive recibos, notas fiscais ou garantias relacionados a {item}. Liste data da compra, loja, valor, número do pedido e prazo de garantia.",
+        "vars": {
+          "item": "notebook OU eletrodoméstico"
+        },
+        "simSteps": [
+          "Busca recibos no Gmail",
+          "Verifica PDFs de garantia no Drive",
+          "Consolida dados da compra"
+        ],
+        "simOutput": "Compra Localizada:\n• Pedido #88412 · Comprado há 8 meses\n• Garantia de 12 meses ativa"
       }
     ]
   },
@@ -878,6 +1181,49 @@
           "Locating template in Drive"
         ],
         "simOutput": "Consultation Brief:\n• Key facts & timeline from prospect email\n• Engagement letter template ready in Drive"
+      },
+      {
+        "id": "lg-man-discovery",
+        "mode": "manual",
+        "title": "Evidence & Exhibit Cross-Reference Pack",
+        "timeSaved": "25 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Compiles all emails and Drive files tied to a matter into a clean chronological exhibit index.",
+        "template": "Search @Gmail and @Google Drive for all correspondence and documents related to {matter}. Build a chronological index with date, sender/author, document title, and 1-line relevance note.",
+        "vars": {
+          "matter": "Acme v. Northstar"
+        },
+        "simSteps": [
+          "Scans matter emails in Gmail",
+          "Finds exhibits in Drive",
+          "Builds chronological index"
+        ],
+        "simOutput": "Exhibit Index Ready:\n• 9 emails & 6 Drive exhibits sorted chronologically\n• Key gaps flagged for review"
+      },
+      {
+        "id": "lg-man-client-update",
+        "mode": "manual",
+        "title": "Plain-English Client Status Update",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
+        "summary": "Translates recent filings, emails, and upcoming hearings into a clear, reassuring client update email.",
+        "template": "Review recent @Gmail threads, latest notes in @Google Drive, and upcoming @Google Calendar hearings for {client_matter}. Draft a clear, plain-English client update covering current status, next milestone, and anything needed from the client.",
+        "vars": {
+          "client_matter": "Smith Estate / Case #402"
+        },
+        "simSteps": [
+          "Reviews recent case emails & notes",
+          "Checks upcoming hearings",
+          "Drafts plain-English client update"
+        ],
+        "simOutput": "Client Update Drafted:\n• Current status in 3 clear bullets\n• Next hearing date & 1 client action item"
       }
     ],
     "pt": [
@@ -1180,6 +1526,49 @@
           "Localizando minuta no Drive"
         ],
         "simOutput": "Preparação:\n• Resumo dos fatos enviado pelo cliente\n• Minuta de honorários pronta no Drive"
+      },
+      {
+        "id": "lg-man-discovery",
+        "mode": "manual",
+        "title": "Dossiê Cronológico de Provas e Documentos",
+        "timeSaved": "25 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Reúne e-mails e arquivos do Drive ligados a um processo em um índice cronológico pronto para revisão.",
+        "template": "Pesquise no @Gmail e no @Google Drive todas as mensagens e documentos ligados a {matter}. Monte um índice cronológico com data, remetente/autor, título do arquivo e 1 linha de relevância.",
+        "vars": {
+          "matter": "Processo Silva vs. Construtora"
+        },
+        "simSteps": [
+          "Busca e-mails do caso no Gmail",
+          "Localiza peças e provas no Drive",
+          "Organiza índice cronológico"
+        ],
+        "simOutput": "Índice de Provas Pronto:\n• 9 e-mails e 6 documentos em ordem cronológica\n• Lacunas sinalizadas para revisão"
+      },
+      {
+        "id": "lg-man-client-update",
+        "mode": "manual",
+        "title": "Atualização Clara de Andamento para Cliente",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
+        "summary": "Traduz movimentações, e-mails e audiências futuras em um e-mail claro e sem juridiquês para o cliente.",
+        "template": "Revise os e-mails recentes no @Gmail, notas no @Google Drive e audiências no @Google Calendar referentes a {client_matter}. Redija uma atualização clara e acessível para o cliente com status atual, próximo marco e pendências.",
+        "vars": {
+          "client_matter": "Inventário Oliveira / Proc. 402"
+        },
+        "simSteps": [
+          "Revê movimentações no Gmail e Drive",
+          "Confere próximas audiências",
+          "Redige atualização sem juridiquês"
+        ],
+        "simOutput": "Atualização Pronta:\n• Resumo claro em 3 tópicos\n• Próxima audiência e 1 documento solicitado"
       }
     ]
   },
@@ -1461,6 +1850,70 @@
           "Lists 5 key updates"
         ],
         "simOutput": "5 Key SOP Updates summarized with source links."
+      },
+      {
+        "id": "hc-man-referral",
+        "mode": "manual",
+        "title": "Draft Specialist Referral Letter",
+        "timeSaved": "15 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Uses your clinic referral template in Drive to draft a structured specialist referral letter (de-identified or ready for EHR).",
+        "template": "Locate my referral letter template in @Google Drive matching {template_name} and draft a concise specialist referral to {specialty} covering reason for referral, relevant history placeholders, and requested evaluation. Keep it structured and ready for final review.",
+        "vars": {
+          "template_name": "Referral Template",
+          "specialty": "Cardiology"
+        },
+        "simSteps": [
+          "Finds clinic template in Drive",
+          "Structures referral sections",
+          "Prepares review-ready draft"
+        ],
+        "simOutput": "Referral Draft Ready:\n• Structured Reason, History & Requested Workup\n• Ready for clinician sign-off"
+      },
+      {
+        "id": "hc-man-patient-handout",
+        "mode": "manual",
+        "title": "Patient-Friendly Post-Visit Instructions",
+        "timeSaved": "12 min",
+        "apps": [
+          "drive"
+        ],
+        "summary": "Converts dense clinical guidelines in Drive into an easy-to-read patient care sheet with warning signs.",
+        "template": "Read the clinical protocol in @Google Drive matching {protocol} and rewrite it as a warm, 6th-grade reading level patient handout with: daily care steps, what is normal, and when to call the clinic immediately.",
+        "vars": {
+          "protocol": "Post-Op Knee Care Protocol"
+        },
+        "simSteps": [
+          "Reads clinical protocol in Drive",
+          "Simplifies medical jargon",
+          "Formats care steps & red flags"
+        ],
+        "simOutput": "Patient Care Sheet Ready:\n• Clear 4-step daily routine\n• Highlighted \"When to Call\" warning box"
+      },
+      {
+        "id": "hc-man-cme",
+        "mode": "manual",
+        "title": "CME Credits & License Renewal Audit",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
+        "summary": "Finds CME certificates across Gmail and Drive and checks renewal deadlines on your Calendar.",
+        "template": "Search @Gmail and @Google Drive for CME certificates, board renewal notices, or malpractice insurance docs matching {keyword}. Summarize total credits found, missing docs, and upcoming @Google Calendar renewal dates.",
+        "vars": {
+          "keyword": "CME OR license renewal OR certificate"
+        },
+        "simSteps": [
+          "Finds CME certificates in Gmail & Drive",
+          "Totals credit hours logged",
+          "Checks Calendar renewal dates"
+        ],
+        "simOutput": "Credential Audit:\n• 24 CME credits located across 6 PDFs\n• Board renewal deadline in 45 days"
       }
     ],
     "pt": [
@@ -1740,6 +2193,70 @@
           "Resume 5 pontos"
         ],
         "simOutput": "5 atualizações resumidas com links."
+      },
+      {
+        "id": "hc-man-referral",
+        "mode": "manual",
+        "title": "Redigir Carta de Encaminhamento a Especialista",
+        "timeSaved": "15 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Usa seu modelo no Drive para estruturar um encaminhamento clínico objetivo pronto para revisão final.",
+        "template": "Localize meu modelo de encaminhamento no @Google Drive chamado {template_name} e redija uma carta objetiva para {specialty} com motivo do encaminhamento, campos de histórico relevante e avaliação solicitada.",
+        "vars": {
+          "template_name": "Modelo Encaminhamento",
+          "specialty": "Cardiologia"
+        },
+        "simSteps": [
+          "Localiza modelo no Drive",
+          "Estrutura seções clínicas",
+          "Prepara rascunho para revisão"
+        ],
+        "simOutput": "Encaminhamento Estruturado:\n• Motivo, histórico e exames sugeridos\n• Pronto para conferência e assinatura"
+      },
+      {
+        "id": "hc-man-patient-handout",
+        "mode": "manual",
+        "title": "Orientações Pós-Consulta em Linguagem Simples",
+        "timeSaved": "12 min",
+        "apps": [
+          "drive"
+        ],
+        "summary": "Converte protocolos técnicos do Drive em instruções acolhedoras e fáceis de entender para o paciente.",
+        "template": "Leia o protocolo clínico no @Google Drive chamado {protocol} e reescreva como um guia simples e acolhedor para o paciente contendo: cuidados diários, o que é esperado e sinais de alerta para retornar imediatamente.",
+        "vars": {
+          "protocol": "Protocolo Pós-Operatório"
+        },
+        "simSteps": [
+          "Lê protocolo técnico no Drive",
+          "Traduz jargão médico",
+          "Destaca rotina e sinais de alerta"
+        ],
+        "simOutput": "Guia do Paciente Pronto:\n• Passo a passo diário claro\n• Quadro destacado de sinais de alerta"
+      },
+      {
+        "id": "hc-man-cme",
+        "mode": "manual",
+        "title": "Auditoria de Certificados e Renovação de Registro",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
+        "summary": "Localiza certificados de congressos, cursos e avisos de anuidade/registro no Gmail, Drive e Agenda.",
+        "template": "Pesquise no @Gmail e no @Google Drive certificados de cursos/congressos, avisos de conselho ou apólices com {keyword}. Liste horas comprovadas, documentos faltantes e prazos no @Google Calendar.",
+        "vars": {
+          "keyword": "certificado OR CRM OR anuidade OR congresso"
+        },
+        "simSteps": [
+          "Localiza certificados no Gmail e Drive",
+          "Soma carga horária encontrada",
+          "Confere vencimentos na Agenda"
+        ],
+        "simOutput": "Auditoria de Registros:\n• 6 certificados localizados (24h)\n• Renovação prevista em 45 dias"
       }
     ]
   },
@@ -2023,6 +2540,69 @@
           "Extracting key terms"
         ],
         "simOutput": "Contract Summary extracted cleanly."
+      },
+      {
+        "id": "re-man-listing",
+        "mode": "manual",
+        "title": "Draft Property Listing Description & Highlights",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Turns property spec sheets and seller notes into a polished MLS listing plus short social media copy.",
+        "template": "Read the property specs and seller notes in @Google Drive and @Gmail for {property}. Write: (1) an editorial 150-word listing description, (2) 6 scannable highlight bullets, and (3) a 3-sentence Instagram caption.",
+        "vars": {
+          "property": "42 Harbor View Terrace"
+        },
+        "simSteps": [
+          "Reads property specs in Drive",
+          "Checks seller notes in Gmail",
+          "Writes MLS + social copy"
+        ],
+        "simOutput": "Listing Copy Ready:\n• 150-word luxury MLS description\n• 6 highlight bullets + social caption"
+      },
+      {
+        "id": "re-man-inspection",
+        "mode": "manual",
+        "title": "Inspection Report Red-Flag & Repair Summary",
+        "timeSaved": "25 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Distills a 40-page home inspection PDF into urgent safety/structural items vs. minor cosmetic notes.",
+        "template": "Review the inspection report in @Google Drive matching {property_report}. Group findings into: (1) Safety/Structural Must-Fixes, (2) Negotiable Repair Credits, and (3) Minor Cosmetic Items, then draft a clear summary email for the client.",
+        "vars": {
+          "property_report": "Inspection Report"
+        },
+        "simSteps": [
+          "Analyzes inspection PDF in Drive",
+          "Separates major vs. minor issues",
+          "Drafts client summary email"
+        ],
+        "simOutput": "Inspection Triage:\n• 2 priority items (roof flashing, GFCI)\n• 4 negotiable items · Client summary ready"
+      },
+      {
+        "id": "re-man-followup",
+        "mode": "manual",
+        "title": "Post-Open-House Buyer Follow-Up Drafts",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "calendar"
+        ],
+        "summary": "Drafts tailored follow-up messages for open-house leads with your next available private showing slots.",
+        "template": "Check @Gmail for recent inquiries about {property} and check @Google Calendar for 3 open private-showing slots in the next 4 days. Draft a warm, non-pushy follow-up email offering those exact times.",
+        "vars": {
+          "property": "Oakridge 3BR"
+        },
+        "simSteps": [
+          "Finds buyer inquiries in Gmail",
+          "Finds 3 open Calendar slots",
+          "Drafts tailored follow-up"
+        ],
+        "simOutput": "Follow-Up Ready:\n• Warm check-in email\n• 3 private showing slots embedded"
       }
     ],
     "pt": [
@@ -2303,6 +2883,69 @@
           "Extrai termos principais"
         ],
         "simOutput": "Resumo extraído com links de fonte."
+      },
+      {
+        "id": "re-man-listing",
+        "mode": "manual",
+        "title": "Criar Descrição Persuasiva de Imóvel",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Transforma ficha técnica e notas do proprietário em anúncio elegante para portais e legenda de Instagram.",
+        "template": "Leia a ficha do imóvel no @Google Drive e e-mails no @Gmail sobre {property}. Escreva: (1) uma descrição editorial de 150 palavras para portais, (2) 6 diferenciais em tópicos e (3) uma legenda curta para Instagram.",
+        "vars": {
+          "property": "Cobertura Jardins 3 Suítes"
+        },
+        "simSteps": [
+          "Lê ficha técnica no Drive",
+          "Confere notas no Gmail",
+          "Gera anúncio + legenda social"
+        ],
+        "simOutput": "Anúncio Pronto:\n• Descrição de 150 palavras alto padrão\n• 6 diferenciais + legenda Instagram"
+      },
+      {
+        "id": "re-man-inspection",
+        "mode": "manual",
+        "title": "Resumo de Vistoria e Reparos Prioritários",
+        "timeSaved": "25 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Resume laudos longos de vistoria separando itens críticos de ajustes estéticos e redige e-mail ao cliente.",
+        "template": "Analise o laudo de vistoria no @Google Drive referente a {property_report}. Separe os achados em: (1) Prioritários/Estruturais, (2) Itens para Negociação e (3) Ajustes Cosméticos, e redija um resumo claro para o cliente.",
+        "vars": {
+          "property_report": "Laudo Vistoria"
+        },
+        "simSteps": [
+          "Analisa laudo PDF no Drive",
+          "Classifica urgência dos reparos",
+          "Redige e-mail ao cliente"
+        ],
+        "simOutput": "Triagem da Vistoria:\n• 2 itens prioritários (infiltração, quadro elétrico)\n• 4 itens negociáveis · Resumo pronto"
+      },
+      {
+        "id": "re-man-followup",
+        "mode": "manual",
+        "title": "Follow-Up Personalizado Pós-Visita de Imóvel",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "calendar"
+        ],
+        "summary": "Cria e-mails de acompanhamento pós-visita já sugerindo 3 horários livres da sua Agenda para segunda visita.",
+        "template": "Verifique no @Gmail os contatos recentes interessados em {property} e consulte no @Google Calendar 3 horários livres nos próximos 4 dias. Redija um e-mail cordial de follow-up sugerindo esses horários.",
+        "vars": {
+          "property": "Casa Condomínio Alphaville"
+        },
+        "simSteps": [
+          "Localiza interessados no Gmail",
+          "Busca 3 horários livres na Agenda",
+          "Redige follow-up cordial"
+        ],
+        "simOutput": "Follow-Up Pronto:\n• Mensagem elegante sem pressão\n• 3 opções de horário já preenchidas"
       }
     ]
   },
@@ -2582,6 +3225,69 @@
           "Groups edits by priority"
         ],
         "simOutput": "Revision list grouped High / Medium / Approved."
+      },
+      {
+        "id": "mk-man-repurpose",
+        "mode": "manual",
+        "title": "Repurpose One Doc into Multi-Channel Posts",
+        "timeSaved": "25 min",
+        "apps": [
+          "drive"
+        ],
+        "summary": "Turns a single blog post, webinar transcript, or case study in Drive into LinkedIn, newsletter, and short-video hooks.",
+        "template": "Read the document in @Google Drive matching {doc_name}. Repurpose it into: (1) a punchy LinkedIn post with a strong hook, (2) a 120-word newsletter blurb, and (3) 3 short-form video hooks tailored for {audience}.",
+        "vars": {
+          "doc_name": "Q2 Case Study",
+          "audience": "B2B founders"
+        },
+        "simSteps": [
+          "Reads source document in Drive",
+          "Extracts key stats & story",
+          "Generates 3 channel formats"
+        ],
+        "simOutput": "Content Pack Ready:\n• 1 LinkedIn post · 1 newsletter blurb\n• 3 short-form video hooks"
+      },
+      {
+        "id": "mk-man-brief",
+        "mode": "manual",
+        "title": "Generate Creative Campaign Brief from Emails",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Pulls scattered stakeholder emails and asset links into a structured one-page creative brief.",
+        "template": "Scan @Gmail threads and @Google Drive files about {campaign}. Assemble a 1-page creative brief with: Objective, Target Audience, Key Message, Deliverables, Deadlines, and Open Questions.",
+        "vars": {
+          "campaign": "Spring Launch"
+        },
+        "simSteps": [
+          "Collects stakeholder emails",
+          "Links existing assets in Drive",
+          "Formats 1-page creative brief"
+        ],
+        "simOutput": "Creative Brief Ready:\n• Objective, deliverables & timeline locked\n• 2 open stakeholder questions flagged"
+      },
+      {
+        "id": "mk-man-competitor",
+        "mode": "manual",
+        "title": "Summarize Competitor & Launch Notes in Drive",
+        "timeSaved": "18 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Synthesizes competitor tear-downs and sales-team emails into positioning angles you can use immediately.",
+        "template": "Review competitor notes in @Google Drive and recent field feedback in @Gmail mentioning {competitor}. Summarize their main positioning, 3 gaps we can exploit, and 3 messaging angles for our next campaign.",
+        "vars": {
+          "competitor": "Competitor X OR pricing"
+        },
+        "simSteps": [
+          "Reads competitor notes in Drive",
+          "Cross-checks Gmail feedback",
+          "Outputs 3 positioning angles"
+        ],
+        "simOutput": "Positioning Brief:\n• 3 competitor blind spots identified\n• 3 differentiation hooks ready"
       }
     ],
     "pt": [
@@ -2859,6 +3565,69 @@
           "Ordena por prioridade"
         ],
         "simOutput": "Lista dividida em Alta / Média / Aprovado."
+      },
+      {
+        "id": "mk-man-repurpose",
+        "mode": "manual",
+        "title": "Transformar um Documento em Posts Multicanal",
+        "timeSaved": "25 min",
+        "apps": [
+          "drive"
+        ],
+        "summary": "Converte um artigo, transcrição ou case do Drive em post de LinkedIn, newsletter e ganchos de Reels.",
+        "template": "Leia o documento no @Google Drive chamado {doc_name}. Reaproveite o conteúdo criando: (1) um post de LinkedIn com gancho forte, (2) um bloco de newsletter de 120 palavras e (3) 3 ganchos para Reels focados em {audience}.",
+        "vars": {
+          "doc_name": "Estudo de Caso Q2",
+          "audience": "empreendedores B2B"
+        },
+        "simSteps": [
+          "Lê material base no Drive",
+          "Extrai dados e argumentos",
+          "Gera 3 formatos prontos"
+        ],
+        "simOutput": "Pacote de Conteúdo Pronto:\n• 1 post LinkedIn · 1 bloco newsletter\n• 3 ganchos curtos para Reels"
+      },
+      {
+        "id": "mk-man-brief",
+        "mode": "manual",
+        "title": "Montar Briefing de Campanha a partir de E-mails",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Organiza e-mails soltos de stakeholders e links do Drive em um briefing criativo de 1 página.",
+        "template": "Analise os e-mails no @Gmail e arquivos no @Google Drive sobre {campaign}. Monte um briefing criativo de 1 página com: Objetivo, Público-Alvo, Mensagem Central, Entregáveis, Prazos e Dúvidas em Aberto.",
+        "vars": {
+          "campaign": "Lançamento Primavera"
+        },
+        "simSteps": [
+          "Reúne e-mails de alinhamento",
+          "Vincula referências do Drive",
+          "Estrutura briefing de 1 página"
+        ],
+        "simOutput": "Briefing Criativo Pronto:\n• Objetivo, entregas e prazos organizados\n• 2 definições pendentes sinalizadas"
+      },
+      {
+        "id": "mk-man-competitor",
+        "mode": "manual",
+        "title": "Consolidar Notas de Concorrentes e Posicionamento",
+        "timeSaved": "18 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Cruza anotações de concorrentes no Drive com feedbacks do Gmail para gerar ângulos de diferenciação.",
+        "template": "Revise as notas de concorrência no @Google Drive e feedbacks recentes no @Gmail citando {competitor}. Resuma o posicionamento deles, 3 lacunas que podemos explorar e 3 ângulos de campanha.",
+        "vars": {
+          "competitor": "Concorrente X OU preço"
+        },
+        "simSteps": [
+          "Lê análises no Drive",
+          "Cruza feedbacks do Gmail",
+          "Gera 3 ângulos de diferenciação"
+        ],
+        "simOutput": "Mapa de Posicionamento:\n• 3 brechas da concorrência mapeadas\n• 3 ganchos prontos para anúncios"
       }
     ]
   },
@@ -3142,6 +3911,69 @@
           "Checks scope changes in Gmail"
         ],
         "simOutput": "4 milestones summarized + 1 shifted deadline flagged."
+      },
+      {
+        "id": "en-man-postmortem",
+        "mode": "manual",
+        "title": "Draft Incident Postmortem from Thread & Docs",
+        "timeSaved": "25 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Turns incident alert emails and war-room notes into a blameless postmortem with timeline and action items.",
+        "template": "Find incident emails in @Gmail and troubleshooting notes in @Google Drive matching {incident}. Draft a blameless postmortem with: Impact Summary, Timeline, Root Cause, What Went Well, and Preventive Action Items.",
+        "vars": {
+          "incident": "checkout outage OR latency spike"
+        },
+        "simSteps": [
+          "Gathers incident emails & notes",
+          "Builds chronological timeline",
+          "Drafts blameless postmortem"
+        ],
+        "simOutput": "Postmortem Draft Ready:\n• Timeline + Root Cause structured\n• 4 preventive follow-up tickets listed"
+      },
+      {
+        "id": "en-man-release",
+        "mode": "manual",
+        "title": "Generate User-Friendly Release Notes",
+        "timeSaved": "15 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Translates technical changelog docs or sprint notes into crisp release notes for customers and leadership.",
+        "template": "Read the changelog or sprint notes in @Google Drive matching {release_doc}. Write two versions of release notes: (1) customer-facing highlights focusing on benefits, and (2) an internal engineering summary of key fixes.",
+        "vars": {
+          "release_doc": "v2.4 Sprint Notes"
+        },
+        "simSteps": [
+          "Reads technical changelog in Drive",
+          "Translates commits to benefits",
+          "Outputs external + internal notes"
+        ],
+        "simOutput": "Release Notes Ready:\n• Customer highlights (4 bullets)\n• Internal technical summary included"
+      },
+      {
+        "id": "en-man-onboarding",
+        "mode": "manual",
+        "title": "New Engineer Onboarding Pack Lookup",
+        "timeSaved": "18 min",
+        "apps": [
+          "drive",
+          "calendar"
+        ],
+        "summary": "Compiles architecture docs, setup guides, and key recurring ceremonies for a new teammate's first week.",
+        "template": "Search @Google Drive for architecture docs, runbooks, and setup guides matching {team_keyword}, and check @Google Calendar for recurring team ceremonies. Compile a clean Day-1 to Day-5 onboarding checklist.",
+        "vars": {
+          "team_keyword": "onboarding OR architecture OR runbook"
+        },
+        "simSteps": [
+          "Finds setup & architecture docs",
+          "Lists recurring team rituals",
+          "Builds 5-day onboarding plan"
+        ],
+        "simOutput": "Onboarding Pack Ready:\n• 6 essential Drive docs linked\n• Week-1 ceremony schedule compiled"
       }
     ],
     "pt": [
@@ -3423,6 +4255,69 @@
           "Checa e-mails"
         ],
         "simOutput": "4 marcos resumidos + 1 desvio destacado."
+      },
+      {
+        "id": "en-man-postmortem",
+        "mode": "manual",
+        "title": "Redigir Postmortem de Incidente com Base em E-mails",
+        "timeSaved": "25 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Transforma alertas de incidente no Gmail e notas no Drive em um postmortem estruturado e sem caça às bruxas.",
+        "template": "Encontre e-mails de incidente no @Gmail e anotações no @Google Drive sobre {incident}. Redija um postmortem objetivo com: Impacto, Linha do Tempo, Causa Raiz, O que Funcionou Bem e Ações Preventivas.",
+        "vars": {
+          "incident": "instabilidade checkout OU pico de latência"
+        },
+        "simSteps": [
+          "Reúne alertas e notas do incidente",
+          "Monta linha do tempo",
+          "Estrutura postmortem e ações"
+        ],
+        "simOutput": "Postmortem Pronto:\n• Linha do tempo e causa raiz claros\n• 4 ações preventivas priorizadas"
+      },
+      {
+        "id": "en-man-release",
+        "mode": "manual",
+        "title": "Gerar Release Notes Claras para Clientes e Time",
+        "timeSaved": "15 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Traduz changelogs técnicos do Drive em comunicados de atualização claros para clientes e liderança.",
+        "template": "Leia as notas da sprint ou changelog no @Google Drive chamado {release_doc}. Gere duas versões: (1) novidades voltadas ao cliente focadas em valor e (2) resumo técnico interno das principais correções.",
+        "vars": {
+          "release_doc": "Notas Sprint v2.4"
+        },
+        "simSteps": [
+          "Lê changelog técnico no Drive",
+          "Traduz entregas em benefícios",
+          "Gera versão externa e interna"
+        ],
+        "simOutput": "Release Notes Prontas:\n• Destaques para clientes (4 tópicos)\n• Resumo técnico interno anexado"
+      },
+      {
+        "id": "en-man-onboarding",
+        "mode": "manual",
+        "title": "Pacote de Onboarding para Novo Desenvolvedor",
+        "timeSaved": "18 min",
+        "apps": [
+          "drive",
+          "calendar"
+        ],
+        "summary": "Reúne docs de arquitetura, guias de ambiente e ritos recorrentes para a primeira semana de um novo dev.",
+        "template": "Pesquise no @Google Drive docs de arquitetura, runbooks e guias de setup com {team_keyword}, e confira no @Google Calendar os ritos recorrentes do time. Monte um checklist enxuto do Dia 1 ao Dia 5.",
+        "vars": {
+          "team_keyword": "onboarding OR arquitetura OR runbook"
+        },
+        "simSteps": [
+          "Busca guias e arquitetura no Drive",
+          "Lista ritos recorrentes na Agenda",
+          "Cria checklist de 5 dias"
+        ],
+        "simOutput": "Guia de Onboarding Pronto:\n• 6 documentos essenciais vinculados\n• Agenda de ritos da 1ª semana pronta"
       }
     ]
   },
@@ -3704,6 +4599,70 @@
           "Formats 5 talking points"
         ],
         "simOutput": "Executive outline ready."
+      },
+      {
+        "id": "sl-man-proposal",
+        "mode": "manual",
+        "title": "Draft Custom Follow-Up Proposal Email",
+        "timeSaved": "18 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Combines discovery email context with your proposal deck in Drive to draft a sharp executive follow-up.",
+        "template": "Review my recent @Gmail thread with {prospect} and reference the matching proposal or pricing doc in @Google Drive. Draft a crisp, high-value follow-up email recapping their 3 main pain points, our proposed solution, and a clear next step.",
+        "vars": {
+          "prospect": "Acme Corp"
+        },
+        "simSteps": [
+          "Reads prospect thread in Gmail",
+          "Links proposal details from Drive",
+          "Drafts tailored executive follow-up"
+        ],
+        "simOutput": "Proposal Email Ready:\n• Recaps 3 buyer priorities\n• Clear CTA to confirm kickoff date"
+      },
+      {
+        "id": "sl-man-objection",
+        "mode": "manual",
+        "title": "Pull Proof Points & Case Studies for Objections",
+        "timeSaved": "15 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Finds matching customer case studies, ROI stats, and security docs in Drive to answer a tough buyer objection.",
+        "template": "Search @Google Drive for case studies, ROI metrics, or FAQ docs that address the buyer objection: {objection}. Give me 3 concise talking points plus a short email reply I can send right now.",
+        "vars": {
+          "objection": "implementation timeline and data security"
+        },
+        "simSteps": [
+          "Searches case studies & FAQs in Drive",
+          "Extracts relevant proof points",
+          "Drafts objection-handling reply"
+        ],
+        "simOutput": "Objection Playbook:\n• 3 backed proof points from Drive\n• Short, confident email response ready"
+      },
+      {
+        "id": "sl-man-handoff",
+        "mode": "manual",
+        "title": "Client Kickoff & CS Handoff Summary",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
+        "summary": "Packages every promise, stakeholder, and timeline from the sales cycle into a clean Customer Success handoff brief.",
+        "template": "Review @Gmail threads, signed scope in @Google Drive, and upcoming @Google Calendar kickoff for {account}. Create a 1-page Sales-to-CS handoff brief listing key stakeholders, goals, promised deliverables, and risks to watch.",
+        "vars": {
+          "account": "Northstar Logistics"
+        },
+        "simSteps": [
+          "Reads closed-won emails & scope",
+          "Checks kickoff call on Calendar",
+          "Builds CS handoff brief"
+        ],
+        "simOutput": "CS Handoff Brief Ready:\n• Stakeholders, KPIs & scope summarized\n• Kickoff agenda ready"
       }
     ],
     "pt": [
@@ -3983,6 +4942,70 @@
           "Gera tópicos"
         ],
         "simOutput": "Pauta executiva pronta."
+      },
+      {
+        "id": "sl-man-proposal",
+        "mode": "manual",
+        "title": "Redigir E-mail de Proposta Comercial Personalizada",
+        "timeSaved": "18 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Combina o histórico de descoberta no Gmail com sua proposta no Drive para redigir um envio executivo.",
+        "template": "Revise minha conversa recente no @Gmail com {prospect} e consulte a proposta ou tabela no @Google Drive. Redija um e-mail executivo recapitulando as 3 dores principais, nossa solução proposta e um próximo passo claro.",
+        "vars": {
+          "prospect": "Grupo Horizonte"
+        },
+        "simSteps": [
+          "Lê histórico do lead no Gmail",
+          "Consulta proposta no Drive",
+          "Redige envio personalizado"
+        ],
+        "simOutput": "E-mail de Proposta Pronto:\n• Retoma 3 prioridades do comprador\n• CTA direto para alinhar início"
+      },
+      {
+        "id": "sl-man-objection",
+        "mode": "manual",
+        "title": "Buscar Cases e Argumentos para Quebrar Objeções",
+        "timeSaved": "15 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Localiza cases, métricas de ROI e documentos de segurança no Drive para responder objeções com embasamento.",
+        "template": "Pesquise no @Google Drive estudos de caso, dados de ROI ou FAQs que respondam à objeção: {objection}. Traga 3 argumentos objetivos e uma resposta curta pronta para enviar por e-mail.",
+        "vars": {
+          "objection": "prazo de implantação e segurança de dados"
+        },
+        "simSteps": [
+          "Busca cases e FAQs no Drive",
+          "Extrai provas concretas",
+          "Redige resposta segura"
+        ],
+        "simOutput": "Argumentário Pronto:\n• 3 provas reais extraídas do Drive\n• Resposta curta e confiante pronta"
+      },
+      {
+        "id": "sl-man-handoff",
+        "mode": "manual",
+        "title": "Resumo de Passagem de Bastão (Vendas → CS)",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
+        "summary": "Consolida promessas, stakeholders e escopo fechado em um dossiê limpo para o time de implantação/CS.",
+        "template": "Revise os e-mails no @Gmail, escopo no @Google Drive e reunião de kickoff no @Google Calendar de {account}. Monte um briefing de 1 página de passagem para CS com decisores, metas, entregas combinadas e pontos de atenção.",
+        "vars": {
+          "account": "Logística Estrela"
+        },
+        "simSteps": [
+          "Lê histórico da venda e escopo",
+          "Confere kickoff na Agenda",
+          "Gera dossiê para CS"
+        ],
+        "simOutput": "Passagem de Bastão Pronta:\n• Decisores, metas e escopo consolidados\n• Pauta de kickoff sugerida"
       }
     ]
   },
@@ -4261,6 +5284,69 @@
           "Reads syllabus doc"
         ],
         "simOutput": "Grading table extracted cleanly."
+      },
+      {
+        "id": "ed-man-lesson",
+        "mode": "manual",
+        "title": "Differentiated Lesson Plan from Drive Notes",
+        "timeSaved": "25 min",
+        "apps": [
+          "drive"
+        ],
+        "summary": "Adapts an existing Drive lesson outline into tiered activities for foundational, standard, and advanced learners.",
+        "template": "Open my unit notes in @Google Drive matching {topic}. Build a 50-minute lesson plan with warm-up, core activity, exit ticket, and 3 differentiated extensions (foundational, on-level, enrichment).",
+        "vars": {
+          "topic": "Fractions Unit OR World History Ch 4"
+        },
+        "simSteps": [
+          "Reads unit notes in Drive",
+          "Structures 50-min pacing",
+          "Creates 3 differentiated tiers"
+        ],
+        "simOutput": "Lesson Plan Ready:\n• 50-min paced agenda + exit ticket\n• 3 differentiation tiers included"
+      },
+      {
+        "id": "ed-man-parent",
+        "mode": "manual",
+        "title": "Empathetic Parent-Teacher Progress Email",
+        "timeSaved": "12 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Drafts a constructive, encouraging parent update highlighting strengths first, one growth area, and home support tips.",
+        "template": "Check my recent @Gmail threads with the family of {student} (if any) and draft a warm, supportive progress email highlighting {strength}, addressing {growth_area}, and suggesting 2 practical ways to support at home.",
+        "vars": {
+          "student": "Alex M.",
+          "strength": "strong class participation",
+          "growth_area": "turning in weekly reading logs on time"
+        },
+        "simSteps": [
+          "Checks prior family emails",
+          "Balances praise & next step",
+          "Drafts supportive parent note"
+        ],
+        "simOutput": "Parent Email Ready:\n• Strengths-first encouraging tone\n• 2 concrete home support ideas"
+      },
+      {
+        "id": "ed-man-quiz",
+        "mode": "manual",
+        "title": "Generate Study Guide & Quiz from Handout",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive"
+        ],
+        "summary": "Turns any reading packet or slide deck in Drive into a student study guide plus an answer-keyed quiz.",
+        "template": "Read the handout or slides in @Google Drive matching {handout}. Create: (1) a 1-page student study guide with key vocabulary, and (2) an 8-question mixed quiz (5 multiple-choice, 3 short-answer) with a separate answer key.",
+        "vars": {
+          "handout": "Ecosystems Slides"
+        },
+        "simSteps": [
+          "Reads handout/slides in Drive",
+          "Extracts key terms & concepts",
+          "Builds quiz + answer key"
+        ],
+        "simOutput": "Study Pack Ready:\n• 1-page vocab & concept guide\n• 8-question quiz + full answer key"
       }
     ],
     "pt": [
@@ -4537,6 +5623,69 @@
           "Lê ementa"
         ],
         "simOutput": "Tabela de avaliação extraída."
+      },
+      {
+        "id": "ed-man-lesson",
+        "mode": "manual",
+        "title": "Plano de Aula Adaptado a partir de Materiais no Drive",
+        "timeSaved": "25 min",
+        "apps": [
+          "drive"
+        ],
+        "summary": "Transforma anotações do Drive em um plano de aula de 50 minutos com atividades adaptadas por nível.",
+        "template": "Abra minhas notas de unidade no @Google Drive sobre {topic}. Monte um plano de aula de 50 minutos com aquecimento, atividade principal, verificação final e 3 níveis de adaptação (reforço, regular e aprofundamento).",
+        "vars": {
+          "topic": "Frações OU História Cap. 4"
+        },
+        "simSteps": [
+          "Lê plano base no Drive",
+          "Distribui tempos da aula",
+          "Cria 3 níveis de atividade"
+        ],
+        "simOutput": "Plano de Aula Pronto:\n• Roteiro de 50 min + atividade final\n• 3 trilhas de adaptação incluídas"
+      },
+      {
+        "id": "ed-man-parent",
+        "mode": "manual",
+        "title": "E-mail Empático de Acompanhamento para Pais",
+        "timeSaved": "12 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Redige comunicado construtivo destacando pontos fortes, um ponto de melhoria e dicas práticas para casa.",
+        "template": "Verifique conversas anteriores no @Gmail com a família de {student} (se houver) e redija um e-mail acolhedor destacando {strength}, abordando {growth_area} e sugerindo 2 formas práticas de apoio em casa.",
+        "vars": {
+          "student": "Lucas M.",
+          "strength": "ótima participação em sala",
+          "growth_area": "entrega pontual das tarefas semanais"
+        },
+        "simSteps": [
+          "Confere histórico com a família",
+          "Equilibra elogio e orientação",
+          "Redige comunicado empático"
+        ],
+        "simOutput": "Comunicado Pronto:\n• Tom acolhedor focado em parceria\n• 2 sugestões práticas para a família"
+      },
+      {
+        "id": "ed-man-quiz",
+        "mode": "manual",
+        "title": "Criar Guia de Estudo e Questionário de Apostila",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive"
+        ],
+        "summary": "Transforma qualquer apostila ou apresentação do Drive em guia de revisão + prova com gabarito.",
+        "template": "Leia a apostila ou slides no @Google Drive chamado {handout}. Crie: (1) um guia de revisão de 1 página com conceitos-chave e (2) um questionário de 8 questões (5 objetivas, 3 discursivas) com gabarito separado.",
+        "vars": {
+          "handout": "Slides Ecossistemas"
+        },
+        "simSteps": [
+          "Lê apostila/slides no Drive",
+          "Extrai conceitos principais",
+          "Gera revisão + prova com gabarito"
+        ],
+        "simOutput": "Kit de Avaliação Pronto:\n• Guia de revisão de 1 página\n• 8 questões + gabarito completo"
       }
     ]
   },
@@ -4818,6 +5967,70 @@
           "Checks conflicts on Calendar"
         ],
         "simOutput": "Top 3 slots ranked."
+      },
+      {
+        "id": "op-man-sop",
+        "mode": "manual",
+        "title": "Turn Messy Email Instructions into a Clean SOP",
+        "timeSaved": "25 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Extracts tribal knowledge from an email thread and formats it as a repeatable Standard Operating Procedure.",
+        "template": "Find the @Gmail thread explaining {process} and check @Google Drive for any related checklist. Rewrite it into a clean SOP with: Purpose, Owner, Step-by-Step Instructions, Quality Checks, and Common Exceptions.",
+        "vars": {
+          "process": "vendor onboarding OR returns handling"
+        },
+        "simSteps": [
+          "Extracts process steps from Gmail",
+          "Checks existing Drive templates",
+          "Formats standardized SOP"
+        ],
+        "simOutput": "SOP Draft Ready:\n• 7 numbered steps + QC checklist\n• Exception handling documented"
+      },
+      {
+        "id": "op-man-incident",
+        "mode": "manual",
+        "title": "Operational Bottleneck & Escalation Digest",
+        "timeSaved": "18 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Summarizes active supply, fulfillment, or support escalations into an executive triage table.",
+        "template": "Scan @Gmail from the past 7 days for urgent threads matching {keyword} and link any related tracker in @Google Drive. Output a triage table sorted by impact with: Issue, Owner, Blocker, and Recommended Next Action.",
+        "vars": {
+          "keyword": "delay OR escalation OR out of stock"
+        },
+        "simSteps": [
+          "Scans 7d escalation emails",
+          "Cross-checks Drive trackers",
+          "Outputs priority triage table"
+        ],
+        "simOutput": "Escalation Triage:\n• 4 active bottlenecks ranked by impact\n• Owners & next actions assigned"
+      },
+      {
+        "id": "op-man-onboarding",
+        "mode": "manual",
+        "title": "New Hire First-Week Schedule & Checklist",
+        "timeSaved": "20 min",
+        "apps": [
+          "calendar",
+          "drive",
+          "gmail"
+        ],
+        "summary": "Builds a complete Week-1 onboarding plan using your HR handbook in Drive and open Calendar slots.",
+        "template": "Reference our onboarding handbook in @Google Drive and check @Google Calendar next week for open intro slots. Build a Day-1 to Day-5 onboarding schedule for a new {role} plus a welcome email draft.",
+        "vars": {
+          "role": "Operations Coordinator"
+        },
+        "simSteps": [
+          "Reads HR handbook in Drive",
+          "Finds intro slots on Calendar",
+          "Builds 5-day plan + welcome email"
+        ],
+        "simOutput": "New Hire Kit Ready:\n• 5-day structured schedule\n• Welcome email draft ready to send"
       }
     ],
     "pt": [
@@ -5097,6 +6310,70 @@
           "Checa conflitos na Agenda"
         ],
         "simOutput": "3 horários sugeridos."
+      },
+      {
+        "id": "op-man-sop",
+        "mode": "manual",
+        "title": "Transformar Instruções de E-mail em POP Padronizado",
+        "timeSaved": "25 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Converte explicações soltas de e-mails em um Procedimento Operacional Padrão claro e replicável.",
+        "template": "Encontre a conversa no @Gmail explicando {process} e verifique no @Google Drive algum checklist relacionado. Reescreva como um POP limpo com: Objetivo, Responsável, Passo a Passo, Conferências e Exceções.",
+        "vars": {
+          "process": "cadastro de fornecedor OU trocas e devoluções"
+        },
+        "simSteps": [
+          "Extrai passos da conversa no Gmail",
+          "Confere modelos no Drive",
+          "Formata POP padronizado"
+        ],
+        "simOutput": "POP Pronto:\n• 7 passos numerados + checklist\n• Tratamento de exceções documentado"
+      },
+      {
+        "id": "op-man-incident",
+        "mode": "manual",
+        "title": "Resumo de Gargalos e Escalonamentos Operacionais",
+        "timeSaved": "18 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Consolida atrasos, faltas de estoque ou escalonamentos dos últimos 7 dias em uma tabela de triagem.",
+        "template": "Analise o @Gmail dos últimos 7 dias buscando urgências com {keyword} e vincule planilhas relacionadas no @Google Drive. Gere uma tabela por impacto com: Problema, Responsável, Impedimento e Próxima Ação.",
+        "vars": {
+          "keyword": "atraso OR escalonamento OR ruptura"
+        },
+        "simSteps": [
+          "Varre e-mails urgentes (7d)",
+          "Cruza controles no Drive",
+          "Gera tabela de triagem"
+        ],
+        "simOutput": "Triagem Operacional:\n• 4 gargalos ranqueados por impacto\n• Responsáveis e ações sugeridos"
+      },
+      {
+        "id": "op-man-onboarding",
+        "mode": "manual",
+        "title": "Agenda e Checklist da 1ª Semana de Novo Colaborador",
+        "timeSaved": "20 min",
+        "apps": [
+          "calendar",
+          "drive",
+          "gmail"
+        ],
+        "summary": "Monta o roteiro da primeira semana usando seu manual de integração no Drive e horários livres na Agenda.",
+        "template": "Consulte nosso manual de integração no @Google Drive e verifique no @Google Calendar horários livres na próxima semana. Crie um roteiro do Dia 1 ao Dia 5 para um novo {role} mais um rascunho de e-mail de boas-vindas.",
+        "vars": {
+          "role": "Analista de Operações"
+        },
+        "simSteps": [
+          "Lê manual de RH no Drive",
+          "Busca horários livres na Agenda",
+          "Monta roteiro + boas-vindas"
+        ],
+        "simOutput": "Kit de Integração Pronto:\n• Roteiro completo de 5 dias\n• E-mail de boas-vindas redigido"
       }
     ]
   },
@@ -5355,6 +6632,93 @@
           "Reads PDF in Drive"
         ],
         "simOutput": "Payment schedule & terms summarized."
+      },
+      {
+        "id": "ac-man-missing-docs",
+        "mode": "manual",
+        "title": "Draft Client Missing-Receipt Chase Email",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Checks what a client has already sent and drafts a polite itemized list of missing receipts or bank statements.",
+        "template": "Check @Gmail and @Google Drive for documents received from {client} for {period}. Compare against standard monthly bookkeeping items (bank statements, credit card PDFs, payroll, major receipts) and draft a friendly email requesting only what is missing.",
+        "vars": {
+          "client": "Harbor Bistro",
+          "period": "last month"
+        },
+        "simSteps": [
+          "Audits received docs in Gmail & Drive",
+          "Identifies missing statements",
+          "Drafts polite client request"
+        ],
+        "simOutput": "Client Request Ready:\n• Confirms 4 docs already received\n• Lists 2 missing PDFs cleanly"
+      },
+      {
+        "id": "ac-man-variance",
+        "mode": "manual",
+        "title": "Explain Monthly Budget vs. Actual Variances",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Reads a P&L or budget sheet in Drive and writes a crisp executive narrative explaining the biggest variances.",
+        "template": "Review the financial sheet in @Google Drive matching {report_name} and check @Gmail for any context on unusual expenses. Write a 5-bullet executive commentary highlighting the top revenue and expense variances.",
+        "vars": {
+          "report_name": "Monthly P&L OR Budget vs Actual"
+        },
+        "simSteps": [
+          "Reads P&L sheet in Drive",
+          "Checks Gmail for expense context",
+          "Writes 5-bullet variance brief"
+        ],
+        "simOutput": "Variance Commentary:\n• Top 3 expense drivers explained\n• Ready to paste into client report"
+      },
+      {
+        "id": "ac-man-tax-prep",
+        "mode": "manual",
+        "title": "Client Tax-Season Document Readiness Check",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Audits a client folder in Drive and recent emails to build a quick tax-filing readiness checklist.",
+        "template": "Inspect @Google Drive files and @Gmail threads for {client} related to {tax_year} tax prep. List received forms, flag potential missing schedules or deduction receipts, and summarize open questions.",
+        "vars": {
+          "client": "Summit Dental",
+          "tax_year": "FY2026"
+        },
+        "simSteps": [
+          "Audits client tax folder in Drive",
+          "Checks recent Gmail attachments",
+          "Flags missing tax forms"
+        ],
+        "simOutput": "Tax Readiness Check:\n• 8 forms verified in Drive\n• 2 missing schedules flagged"
+      },
+      {
+        "id": "ac-man-close",
+        "mode": "manual",
+        "title": "Month-End Close Blocker Summary",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
+        "summary": "Pulls open reconciliation questions, unapproved bills, and close deadlines into one quick status brief.",
+        "template": "Scan @Gmail from the past 7 days for open items matching {keyword}, check our close checklist in @Google Drive, and review @Google Calendar deadlines. Summarize what is blocking month-end close right now.",
+        "vars": {
+          "keyword": "reconcile OR uncategorized OR invoice approval"
+        },
+        "simSteps": [
+          "Scans 7d close-related emails",
+          "Checks close checklist in Drive",
+          "Lists top blockers & due dates"
+        ],
+        "simOutput": "Close Status Brief:\n• 3 uncategorized items waiting\n• Close deadline in 2 business days"
       }
     ],
     "pt": [
@@ -5611,6 +6975,93 @@
           "Lê contrato no Drive"
         ],
         "simOutput": "Resumo financeiro extraído."
+      },
+      {
+        "id": "ac-man-missing-docs",
+        "mode": "manual",
+        "title": "Cobrar Notas Fiscais e Comprovantes Faltantes",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Confere o que o cliente já enviou e redige uma lista educada apenas com os extratos e notas que faltam.",
+        "template": "Verifique no @Gmail e no @Google Drive os documentos recebidos de {client} referentes a {period}. Compare com o pacote mensal padrão (extratos bancários, cartão, folha e notas) e redija um e-mail cordial pedindo apenas o que falta.",
+        "vars": {
+          "client": "Restaurante Porto",
+          "period": "mês passado"
+        },
+        "simSteps": [
+          "Confere arquivos já enviados",
+          "Identifica documentos faltantes",
+          "Redige cobrança cordial"
+        ],
+        "simOutput": "E-mail Pronto:\n• Confirma 4 documentos recebidos\n• Solicita apenas os 2 PDFs pendentes"
+      },
+      {
+        "id": "ac-man-variance",
+        "mode": "manual",
+        "title": "Explicar Variações de Orçado vs. Realizado",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Lê o DRE ou planilha orçamentária no Drive e escreve um comentário executivo sobre os maiores desvios.",
+        "template": "Analise a planilha financeira no @Google Drive chamada {report_name} e confira no @Gmail justificativas de despesas atípicas. Escreva um resumo executivo em 5 tópicos destacando as principais variações.",
+        "vars": {
+          "report_name": "DRE Mensal OU Orçado x Realizado"
+        },
+        "simSteps": [
+          "Lê DRE/planilha no Drive",
+          "Busca contexto no Gmail",
+          "Redige análise em 5 tópicos"
+        ],
+        "simOutput": "Comentário Gerencial:\n• 3 maiores desvios explicados\n• Pronto para anexar ao relatório"
+      },
+      {
+        "id": "ac-man-tax-prep",
+        "mode": "manual",
+        "title": "Conferência de Documentos para Declaração Fiscal",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Audita a pasta do cliente no Drive e e-mails recentes para gerar um checklist de prontidão fiscal.",
+        "template": "Verifique arquivos no @Google Drive e e-mails no @Gmail de {client} para a declaração de {tax_year}. Liste comprovantes recebidos, informe o que pode estar faltando e resuma pendências.",
+        "vars": {
+          "client": "Clínica Aurora",
+          "tax_year": "2026"
+        },
+        "simSteps": [
+          "Audita pasta fiscal no Drive",
+          "Confere anexos no Gmail",
+          "Sinaliza pendências fiscais"
+        ],
+        "simOutput": "Checklist Fiscal:\n• 8 comprovantes conferidos\n• 2 informes pendentes destacados"
+      },
+      {
+        "id": "ac-man-close",
+        "mode": "manual",
+        "title": "Resumo de Pendências do Fechamento Mensal",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
+        "summary": "Reúne dúvidas de conciliação, aprovações pendentes e prazos da Agenda em um único panorama.",
+        "template": "Varra o @Gmail dos últimos 7 dias buscando pendências com {keyword}, confira o checklist de fechamento no @Google Drive e os prazos no @Google Calendar. Resuma o que está travando o fechamento.",
+        "vars": {
+          "keyword": "conciliação OR nota pendente OR aprovação"
+        },
+        "simSteps": [
+          "Varre e-mails de fechamento (7d)",
+          "Consulta checklist no Drive",
+          "Lista travas e prazos"
+        ],
+        "simOutput": "Status do Fechamento:\n• 3 lançamentos aguardando retorno\n• Prazo final em 2 dias úteis"
       }
     ]
   },
@@ -5872,6 +7323,91 @@
           "Pulls review invite, emails & spec doc"
         ],
         "simOutput": "Design review checklist ready."
+      },
+      {
+        "id": "ar-man-rfi",
+        "mode": "manual",
+        "title": "Draft Clear RFI Response for Contractor",
+        "timeSaved": "18 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Cross-checks a contractor's Request for Information against project specs in Drive and drafts a precise reply.",
+        "template": "Find the contractor RFI email in @Gmail about {rfi_topic} and check our project spec or drawing notes in @Google Drive. Draft a clear, technical RFI response stating the exact specification, reference sheet placeholder, and whether any cost/schedule impact applies.",
+        "vars": {
+          "rfi_topic": "window mullion detail OR slab elevation"
+        },
+        "simSteps": [
+          "Reads contractor RFI in Gmail",
+          "Checks spec notes in Drive",
+          "Drafts formal RFI response"
+        ],
+        "simOutput": "RFI Response Drafted:\n• Spec clarification + sheet reference\n• Cost/schedule impact noted clearly"
+      },
+      {
+        "id": "ar-man-change-order",
+        "mode": "manual",
+        "title": "Summarize Scope Creep & Change-Order Impact",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Compares recent client email requests against the signed scope doc in Drive to document extra services cleanly.",
+        "template": "Compare recent client requests in @Gmail for {project} against our signed agreement in @Google Drive. List every request outside original scope and draft a polite Additional Services / Change Order summary email.",
+        "vars": {
+          "project": "Bayview Residence"
+        },
+        "simSteps": [
+          "Compares emails vs. signed scope",
+          "Lists out-of-scope requests",
+          "Drafts polite change-order note"
+        ],
+        "simOutput": "Scope Audit Ready:\n• 3 out-of-scope additions identified\n• Client-friendly fee note drafted"
+      },
+      {
+        "id": "ar-man-site-report",
+        "mode": "manual",
+        "title": "Turn Site Visit Notes into Client Field Report",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail",
+          "calendar"
+        ],
+        "summary": "Converts raw site-walk notes in Drive into a polished field observation report with punch-list owners.",
+        "template": "Read my site visit notes in @Google Drive for {project} and check the visit date on @Google Calendar. Format a clean Field Observation Report with: Progress Summary, Deficiencies/Punch List (with responsible trade), and Next Milestone.",
+        "vars": {
+          "project": "Oak St Renovation"
+        },
+        "simSteps": [
+          "Reads raw site notes in Drive",
+          "Confirms visit date on Calendar",
+          "Formats polished field report"
+        ],
+        "simOutput": "Field Report Ready:\n• Progress summary + 5 punch items\n• Ready to email to owner & GC"
+      },
+      {
+        "id": "ar-man-permit",
+        "mode": "manual",
+        "title": "Municipal Permit & Code Feedback Checklist",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Extracts city plan-check comments from emails or PDFs into an actionable revision checklist by discipline.",
+        "template": "Find plan-check or permit review emails in @Gmail and review PDFs in @Google Drive for {project}. Organize every city comment into a revision checklist grouped by discipline (Architectural, Structural, MEP, Civil).",
+        "vars": {
+          "project": "Linden Mixed-Use Permit"
+        },
+        "simSteps": [
+          "Extracts city plan-check comments",
+          "Groups items by discipline",
+          "Builds revision checklist"
+        ],
+        "simOutput": "Permit Revision List:\n• 11 comments grouped by discipline\n• Priority resubmittal items highlighted"
       }
     ],
     "pt": [
@@ -6131,6 +7667,91 @@
           "Unifica convite, e-mails e memorial"
         ],
         "simOutput": "Checklist de revisão pronto."
+      },
+      {
+        "id": "ar-man-rfi",
+        "mode": "manual",
+        "title": "Redigir Resposta Técnica de Dúvida de Obra (RFI)",
+        "timeSaved": "18 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Cruza a dúvida da construtora no Gmail com o memorial descritivo no Drive e redige uma resposta precisa.",
+        "template": "Encontre o e-mail da obra no @Gmail sobre {rfi_topic} e consulte o memorial ou pranchas no @Google Drive. Redija uma resposta técnica objetiva indicando a especificação correta, referência de prancha e eventual impacto de prazo/custo.",
+        "vars": {
+          "rfi_topic": "detalhe de esquadria OU cota de laje"
+        },
+        "simSteps": [
+          "Lê dúvida da obra no Gmail",
+          "Confere memorial no Drive",
+          "Redige resposta técnica formal"
+        ],
+        "simOutput": "Resposta Técnica Pronta:\n• Especificação + referência de prancha\n• Impacto de prazo/custo esclarecido"
+      },
+      {
+        "id": "ar-man-change-order",
+        "mode": "manual",
+        "title": "Consolidar Alterações de Escopo e Aditivos",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Compara pedidos recentes do cliente no Gmail com a proposta assinada no Drive para formalizar extras.",
+        "template": "Compare os pedidos recentes do cliente no @Gmail para {project} com nosso contrato no @Google Drive. Liste cada solicitação fora do escopo original e redija um e-mail cordial formalizando o aditivo.",
+        "vars": {
+          "project": "Residência Jardim Europa"
+        },
+        "simSteps": [
+          "Compara e-mails com contrato",
+          "Lista pedidos extras",
+          "Redige proposta de aditivo"
+        ],
+        "simOutput": "Auditoria de Escopo:\n• 3 alterações fora do contrato\n• E-mail elegante de aditivo pronto"
+      },
+      {
+        "id": "ar-man-site-report",
+        "mode": "manual",
+        "title": "Transformar Notas de Visita em Relatório de Obra",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail",
+          "calendar"
+        ],
+        "summary": "Converte anotações brutas da visita técnica no Drive em um relatório de acompanhamento pronto para envio.",
+        "template": "Leia minhas anotações de visita no @Google Drive para {project} e confirme a data no @Google Calendar. Formate um Relatório de Obra com: Avanço Físico, Pendências por Fornecedor e Próxima Etapa.",
+        "vars": {
+          "project": "Reforma Rua Oscar Freire"
+        },
+        "simSteps": [
+          "Lê notas da visita no Drive",
+          "Confere data na Agenda",
+          "Formata relatório profissional"
+        ],
+        "simOutput": "Relatório de Obra Pronto:\n• Resumo do avanço + 5 pendências\n• Pronto para envio ao cliente e obra"
+      },
+      {
+        "id": "ar-man-permit",
+        "mode": "manual",
+        "title": "Checklist de Exigências de Prefeitura e Aprovação",
+        "timeSaved": "20 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Extrai comunique-se ou pareceres da prefeitura em um checklist de correções separado por disciplina.",
+        "template": "Encontre e-mails de aprovação no @Gmail e pareceres no @Google Drive de {project}. Organize todas as exigências em um checklist separado por disciplina (Arquitetura, Estrutura, Instalações, Legalização).",
+        "vars": {
+          "project": "Aprovação Edifício Pinheiros"
+        },
+        "simSteps": [
+          "Extrai exigências da prefeitura",
+          "Agrupa por disciplina",
+          "Monta checklist de revisão"
+        ],
+        "simOutput": "Checklist de Aprovação:\n• 11 exigências agrupadas\n• Itens críticos para protocolo destacados"
       }
     ]
   },
@@ -6371,6 +7992,112 @@
           "Lists expansion targets"
         ],
         "simOutput": "Quarterly Account Review:\n• 2 strong case-study candidates identified"
+      },
+      {
+        "id": "cn-man-discovery",
+        "mode": "manual",
+        "title": "Synthesize Discovery Interviews into Insights",
+        "timeSaved": "30 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Distills multiple stakeholder interview notes in Drive into themes, friction points, and quick-win recommendations.",
+        "template": "Read the stakeholder interview notes in @Google Drive for {client_engagement}. Synthesize the top 5 recurring themes, 3 root-cause bottlenecks, supporting quotes, and 3 high-impact 30-day quick wins.",
+        "vars": {
+          "client_engagement": "Meridian Ops Discovery"
+        },
+        "simSteps": [
+          "Reads interview notes in Drive",
+          "Clusters recurring themes",
+          "Outputs bottlenecks & quick wins"
+        ],
+        "simOutput": "Discovery Synthesis:\n• 5 themes · 3 root causes\n• 3 concrete 30-day quick wins"
+      },
+      {
+        "id": "cn-man-exec-memo",
+        "mode": "manual",
+        "title": "Draft 1-Page Executive Steering Memo",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Creates a crisp McKinsey-style Pyramid Principle update memo for C-suite sponsors from recent workstream docs.",
+        "template": "Review recent workstream updates in @Gmail and @Google Drive for {engagement}. Draft a 1-page executive steering memo using Pyramid Principle: Headline Recommendation, Progress vs. Plan (RAG status), Key Decisions Needed, and Next 2 Weeks.",
+        "vars": {
+          "engagement": "ERP Transformation"
+        },
+        "simSteps": [
+          "Reviews workstream emails & docs",
+          "Structures Pyramid Principle memo",
+          "Highlights decisions needed"
+        ],
+        "simOutput": "Steering Memo Ready:\n• Executive headline + RAG status\n• 2 C-suite decisions framed clearly"
+      },
+      {
+        "id": "cn-man-sow",
+        "mode": "manual",
+        "title": "Scope & Deliverables Check Against SOW",
+        "timeSaved": "18 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Audits recent client email requests against your signed SOW in Drive to protect margins and flag Phase-2 upsells.",
+        "template": "Compare recent @Gmail requests for {client} against our signed Statement of Work in @Google Drive. Flag any deliverables outside the SOW and suggest how to frame them as a Phase-2 extension.",
+        "vars": {
+          "client": "Vanguard Retail"
+        },
+        "simSteps": [
+          "Reads signed SOW in Drive",
+          "Checks recent client emails",
+          "Flags out-of-scope & Phase-2 items"
+        ],
+        "simOutput": "SOW Alignment Check:\n• 2 out-of-scope requests flagged\n• Phase-2 upsell framing ready"
+      },
+      {
+        "id": "cn-man-workshop",
+        "mode": "manual",
+        "title": "Prepare Client Workshop Agenda & Pre-Read",
+        "timeSaved": "20 min",
+        "apps": [
+          "calendar",
+          "drive",
+          "gmail"
+        ],
+        "summary": "Builds a timed facilitation agenda and crisp pre-read email based on the Calendar invite and Drive materials.",
+        "template": "Check the upcoming @Google Calendar workshop for {workshop_name} and link background docs in @Google Drive. Create a timed facilitation agenda with discussion prompts plus a concise pre-read email for attendees.",
+        "vars": {
+          "workshop_name": "Q3 Strategy Offsite"
+        },
+        "simSteps": [
+          "Checks workshop invite & attendees",
+          "Links background Drive docs",
+          "Builds timed agenda + pre-read"
+        ],
+        "simOutput": "Workshop Kit Ready:\n• Timed 2-hour facilitation plan\n• Crisp attendee pre-read email"
+      },
+      {
+        "id": "cn-man-proposal",
+        "mode": "manual",
+        "title": "Pull Past Case Studies for New RFP Pitch",
+        "timeSaved": "25 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Searches your Drive archive for relevant past engagements and drafts a tailored executive summary for a new RFP.",
+        "template": "Search @Google Drive for past proposals and case studies relevant to {industry_problem}, and check @Gmail for any RFP details. Draft a tailored 1-page pitch executive summary referencing our 2 strongest relevant proof points.",
+        "vars": {
+          "industry_problem": "supply chain automation OR AI readiness"
+        },
+        "simSteps": [
+          "Searches Drive archive for cases",
+          "Checks RFP details in Gmail",
+          "Drafts tailored pitch summary"
+        ],
+        "simOutput": "RFP Executive Summary:\n• 2 matching case studies woven in\n• Ready for deck or proposal doc"
       }
     ],
     "pt": [
@@ -6609,6 +8336,112 @@
           "Identifica expansões"
         ],
         "simOutput": "Revisão Trimestral:\n• 2 bons cases identificados"
+      },
+      {
+        "id": "cn-man-discovery",
+        "mode": "manual",
+        "title": "Sintetizar Entrevistas de Diagnóstico em Insights",
+        "timeSaved": "30 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Consolida entrevistas com stakeholders no Drive em temas recorrentes, gargalos e vitórias rápidas de 30 dias.",
+        "template": "Leia as notas de entrevistas no @Google Drive do projeto {client_engagement}. Sintetize os 5 temas mais recorrentes, 3 gargalos raiz, falas de apoio e 3 vitórias rápidas de alto impacto para 30 dias.",
+        "vars": {
+          "client_engagement": "Diagnóstico Operacional Meridiano"
+        },
+        "simSteps": [
+          "Lê notas de entrevistas no Drive",
+          "Agrupa padrões recorrentes",
+          "Propõe 3 vitórias rápidas"
+        ],
+        "simOutput": "Síntese de Diagnóstico:\n• 5 temas · 3 causas raiz\n• 3 ações rápidas de 30 dias"
+      },
+      {
+        "id": "cn-man-exec-memo",
+        "mode": "manual",
+        "title": "Redigir Memorando Executivo de 1 Página",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Cria um memorando executivo no Princípio da Pirâmide para comitês de direção a partir de docs e e-mails.",
+        "template": "Revise atualizações recentes no @Gmail e @Google Drive de {engagement}. Redija um memorando executivo de 1 página com: Recomendação Principal, Status vs. Plano (Farol), Decisões Necessárias e Próximas 2 Semanas.",
+        "vars": {
+          "engagement": "Transformação ERP"
+        },
+        "simSteps": [
+          "Revê atualizações das frentes",
+          "Estrutura Princípio da Pirâmide",
+          "Destaca decisões executivas"
+        ],
+        "simOutput": "Memorando Pronto:\n• Recomendação + farol de status\n• 2 decisões de diretoria estruturadas"
+      },
+      {
+        "id": "cn-man-sow",
+        "mode": "manual",
+        "title": "Conferir Entregáveis vs. Escopo Contratado (SOW)",
+        "timeSaved": "18 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Compara demandas recentes do cliente no Gmail com a proposta/SOW no Drive para proteger margem e propor Fase 2.",
+        "template": "Compare pedidos recentes no @Gmail de {client} com o escopo contratado no @Google Drive. Sinalize qualquer demanda fora do escopo e sugira como posicioná-la como Fase 2.",
+        "vars": {
+          "client": "Varejo Vanguarda"
+        },
+        "simSteps": [
+          "Lê escopo assinado no Drive",
+          "Analisa pedidos no Gmail",
+          "Sinaliza extras e oportunidade Fase 2"
+        ],
+        "simOutput": "Checagem de Escopo:\n• 2 demandas fora do SOW identificadas\n• Argumento de Fase 2 estruturado"
+      },
+      {
+        "id": "cn-man-workshop",
+        "mode": "manual",
+        "title": "Preparar Pauta e Leitura Prévia de Workshop",
+        "timeSaved": "20 min",
+        "apps": [
+          "calendar",
+          "drive",
+          "gmail"
+        ],
+        "summary": "Monta uma agenda cronometrada de facilitação e e-mail de leitura prévia usando Agenda e Drive.",
+        "template": "Verifique o evento no @Google Calendar de {workshop_name} e vincule materiais de apoio no @Google Drive. Crie uma pauta cronometrada com perguntas-guia mais um e-mail objetivo de leitura prévia.",
+        "vars": {
+          "workshop_name": "Workshop Estratégico Q3"
+        },
+        "simSteps": [
+          "Confere convite e participantes",
+          "Vincula materiais do Drive",
+          "Gera pauta + e-mail prévio"
+        ],
+        "simOutput": "Kit de Workshop Pronto:\n• Roteiro cronometrado de 2 horas\n• E-mail de preparação pronto"
+      },
+      {
+        "id": "cn-man-proposal",
+        "mode": "manual",
+        "title": "Reunir Cases Anteriores para Nova Proposta (RFP)",
+        "timeSaved": "25 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Busca projetos anteriores relevantes no Drive e redige um sumário executivo sob medida para nova proposta.",
+        "template": "Pesquise no @Google Drive propostas e cases passados ligados a {industry_problem}, e confira detalhes da RFP no @Gmail. Redija um sumário executivo de 1 página destacando nossos 2 melhores cases.",
+        "vars": {
+          "industry_problem": "automação com IA OU eficiência operacional"
+        },
+        "simSteps": [
+          "Busca cases aderentes no Drive",
+          "Lê requisitos da RFP no Gmail",
+          "Redige sumário executivo"
+        ],
+        "simOutput": "Sumário de Proposta Pronto:\n• 2 cases relevantes integrados\n• Pronto para apresentação comercial"
       }
     ]
   },
@@ -6868,6 +8701,91 @@
           "Matches Drive proposal & Gmail thread"
         ],
         "simOutput": "Past pricing & scope summarized."
+      },
+      {
+        "id": "fr-man-invoice-nudge",
+        "mode": "manual",
+        "title": "Polite Overdue Invoice Follow-Up Email",
+        "timeSaved": "10 min",
+        "apps": [
+          "gmail"
+        ],
+        "summary": "Locates an unpaid invoice thread and drafts a firm, friendly payment reminder that preserves the client relationship.",
+        "template": "Find the invoice email I sent in @Gmail to {client} matching {invoice_ref}. Draft a polite, professional follow-up reminder noting the invoice number, amount, original due date, and asking when payment is scheduled.",
+        "vars": {
+          "client": "Client Name",
+          "invoice_ref": "Invoice #"
+        },
+        "simSteps": [
+          "Finds sent invoice in Gmail",
+          "Extracts invoice # & due date",
+          "Drafts polite payment nudge"
+        ],
+        "simOutput": "Payment Reminder Ready:\n• Friendly, firm 4-line follow-up\n• Exact invoice details included"
+      },
+      {
+        "id": "fr-man-scope-boundary",
+        "mode": "manual",
+        "title": "Diplomatic Out-of-Scope Request Reply",
+        "timeSaved": "12 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Says \"yes, and here is the add-on quote\" smoothly when a client asks for extra revisions or deliverables.",
+        "template": "Check my signed proposal in @Google Drive and recent @Gmail request from {client}. Draft a warm, collaborative reply confirming we can handle the extra request, noting it sits outside the current package, and offering a clear add-on option.",
+        "vars": {
+          "client": "Studio North"
+        },
+        "simSteps": [
+          "Checks agreed scope in Drive",
+          "Reviews client ask in Gmail",
+          "Drafts warm add-on reply"
+        ],
+        "simOutput": "Boundary Reply Ready:\n• Positive, collaborative tone\n• Clear add-on quote option framed"
+      },
+      {
+        "id": "fr-man-kickoff",
+        "mode": "manual",
+        "title": "Client Kickoff Brief & Asset Request Email",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
+        "summary": "Welcomes a new client with kickoff times from your Calendar and a crisp checklist of assets needed to start.",
+        "template": "Check @Google Calendar for 3 open kickoff slots next week and review my onboarding checklist in @Google Drive. Draft a polished welcome email for {client} confirming project start, listing needed assets, and offering those 3 call times.",
+        "vars": {
+          "client": "New Client"
+        },
+        "simSteps": [
+          "Finds 3 kickoff slots on Calendar",
+          "Pulls asset checklist from Drive",
+          "Drafts polished welcome email"
+        ],
+        "simOutput": "Kickoff Email Ready:\n• Asset checklist clearly itemized\n• 3 kickoff slots ready to pick"
+      },
+      {
+        "id": "fr-man-testimonial",
+        "mode": "manual",
+        "title": "Draft Testimonial & Case-Study Request",
+        "timeSaved": "10 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Uses your completed project deliverables to ask a happy client for a short, high-converting testimonial.",
+        "template": "Review my recent @Gmail wrap-up thread and final deliverable notes in @Google Drive for {client}. Draft a brief, low-friction email thanking them and asking for a 2-sentence testimonial with 3 easy prompt questions.",
+        "vars": {
+          "client": "Bloom Brand"
+        },
+        "simSteps": [
+          "Reviews project outcomes",
+          "Drafts low-friction ask",
+          "Includes 3 quick prompt questions"
+        ],
+        "simOutput": "Testimonial Ask Ready:\n• Warm wrap-up thank-you\n• 3 easy questions for fast reply"
       }
     ],
     "pt": [
@@ -7125,6 +9043,91 @@
           "Cruza Drive e Gmail"
         ],
         "simOutput": "Histórico de preço e escopo resumido."
+      },
+      {
+        "id": "fr-man-invoice-nudge",
+        "mode": "manual",
+        "title": "Cobrança Educada de Fatura em Atraso",
+        "timeSaved": "10 min",
+        "apps": [
+          "gmail"
+        ],
+        "summary": "Localiza a fatura enviada no Gmail e redige um lembrete firme e gentil preservando o bom relacionamento.",
+        "template": "Encontre no @Gmail o e-mail de cobrança enviado para {client} contendo {invoice_ref}. Redija um lembrete educado e profissional informando número da nota, valor, vencimento e perguntando a previsão de pagamento.",
+        "vars": {
+          "client": "Nome do Cliente",
+          "invoice_ref": "Fatura OU Nota Fiscal"
+        },
+        "simSteps": [
+          "Localiza cobrança no Gmail",
+          "Extrai valor e vencimento",
+          "Redige lembrete cordial"
+        ],
+        "simOutput": "Lembrete Pronto:\n• Texto gentil e direto em 4 linhas\n• Dados exatos da fatura incluídos"
+      },
+      {
+        "id": "fr-man-scope-boundary",
+        "mode": "manual",
+        "title": "Resposta Diplomática para Pedido Fora do Escopo",
+        "timeSaved": "12 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Responde \"sim, e aqui está o orçamento adicional\" com elegância quando o cliente pede extras.",
+        "template": "Consulte minha proposta aprovada no @Google Drive e o pedido recente no @Gmail de {client}. Redija uma resposta colaborativa confirmando que podemos atender o extra, explicando que está fora do pacote atual e oferecendo uma opção de aditivo.",
+        "vars": {
+          "client": "Estúdio Norte"
+        },
+        "simSteps": [
+          "Confere escopo aprovado no Drive",
+          "Lê solicitação no Gmail",
+          "Redige resposta com orçamento extra"
+        ],
+        "simOutput": "Resposta Pronta:\n• Tom positivo e profissional\n• Opção de aditivo apresentada sem atrito"
+      },
+      {
+        "id": "fr-man-kickoff",
+        "mode": "manual",
+        "title": "E-mail de Kickoff e Solicitação de Materiais",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
+        "summary": "Dá as boas-vindas ao novo cliente com horários livres da Agenda e checklist dos materiais para começar.",
+        "template": "Verifique no @Google Calendar 3 horários livres para kickoff na próxima semana e consulte meu checklist no @Google Drive. Redija um e-mail de boas-vindas para {client} listando os materiais necessários e sugerindo os 3 horários.",
+        "vars": {
+          "client": "Novo Cliente"
+        },
+        "simSteps": [
+          "Busca 3 horários na Agenda",
+          "Consulta checklist no Drive",
+          "Redige e-mail de boas-vindas"
+        ],
+        "simOutput": "E-mail de Kickoff Pronto:\n• Checklist de materiais organizado\n• 3 opções de horário prontas"
+      },
+      {
+        "id": "fr-man-testimonial",
+        "mode": "manual",
+        "title": "Solicitar Depoimento e Estudo de Caso",
+        "timeSaved": "10 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Usa os resultados da entrega concluída para pedir um depoimento curto e fácil de responder.",
+        "template": "Revise o encerramento recente no @Gmail e os entregáveis no @Google Drive de {client}. Redija um e-mail curto de agradecimento pedindo um depoimento de 2 frases com 3 perguntas simples para facilitar a resposta.",
+        "vars": {
+          "client": "Marca Florir"
+        },
+        "simSteps": [
+          "Revê resultados entregues",
+          "Redige pedido sem fricção",
+          "Inclui 3 perguntas rápidas"
+        ],
+        "simOutput": "Pedido de Depoimento Pronto:\n• Agradecimento genuíno\n• 3 perguntas fáceis para resposta rápida"
       }
     ]
   },
@@ -7137,7 +9140,11 @@
         "autoKind": "Scheduled Action",
         "title": "Dawn Farm Office, Dispatch & Crew Briefing",
         "timeSaved": "20 min/day",
-        "apps": ["calendar", "gmail", "drive"],
+        "apps": [
+          "calendar",
+          "gmail",
+          "drive"
+        ],
         "summary": "Before heading into the paddock, pulls today's harvest/dispatch slots, flags urgent buyer or freight emails from the last 24h, and links matching block plans in Drive.",
         "template": "Every weekday at 5:30 AM, review today's @Google Calendar for harvest windows, contractor arrivals, and packhouse dispatch slots, scan @Gmail from the last 24 hours for urgent buyer, freight, or {keyword} messages, and link matching block plans in @Google Drive. Group into Priority Paddock Actions, Dispatches Today, and Urgent Replies.",
         "vars": {
@@ -7157,7 +9164,11 @@
         "autoKind": "Scheduled Action",
         "title": "Daily Buyer, Packhouse & Market Agent Orders Digest",
         "timeSaved": "25 min/day",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Consolidates incoming buyer orders, grade specifications, pallet counts, and wholesale market price sheets against Drive harvest availability and dispatch cutoffs.",
         "template": "Every day at 6:30 AM, scan @Gmail from the last 24 hours for purchase orders, packhouse allocations, or {keyword} from buyers and market agents. Extract buyer, variety, grade, tray/pallet quantity, and dispatch cutoff, cross-check against my harvest availability sheet in @Google Drive, and flag today's dispatch deadlines on @Google Calendar.",
         "vars": {
@@ -7177,7 +9188,11 @@
         "autoKind": "Scheduled Action",
         "title": "Agronomy Recommendations & PHI/REI Lockout Tracker",
         "timeSaved": "20 min/day",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Extracts agronomist scout notes, chemical spray recommendations, and lab results from Gmail, cross-checks spray logs in Drive, and drafts Calendar reminders for PHI/REI lockouts.",
         "template": "Every day at 6:00 PM, scan @Gmail for agronomist scout reports, soil/leaf lab results, or {keyword}. List recommended products, target blocks, rates, and Pre-Harvest Interval (PHI) / Re-Entry Interval (REI) windows, cross-check my spray diary in @Google Drive, and draft @Google Calendar reminders for each block's safe harvest date.",
         "vars": {
@@ -7197,7 +9212,11 @@
         "autoKind": "Scheduled Action",
         "title": "Input Supplier, Chemical & Cold-Freight Invoice Scanner",
         "timeSaved": "15 min/day",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Scans recent emails and PDF attachments for fertilizer, chemical, seed, fuel, packaging, and freight invoices, then prepares payment due-date reminders on Calendar.",
         "template": "Every day at 7:30 AM, scan @Gmail messages and PDF attachments from the last 24 hours for supplier invoices, statements, or {keyword}. Extract supplier, input category (chemical, fertilizer, packaging, freight), amount, and due date, compare against my season budget in @Google Drive, and prepare @Google Calendar reminders 3 days before each due date.",
         "vars": {
@@ -7217,7 +9236,11 @@
         "autoKind": "Scheduled Action",
         "title": "Weekly Freshcare / GlobalG.A.P. Audit Readiness Check",
         "timeSaved": "30 min/week",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Checks residue tests, water tests, calibration certificates, and biosecurity notices in Gmail against compliance folders in Drive and flags upcoming audit deadlines.",
         "template": "Every Friday at 2:00 PM, review @Gmail from the past 7 days for food-safety, residue/MRL tests, water testing, biosecurity alerts, or {keyword}. Cross-check against my compliance folder in @Google Drive, flag any missing evidence or expiring certificates, and verify upcoming audit dates on @Google Calendar.",
         "vars": {
@@ -7237,7 +9260,11 @@
         "autoKind": "Scheduled Action",
         "title": "Weekly Harvest Crew, Contractor & Roster Sync",
         "timeSaved": "25 min/week",
-        "apps": ["gmail", "calendar", "drive"],
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
         "summary": "Consolidates labour-hire confirmations, supervisor headcounts, and contractor availability against next week's harvest blocks on Calendar.",
         "template": "Every Thursday at 4:00 PM, scan @Gmail from the past 7 days for crew rosters, labour-hire confirmations, inductions, or {keyword}. Cross-check against next week's harvest blocks in @Google Calendar and crew sheets in @Google Drive, then list confirmed headcount per block and any staffing gaps.",
         "vars": {
@@ -7257,7 +9284,10 @@
         "autoKind": "Scheduled Action",
         "title": "Weekly Market Returns & Grower Settlement Review",
         "timeSaved": "25 min/week",
-        "apps": ["gmail", "drive"],
+        "apps": [
+          "gmail",
+          "drive"
+        ],
         "summary": "Summarizes wholesale agent sales reports, settlement statements, and quality downgrade notices from the past 7 days against target pricing in Drive.",
         "template": "Every Monday at 7:00 AM, scan @Gmail from the past 7 days for grower settlement statements, agent sales summaries, or {keyword}. Summarize average return per tray/bin/tonne by buyer, highlight any quality rejections or freight deductions, and compare against target margins in @Google Drive.",
         "vars": {
@@ -7277,7 +9307,11 @@
         "autoKind": "Scheduled Action",
         "title": "Machinery, Irrigation & Cold-Room Maintenance Radar",
         "timeSaved": "20 min/week",
-        "apps": ["gmail", "calendar", "drive"],
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
         "summary": "Tracks parts backorders, mechanic quotes, pump/irrigation service notes, and cold-room temperature alerts across Gmail, Calendar, and Drive.",
         "template": "Every Wednesday at 6:30 AM, review @Gmail from the past 7 days for equipment parts orders, mechanic quotes, irrigation pump alerts, or {keyword}. Cross-check service logs in @Google Drive and list overdue maintenance or scheduled technician visits on @Google Calendar.",
         "vars": {
@@ -7297,7 +9331,11 @@
         "autoKind": "Scheduled Action",
         "title": "Monthly Input Cost, Yield & Season Milestone Review",
         "timeSaved": "35 min/month",
-        "apps": ["drive", "gmail", "calendar"],
+        "apps": [
+          "drive",
+          "gmail",
+          "calendar"
+        ],
         "summary": "Reviews 30 days of supplier price changes, freight costs, buyer feedback, and seasonal milestones to protect farm margins.",
         "template": "On the 1st Monday of each month at 8:00 AM, review the past 30 days of input quotes, freight invoices, and buyer feedback in @Gmail matching {keyword}, compare against season tracking sheets in @Google Drive, and list key upcoming planting, spray, or harvest milestones on @Google Calendar.",
         "vars": {
@@ -7315,7 +9353,10 @@
         "mode": "manual",
         "title": "Instant Block Traceability & Spray Audit Pack",
         "timeSaved": "45 min",
-        "apps": ["drive", "gmail"],
+        "apps": [
+          "drive",
+          "gmail"
+        ],
         "summary": "Pulls every spray recommendation, chemical batch/SDS email, and block log for a specific block so you can respond to Freshcare, GlobalG.A.P., or buyer audits in minutes.",
         "template": "Search @Google Drive and @Gmail for all spray logs, agronomy recommendations, chemical batch numbers, SDS sheets, and withholding-period (PHI) notes related to {block} over the past {window}. Organize chronologically into an audit-ready traceability checklist and flag any missing fields.",
         "vars": {
@@ -7334,7 +9375,10 @@
         "mode": "manual",
         "title": "Compare Fertilizer, Chemical & Packaging Quotes",
         "timeSaved": "25 min",
-        "apps": ["gmail", "drive"],
+        "apps": [
+          "gmail",
+          "drive"
+        ],
         "summary": "Finds all recent supplier quotes in Gmail and historical price sheets in Drive for any farm input and outputs a clean side-by-side comparison.",
         "template": "Search @Gmail for recent supplier quotes and @Google Drive for last season's pricing on {input_item}. Build a side-by-side comparison table showing supplier, unit price, minimum order, freight cost, delivery lead time, and % change vs last season.",
         "vars": {
@@ -7352,7 +9396,11 @@
         "mode": "manual",
         "title": "Draft Weekly Crop Availability & Harvest Forecast",
         "timeSaved": "20 min",
-        "apps": ["drive", "calendar", "gmail"],
+        "apps": [
+          "drive",
+          "calendar",
+          "gmail"
+        ],
         "summary": "Combines Drive harvest notes, Calendar picking windows, and recent buyer threads to draft a crisp weekly availability update for agents and buyers.",
         "template": "Review my latest harvest forecast notes in @Google Drive, upcoming picking/dispatch dates on @Google Calendar, and last week's buyer emails in @Gmail. Draft a clear, professional weekly crop availability email for {buyer_group} covering expected volumes, sizing/quality, and order cutoff times.",
         "vars": {
@@ -7364,6 +9412,49 @@
           "Drafts ready-to-send buyer update email"
         ],
         "simOutput": "Draft Ready for Wholesale Agents:\n• Estimated volume: 42 pallets Class 1, 10 pallets Class 2\n• Peak quality & sizing highlighted\n• Order cutoff: Thu 3:00 PM for Fri cold-freight"
+      },
+      {
+        "id": "gr-man-weather-plan",
+        "mode": "manual",
+        "title": "Spray & Harvest Window Contingency Brief",
+        "timeSaved": "20 min",
+        "apps": [
+          "calendar",
+          "drive",
+          "gmail"
+        ],
+        "summary": "Cross-checks scheduled field sprays, pre-harvest intervals (PHI), and crew shifts when weather forces a reschedule.",
+        "template": "Review my upcoming field schedule on @Google Calendar, spray/PHI logs in @Google Drive, and recent agronomist emails in @Gmail for {block}. Draft a 48-hour contingency plan showing which blocks to harvest first and which sprays must shift to stay PHI-compliant.",
+        "vars": {
+          "block": "North Orchard OR Berry Blocks"
+        },
+        "simSteps": [
+          "Checks Calendar field schedule",
+          "Verifies PHI logs in Drive",
+          "Drafts 48h weather contingency"
+        ],
+        "simOutput": "Weather Contingency Ready:\n• Harvest-first priority blocks listed\n• PHI-safe spray reschedule noted"
+      },
+      {
+        "id": "gr-man-equipment",
+        "mode": "manual",
+        "title": "Machinery Parts & Maintenance History Lookup",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Instantly pulls past service invoices, part numbers, and dealer contacts for any tractor, pump, or sprayer.",
+        "template": "Search @Gmail and @Google Drive for invoices, service logs, and parts orders related to {machine}. Summarize last service date, recurring repairs, exact part numbers, and dealer contact info.",
+        "vars": {
+          "machine": "John Deere sprayer OR irrigation pump"
+        },
+        "simSteps": [
+          "Searches parts invoices in Gmail",
+          "Checks maintenance logs in Drive",
+          "Compiles part #s & dealer info"
+        ],
+        "simOutput": "Equipment History Found:\n• Last serviced 4 months ago\n• Exact filter/seal part #s & dealer listed"
       }
     ],
     "pt": [
@@ -7374,7 +9465,11 @@
         "autoKind": "Ação Agendada",
         "title": "Briefing Matinal da Fazenda, Colheita e Expedição",
         "timeSaved": "20 min/dia",
-        "apps": ["calendar", "gmail", "drive"],
+        "apps": [
+          "calendar",
+          "gmail",
+          "drive"
+        ],
         "summary": "Antes de ir para o campo, reúne janelas de colheita e expedição do dia, destaca e-mails urgentes de compradores ou frete e vincula planos de talhão no Drive.",
         "template": "Todos os dias úteis às 5h30, revise o @Google Calendar de hoje para janelas de colheita, chegada de prestadores e expedição, verifique o @Gmail das últimas 24 horas para mensagens urgentes de compradores, frete ou {keyword} e vincule planos de talhão no @Google Drive. Separe em Prioridades de Campo, Expedições de Hoje e Respostas Urgentes.",
         "vars": {
@@ -7394,7 +9489,11 @@
         "autoKind": "Ação Agendada",
         "title": "Resumo Diário de Pedidos, Packing House e Cotações",
         "timeSaved": "25 min/dia",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Consolida pedidos de compradores, especificações de classificação, volumes e tabelas de preço do mercado contra a disponibilidade de colheita no Drive.",
         "template": "Todos os dias às 6h30, analise o @Gmail das últimas 24 horas em busca de pedidos de compra, alocações de packing house ou {keyword}. Extraia comprador, variedade, classificação, caixas/paletes e horário de corte, cruze com a planilha de disponibilidade no @Google Drive e sinalize os prazos no @Google Calendar.",
         "vars": {
@@ -7414,7 +9513,11 @@
         "autoKind": "Ação Agendada",
         "title": "Receituário Agronômico e Controle de Carência (PHI/REI)",
         "timeSaved": "20 min/dia",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Extrai laudos agronômicos, recomendações de pulverização e análises de solo/folha no Gmail, cruza com o caderno de campo no Drive e calcula datas seguras de colheita.",
         "template": "Todos os dias às 18h00, verifique o @Gmail em busca de relatórios do agrônomo, análises de solo/folha ou {keyword}. Liste produtos recomendados, talhões, doses e períodos de carência (PHI) e reentrada (REI), cruze com o caderno de campo no @Google Drive e sugira lembretes no @Google Calendar para a data segura de colheita de cada talhão.",
         "vars": {
@@ -7434,7 +9537,11 @@
         "autoKind": "Ação Agendada",
         "title": "Leitor de Notas Fiscais de Insumos, Defensivos e Frete",
         "timeSaved": "15 min/dia",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Varre e-mails e anexos PDF de notas de adubos, defensivos, sementes, embalagens e frete refrigerado, preparando lembretes de vencimento na Agenda.",
         "template": "Todos os dias às 7h30, verifique mensagens e anexos PDF no @Gmail das últimas 24 horas contendo notas fiscais, boletos ou {keyword}. Extraia fornecedor, categoria (defensivo, fertilizante, embalagem, frete), valor e vencimento, compare com o orçamento da safra no @Google Drive e prepare lembretes no @Google Calendar 3 dias antes de cada vencimento.",
         "vars": {
@@ -7454,7 +9561,11 @@
         "autoKind": "Ação Agendada",
         "title": "Checklist Semanal de Auditoria (GlobalG.A.P. / Rastreabilidade)",
         "timeSaved": "30 min/sem",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Confere laudos de resíduos, análises de água, calibrações e avisos sanitários no Gmail contra as pastas de certificação no Drive e prazos na Agenda.",
         "template": "Toda sexta-feira às 14h00, revise o @Gmail dos últimos 7 dias para laudos de resíduos (LMR), análise de água, alertas fitossanitários ou {keyword}. Cruze com minha pasta de certificações no @Google Drive, aponte evidências faltantes ou certificados perto do vencimento e verifique datas de auditoria no @Google Calendar.",
         "vars": {
@@ -7474,7 +9585,11 @@
         "autoKind": "Ação Agendada",
         "title": "Sincronização Semanal de Equipe de Colheita e Terceirizados",
         "timeSaved": "25 min/sem",
-        "apps": ["gmail", "calendar", "drive"],
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
         "summary": "Consolida confirmações de turmas de colheita, encarregados e prestadores de serviço contra o cronograma de talhões da próxima semana.",
         "template": "Toda quinta-feira às 16h00, analise o @Gmail dos últimos 7 dias sobre escalas de equipe, empreiteiros, integrações de segurança ou {keyword}. Cruze com os talhões de colheita da próxima semana no @Google Calendar e planilhas de equipe no @Google Drive, listando efetivo confirmado e lacunas em aberto.",
         "vars": {
@@ -7494,7 +9609,10 @@
         "autoKind": "Ação Agendada",
         "title": "Fechamento Semanal de Preços, Vendas e Acertos",
         "timeSaved": "25 min/sem",
-        "apps": ["gmail", "drive"],
+        "apps": [
+          "gmail",
+          "drive"
+        ],
         "summary": "Resume relatórios de venda, romaneios, acertos de compradores e avisos de descarte dos últimos 7 dias comparando com a margem alvo no Drive.",
         "template": "Toda segunda-feira às 7h00, analise o @Gmail dos últimos 7 dias em busca de acertos financeiros, relatórios de venda de intermediários ou {keyword}. Resuma o preço médio líquido por caixa/tonelada por comprador, destaque devoluções ou descontos de frete e compare com as metas no @Google Drive.",
         "vars": {
@@ -7514,7 +9632,11 @@
         "autoKind": "Ação Agendada",
         "title": "Radar de Manutenção de Máquinas, Irrigação e Câmara Fria",
         "timeSaved": "20 min/sem",
-        "apps": ["gmail", "calendar", "drive"],
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
         "summary": "Acompanha pedidos de peças, orçamentos de oficina, alertas de bombas de irrigação e revisões de câmara fria entre Gmail, Agenda e Drive.",
         "template": "Toda quarta-feira às 6h30, revise o @Gmail dos últimos 7 dias para pedidos de peças, orçamentos mecânicos, alertas de irrigação ou {keyword}. Cruze com o histórico de manutenção no @Google Drive e liste revisões atrasadas ou visitas técnicas agendadas no @Google Calendar.",
         "vars": {
@@ -7534,7 +9656,11 @@
         "autoKind": "Ação Agendada",
         "title": "Revisão Mensal de Custos de Insumos, Produtividade e Safra",
         "timeSaved": "35 min/mês",
-        "apps": ["drive", "gmail", "calendar"],
+        "apps": [
+          "drive",
+          "gmail",
+          "calendar"
+        ],
         "summary": "Analisa 30 dias de variações de preço de insumos, frete, retorno de compradores e marcos da safra para proteger a rentabilidade.",
         "template": "Na 1ª segunda-feira de cada mês às 8h00, revise os últimos 30 dias de cotações de insumos, notas de frete e retorno de clientes no @Gmail sobre {keyword}, compare com planilhas da safra no @Google Drive e liste os próximos marcos de plantio, manejo ou colheita no @Google Calendar.",
         "vars": {
@@ -7552,7 +9678,10 @@
         "mode": "manual",
         "title": "Dossiê Instantâneo de Rastreabilidade e Aplicações por Talhão",
         "timeSaved": "45 min",
-        "apps": ["drive", "gmail"],
+        "apps": [
+          "drive",
+          "gmail"
+        ],
         "summary": "Reúne todas as recomendações agronômicas, lotes de defensivos, FISPQ e registros de aplicação de um talhão para responder auditorias em minutos.",
         "template": "Pesquise no @Google Drive e no @Gmail todos os registros de pulverização, receituários agronômicos, números de lote, FISPQ e períodos de carência referentes ao {block} nos últimos {window}. Organize em ordem cronológica como checklist pronto para auditoria e sinalize campos faltantes.",
         "vars": {
@@ -7571,7 +9700,10 @@
         "mode": "manual",
         "title": "Comparar Cotações de Fertilizantes, Defensivos e Embalagens",
         "timeSaved": "25 min",
-        "apps": ["gmail", "drive"],
+        "apps": [
+          "gmail",
+          "drive"
+        ],
         "summary": "Encontra todas as cotações recentes no Gmail e preços históricos no Drive para qualquer insumo agrícola e gera uma tabela comparativa.",
         "template": "Pesquise no @Gmail cotações recentes de fornecedores e no @Google Drive os preços da safra anterior para {input_item}. Monte uma tabela comparativa com fornecedor, preço unitário, pedido mínimo, frete, prazo de entrega e variação % em relação à última safra.",
         "vars": {
@@ -7589,7 +9721,11 @@
         "mode": "manual",
         "title": "Redigir Boletim Semanal de Disponibilidade e Colheita",
         "timeSaved": "20 min",
-        "apps": ["drive", "calendar", "gmail"],
+        "apps": [
+          "drive",
+          "calendar",
+          "gmail"
+        ],
         "summary": "Combina previsões de colheita no Drive, datas na Agenda e e-mails anteriores para redigir um boletim semanal claro para compradores e atacadistas.",
         "template": "Revise minhas notas mais recentes de previsão de colheita no @Google Drive, as datas de colheita e expedição no @Google Calendar e os e-mails da última semana no @Gmail. Redija um e-mail objetivo de disponibilidade semanal para {buyer_group} informando volumes estimados, calibre/qualidade e horário de corte de pedidos.",
         "vars": {
@@ -7601,6 +9737,49 @@
           "Redige boletim pronto para envio"
         ],
         "simOutput": "Rascunho Pronto para Compradores:\n• Volume previsto: 42 paletes Classe 1, 10 paletes Classe 2\n• Destaque para calibre e padrão de qualidade\n• Corte de pedidos: Qui 15h00 para embarque Sex"
+      },
+      {
+        "id": "gr-man-weather-plan",
+        "mode": "manual",
+        "title": "Plano de Contingência para Janela Climática",
+        "timeSaved": "20 min",
+        "apps": [
+          "calendar",
+          "drive",
+          "gmail"
+        ],
+        "summary": "Cruza agenda de pulverização, carência (PHI) no Drive e e-mails do agrônomo quando a chuva exige replanejamento.",
+        "template": "Revise a agenda de campo no @Google Calendar, registros de aplicação/carência no @Google Drive e e-mails do agrônomo no @Gmail para {block}. Monte um plano de 48h indicando quais talhões colher antes e quais aplicações reagendar respeitando a carência.",
+        "vars": {
+          "block": "Talhão Norte OU Pomar Principal"
+        },
+        "simSteps": [
+          "Confere agenda de campo",
+          "Verifica carência (PHI) no Drive",
+          "Gera plano de contingência 48h"
+        ],
+        "simOutput": "Plano Climático Pronto:\n• Ordem de colheita priorizada\n• Pulverizações remarcadas com segurança"
+      },
+      {
+        "id": "gr-man-equipment",
+        "mode": "manual",
+        "title": "Consulta de Peças e Histórico de Manutenção",
+        "timeSaved": "15 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Localiza notas de revisão, códigos de peças e contatos de revenda de qualquer trator, bomba ou pulverizador.",
+        "template": "Pesquise no @Gmail e no @Google Drive notas fiscais, ordens de serviço e pedidos de peças ligados a {machine}. Resuma a última revisão, falhas recorrentes, códigos das peças e contato do fornecedor.",
+        "vars": {
+          "machine": "pulverizador OU bomba de irrigação"
+        },
+        "simSteps": [
+          "Busca notas de peças no Gmail",
+          "Lê histórico no Drive",
+          "Consolida códigos e contato"
+        ],
+        "simOutput": "Histórico do Equipamento:\n• Última revisão há 4 meses\n• Códigos exatos de filtros e contato"
       }
     ]
   },
@@ -7613,7 +9792,11 @@
         "autoKind": "Scheduled Action",
         "title": "Morning Climate, VPD & Overnight Alarm Briefing",
         "timeSaved": "20 min/day",
-        "apps": ["gmail", "calendar", "drive"],
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
         "summary": "Reviews overnight controller/sensor alarm emails (temp, RH, VPD drift, CO₂, HVAC), links today's room tasks on Calendar, and checks target setpoints in Drive.",
         "template": "Every day at 6:00 AM, scan @Gmail from the last 12 hours for environmental controller alerts, VPD/humidity spikes, CO₂ warnings, or {keyword}. Compare flagged zones against my room setpoint sheet in @Google Drive and align urgent checks with today's grow-room schedule on @Google Calendar.",
         "vars": {
@@ -7633,7 +9816,11 @@
         "autoKind": "Scheduled Action",
         "title": "Daily Fertigation, EC/pH & Nutrient Tank Check",
         "timeSaved": "15 min/day",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Flags dosing-system alerts, water-lab/RO filter notices, and nutrient restock emails against EC/pH recipe targets in Drive and calibration dates on Calendar.",
         "template": "Every day at 7:00 AM, scan @Gmail from the last 24 hours for fertigation doser alerts, water-analysis labs, RO filter updates, or {keyword}. Cross-check against my EC/pH nutrient recipe sheet in @Google Drive and flag tank refills or probe calibrations due on @Google Calendar.",
         "vars": {
@@ -7653,7 +9840,11 @@
         "autoKind": "Scheduled Action",
         "title": "Daily Seeding, Germination & Tray-Turn Schedule",
         "timeSaved": "20 min/day",
-        "apps": ["calendar", "drive", "gmail"],
+        "apps": [
+          "calendar",
+          "drive",
+          "gmail"
+        ],
         "summary": "Syncs today's sowing, blackout/germination chamber moves, transplanting, and harvest-to-replant tray turns with crop-cycle sheets in Drive and seed/substrate deliveries in Gmail.",
         "template": "Every weekday at 6:30 AM, review today's @Google Calendar for seeding runs, germination-chamber transfers, transplanting, and harvest turns, link the matching crop-cycle sheet in @Google Drive, and check @Gmail for any seed, plug, or {keyword} delivery updates.",
         "vars": {
@@ -7673,7 +9864,11 @@
         "autoKind": "Scheduled Action",
         "title": "Chef, Grocer & Standing-Order Fulfillment Digest",
         "timeSaved": "25 min/day",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Consolidates daily restaurant, specialty grocer, and distributor order adjustments against living-tray/harvest inventory in Drive and cold-van delivery routes on Calendar.",
         "template": "Every day at 8:00 AM, scan @Gmail from the last 24 hours for standing-order changes, chef requests, or {keyword}. Extract customer, variety, pack format (living trays, clamshells, punnets), and delivery window, cross-check harvest inventory in @Google Drive, and align with today's cold-van runs on @Google Calendar.",
         "vars": {
@@ -7693,7 +9888,11 @@
         "autoKind": "Scheduled Action",
         "title": "Weekly IPM Scouting & Biocontrol Release Tracker",
         "timeSaved": "25 min/week",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Tracks beneficial-insect (biocontrol) shipping confirmations and pest scouting notes (thrips, aphids, fungus gnats, Botrytis) against room IPM logs in Drive and release dates on Calendar.",
         "template": "Every Tuesday at 8:00 AM, scan @Gmail from the past 7 days for beneficial-insect deliveries, biocontrol supplier advisories, or {keyword}. Cross-check room scouting logs in @Google Drive and verify scheduled biocontrol releases and sticky-trap counts on @Google Calendar.",
         "vars": {
@@ -7713,7 +9912,11 @@
         "autoKind": "Scheduled Action",
         "title": "Energy Tariff, CO₂ & Consumables Invoice Scanner",
         "timeSaved": "15 min/day",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Scans emails and PDF attachments for high-draw electricity bills (LED/HVAC), CO₂ refills, substrate, clamshell packaging, and nutrient salt invoices, drafting due-date reminders.",
         "template": "Every day at 8:30 AM, scan @Gmail messages and PDF attachments from the last 24 hours for electricity bills, CO₂ cylinder refills, packaging, or {keyword}. Extract vendor, category (energy, CO₂, substrate, nutrients, packaging), amount, and due date, compare against my facility budget in @Google Drive, and draft @Google Calendar payment reminders.",
         "vars": {
@@ -7733,7 +9936,11 @@
         "autoKind": "Scheduled Action",
         "title": "Weekly HACCP, Recirculated Water & Sanitation Audit",
         "timeSaved": "30 min/week",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Checks water microbiology lab reports, UV/ozone sterilizer alerts, and food-safety notices against HACCP/Freshcare sanitation logs in Drive and upcoming audit dates.",
         "template": "Every Friday at 1:30 PM, review @Gmail from the past 7 days for water microbiology results, UV/ozone sanitation alerts, or {keyword}. Cross-check against my HACCP and tray-washing logs in @Google Drive, flag missing sanitation sign-offs, and confirm audit dates on @Google Calendar.",
         "vars": {
@@ -7753,7 +9960,11 @@
         "autoKind": "Scheduled Action",
         "title": "Sensor Calibration, Dosatron & HVAC Maintenance Radar",
         "timeSaved": "20 min/week",
-        "apps": ["gmail", "calendar", "drive"],
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
         "summary": "Tracks pH/EC probe calibration schedules, hygrometer salt tests, LED driver replacements, and chiller/dehumidifier service visits across Gmail, Calendar, and Drive.",
         "template": "Every Wednesday at 7:30 AM, scan @Gmail from the past 7 days for sensor calibration reminders, LED driver warranties, HVAC/chiller quotes, or {keyword}. Cross-check equipment logs in @Google Drive and list upcoming technician visits or overdue calibrations on @Google Calendar.",
         "vars": {
@@ -7773,7 +9984,11 @@
         "autoKind": "Scheduled Action",
         "title": "Monthly Yield-per-m² & Energy Cost (kWh/kg) Review",
         "timeSaved": "35 min/month",
-        "apps": ["drive", "gmail", "calendar"],
+        "apps": [
+          "drive",
+          "gmail",
+          "calendar"
+        ],
         "summary": "Compares 30 days of electricity bills, seed/substrate spend, and customer shelf-life feedback against yield-per-rack/m² logs in Drive to optimize unit economics.",
         "template": "On the 1st Monday of each month at 9:00 AM, review the past 30 days of electricity statements, consumables invoices, and buyer quality feedback in @Gmail matching {keyword}, compare against yield-per-m² logs in @Google Drive, and flag kWh/kg trends and next month's crop-plan milestones on @Google Calendar.",
         "vars": {
@@ -7791,7 +10006,10 @@
         "mode": "manual",
         "title": "Instant Lot Traceability & Water/Sanitation Audit Pack",
         "timeSaved": "40 min",
-        "apps": ["drive", "gmail"],
+        "apps": [
+          "drive",
+          "gmail"
+        ],
         "summary": "Pulls seed-lot certificates, media supplier docs, water-lab emails, and room harvest logs for any lot code to answer HACCP or retail buyer audits in minutes.",
         "template": "Search @Google Drive and @Gmail for all seed-lot certificates, substrate supplier records, recirculated water test results, and harvest/pack logs tied to {batch_id}. Organize chronologically into an audit-ready CEA traceability pack and flag any missing records.",
         "vars": {
@@ -7809,7 +10027,10 @@
         "mode": "manual",
         "title": "Compare Crop Recipe, VPD & EC/pH Performance Notes",
         "timeSaved": "30 min",
-        "apps": ["drive", "gmail"],
+        "apps": [
+          "drive",
+          "gmail"
+        ],
         "summary": "Searches Drive grow logs and Gmail team/consultant threads for a specific cultivar to identify which VPD, DLI, and EC/pH settings delivered top yield and shelf life.",
         "template": "Search @Google Drive grow logs and @Gmail team or consultant notes for {crop_variety}. Summarize which temperature, VPD, DLI (lighting photoperiod), and EC/pH settings produced the highest yield per tray, lowest tip-burn/mildew, and longest customer shelf life.",
         "vars": {
@@ -7827,7 +10048,11 @@
         "mode": "manual",
         "title": "Draft Weekly Fresh Harvest & Standing-Order Update",
         "timeSaved": "20 min",
-        "apps": ["drive", "calendar", "gmail"],
+        "apps": [
+          "drive",
+          "calendar",
+          "gmail"
+        ],
         "summary": "Combines room harvest projections in Drive, delivery routes on Calendar, and recent chef/grocer emails to draft a crisp weekly cut-to-order availability email.",
         "template": "Review my room harvest projections in @Google Drive, cold-van delivery routes on @Google Calendar, and last week's buyer emails in @Gmail. Draft a concise, high-end weekly availability email for {customer_segment} covering living-tray/cut varieties, new trial crops, and order cutoff times.",
         "vars": {
@@ -7839,6 +10064,48 @@
           "Drafts polished customer availability email"
         ],
         "simOutput": "Draft Ready for Chefs & Grocers:\n• Harvested to order: Micro-coriander, Red-vein sorrel, Living basil\n• Limited trial: Wasabi mustard greens (15 trays)\n• Order cutoff: Tue & Thu 2:00 PM for next-morning chilled delivery"
+      },
+      {
+        "id": "ig-man-ipm-triage",
+        "mode": "manual",
+        "title": "IPM Scouting Log & Bio-Control Action Brief",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Reviews sticky-card scouting logs and supplier emails to build an immediate beneficial-insect & sanitation action list.",
+        "template": "Review my recent IPM scouting logs in @Google Drive and bio-control supplier emails in @Gmail for {room}. Summarize pest pressure trends, flagged zones, and draft a targeted beneficial-release and sanitation checklist.",
+        "vars": {
+          "room": "Veg Room 2 OR Propagation Rack"
+        },
+        "simSteps": [
+          "Reads IPM scouting logs in Drive",
+          "Checks bio-control emails",
+          "Builds targeted IPM action list"
+        ],
+        "simOutput": "IPM Action Brief:\n• Pressure trend summarized by zone\n• Beneficial release & sanitation steps ready"
+      },
+      {
+        "id": "ig-man-energy-audit",
+        "mode": "manual",
+        "title": "HVAC, Lighting & Utility Spike Investigation",
+        "timeSaved": "18 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Compares utility bills in Gmail against dehumidifier/LED runtime logs in Drive to pinpoint kWh spikes.",
+        "template": "Find recent electricity or water bills in @Gmail and compare with room climate/lighting logs in @Google Drive for {period}. Highlight unusual kWh spikes, off-peak shifting opportunities, and HVAC maintenance checks.",
+        "vars": {
+          "period": "last 60 days"
+        },
+        "simSteps": [
+          "Finds utility bills in Gmail",
+          "Cross-checks climate logs in Drive",
+          "Flags kWh spikes & savings"
+        ],
+        "simOutput": "Utility Audit Ready:\n• Peak-tariff spike identified in Flower Room B\n• 2 photoperiod/dehu tuning ideas listed"
       }
     ],
     "pt": [
@@ -7849,7 +10116,11 @@
         "autoKind": "Ação Agendada",
         "title": "Briefing Matinal de Clima, VPD e Alarmes Noturnos",
         "timeSaved": "20 min/dia",
-        "apps": ["gmail", "calendar", "drive"],
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
         "summary": "Revisa e-mails de alarmes de controladores/sensores da madrugada (temperatura, umidade, VPD, CO₂, climatização), cruza setpoints no Drive e agenda checagens.",
         "template": "Todos os dias às 6h00, analise o @Gmail das últimas 12 horas em busca de alertas de controladores ambientais, picos de VPD/umidade, avisos de CO₂ ou {keyword}. Compare as salas sinalizadas com minha tabela de setpoints no @Google Drive e alinhe verificações urgentes na agenda de hoje no @Google Calendar.",
         "vars": {
@@ -7869,7 +10140,11 @@
         "autoKind": "Ação Agendada",
         "title": "Checagem Diária de Fertirrigação, EC/pH e Reservatórios",
         "timeSaved": "15 min/dia",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Monitora alertas de dosadoras, laudos de água/osmose reversa e reposição de nutrientes contra receitas de EC/pH no Drive e calibrações na Agenda.",
         "template": "Todos os dias às 7h00, verifique o @Gmail das últimas 24 horas para alertas de dosadoras de fertirrigação, laudos de água, filtros de osmose reversa ou {keyword}. Cruze com minha receita de EC/pH no @Google Drive e sinalize reposições de tanque ou calibrações de sonda no @Google Calendar.",
         "vars": {
@@ -7889,7 +10164,11 @@
         "autoKind": "Ação Agendada",
         "title": "Cronograma Diário de Semeadura, Germinação e Giro de Bandejas",
         "timeSaved": "20 min/dia",
-        "apps": ["calendar", "drive", "gmail"],
+        "apps": [
+          "calendar",
+          "drive",
+          "gmail"
+        ],
         "summary": "Sincroniza semeaduras, saídas da câmara de germinação, transplantes e giro de bandejas na Agenda com planilhas de ciclo no Drive e entregas de sementes/substrato no Gmail.",
         "template": "Todos os dias úteis às 6h30, revise o @Google Calendar de hoje para semeaduras, transferências da câmara de germinação, transplantes e giros de colheita, vincule a planilha de ciclos no @Google Drive e verifique no @Gmail entregas de sementes, mudas ou {keyword}.",
         "vars": {
@@ -7909,7 +10188,11 @@
         "autoKind": "Ação Agendada",
         "title": "Resumo de Pedidos Recorrentes de Chefs, Empórios e Varejo",
         "timeSaved": "25 min/dia",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Consolida pedidos recorrentes e ajustes de restaurantes, empórios e distribuidores contra o estoque vivo no Drive e rotas refrigeradas na Agenda.",
         "template": "Todos os dias às 8h00, analise o @Gmail das últimas 24 horas para pedidos recorrentes, ajustes de chefs ou {keyword}. Extraia cliente, variedade, formato (bandeja viva, embalagem PET, maço) e janela de entrega, cruze com o estoque de colheita no @Google Drive e alinhe com as rotas refrigeradas no @Google Calendar.",
         "vars": {
@@ -7929,7 +10212,11 @@
         "autoKind": "Ação Agendada",
         "title": "Monitoramento Semanal de MIP e Liberação de Controle Biológico",
         "timeSaved": "25 min/sem",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Acompanha entregas de inimigos naturais (biocontrole) e relatos de monitoramento (tripes, pulgões, fungus gnats, Botrytis) contra registros no Drive e agenda de liberações.",
         "template": "Toda terça-feira às 8h00, verifique o @Gmail dos últimos 7 dias para entregas de controle biológico, orientações técnicas ou {keyword}. Cruze com os registros de monitoramento por sala no @Google Drive e confirme datas de liberação e contagem de armadilhas adesivas no @Google Calendar.",
         "vars": {
@@ -7949,7 +10236,11 @@
         "autoKind": "Ação Agendada",
         "title": "Leitor de Contas de Energia (LED/HVAC), CO₂ e Insumos",
         "timeSaved": "15 min/dia",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Varre e-mails e anexos PDF de faturas de energia elétrica, recargas de CO₂, substratos, embalagens e sais nutrientes, preparando lembretes de vencimento na Agenda.",
         "template": "Todos os dias às 8h30, verifique mensagens e anexos PDF no @Gmail das últimas 24 horas contendo faturas de energia, recargas de CO₂, embalagens ou {keyword}. Extraia fornecedor, categoria (energia, CO₂, substrato, nutrientes, embalagem), valor e vencimento, compare com o orçamento no @Google Drive e prepare lembretes no @Google Calendar.",
         "vars": {
@@ -7969,7 +10260,11 @@
         "autoKind": "Ação Agendada",
         "title": "Auditoria Semanal de APPCC, Água Recirculada e Higienização",
         "timeSaved": "30 min/sem",
-        "apps": ["gmail", "drive", "calendar"],
+        "apps": [
+          "gmail",
+          "drive",
+          "calendar"
+        ],
         "summary": "Confere laudos microbiológicos de água, alertas de UV/ozônio e avisos sanitários contra registros de higienização de bandejas no Drive e prazos na Agenda.",
         "template": "Toda sexta-feira às 13h30, revise o @Gmail dos últimos 7 dias para laudos microbiológicos de água, alertas de esterilização UV/ozônio ou {keyword}. Cruze com os registros de APPCC e lavagem de bandejas no @Google Drive, sinalize assinaturas faltantes e confirme datas de auditoria no @Google Calendar.",
         "vars": {
@@ -7989,7 +10284,11 @@
         "autoKind": "Ação Agendada",
         "title": "Radar de Calibração de Sensores, Dosadoras e Climatização",
         "timeSaved": "20 min/sem",
-        "apps": ["gmail", "calendar", "drive"],
+        "apps": [
+          "gmail",
+          "calendar",
+          "drive"
+        ],
         "summary": "Acompanha calibrações de sondas de pH/EC, testes de higrômetro, garantias de drivers LED e manutenção de chillers/desumidificadores entre Gmail, Agenda e Drive.",
         "template": "Toda quarta-feira às 7h30, analise o @Gmail dos últimos 7 dias para lembretes de calibração de sensores, garantias de drivers LED, orçamentos de chiller/HVAC ou {keyword}. Cruze com o log de equipamentos no @Google Drive e liste visitas técnicas ou calibrações atrasadas no @Google Calendar.",
         "vars": {
@@ -8009,7 +10308,11 @@
         "autoKind": "Ação Agendada",
         "title": "Revisão Mensal de Produtividade por m² e Custo Energético (kWh/kg)",
         "timeSaved": "35 min/mês",
-        "apps": ["drive", "gmail", "calendar"],
+        "apps": [
+          "drive",
+          "gmail",
+          "calendar"
+        ],
         "summary": "Compara 30 dias de faturas de energia, consumo de sementes/substrato e feedback de validade com registros de produtividade por m² no Drive.",
         "template": "Na 1ª segunda-feira de cada mês às 9h00, revise os últimos 30 dias de contas de energia, notas de insumos e feedback de qualidade no @Gmail sobre {keyword}, compare com planilhas de rendimento por m² no @Google Drive e destaque a tendência de kWh/kg e marcos do próximo mês no @Google Calendar.",
         "vars": {
@@ -8027,7 +10330,10 @@
         "mode": "manual",
         "title": "Dossiê Instantâneo de Rastreabilidade por Lote e Água",
         "timeSaved": "40 min",
-        "apps": ["drive", "gmail"],
+        "apps": [
+          "drive",
+          "gmail"
+        ],
         "summary": "Reúne certificados de lote de semente, registros de substrato, laudos de água recirculada e logs de colheita de um lote para responder auditorias em minutos.",
         "template": "Pesquise no @Google Drive e no @Gmail todos os certificados de lote de sementes, documentos de fornecedores de substrato, laudos de água recirculada e registros de colheita/embalagem ligados ao {batch_id}. Organize cronologicamente em um dossiê pronto para auditoria APPCC e sinalize lacunas.",
         "vars": {
@@ -8045,7 +10351,10 @@
         "mode": "manual",
         "title": "Comparar Receitas de Cultivo, VPD e Desempenho de EC/pH",
         "timeSaved": "30 min",
-        "apps": ["drive", "gmail"],
+        "apps": [
+          "drive",
+          "gmail"
+        ],
         "summary": "Pesquisa logs de cultivo no Drive e anotações técnicas no Gmail para uma cultivar e identifica quais ajustes de VPD, fotoperíodo (DLI) e EC/pH deram maior rendimento.",
         "template": "Pesquise nos logs de cultivo do @Google Drive e nas trocas técnicas no @Gmail tudo sobre {crop_variety}. Resuma quais combinações de temperatura, VPD, DLI (luz) e EC/pH geraram maior peso fresco por bandeja, menor incidência de queima de borda e maior vida de prateleira.",
         "vars": {
@@ -8063,7 +10372,11 @@
         "mode": "manual",
         "title": "Redigir Boletim Semanal de Colheita Fresca e Pedidos Recorrentes",
         "timeSaved": "20 min",
-        "apps": ["drive", "calendar", "gmail"],
+        "apps": [
+          "drive",
+          "calendar",
+          "gmail"
+        ],
         "summary": "Combina projeções de colheita por sala no Drive, rotas refrigeradas na Agenda e e-mails de clientes para redigir um boletim semanal sob demanda.",
         "template": "Revise minhas projeções de colheita por sala no @Google Drive, as rotas refrigeradas no @Google Calendar e os e-mails da última semana no @Gmail. Redija um boletim semanal elegante e objetivo para {customer_segment} destacando variedades vivas/colhidas sob demanda, lotes teste e horários de corte.",
         "vars": {
@@ -8075,6 +10388,48 @@
           "Redige e-mail pronto para envio"
         ],
         "simOutput": "Rascunho Pronto para Chefs e Empórios:\n• Colhido sob demanda: Micro-coentro, Azedinha, Manjericão vivo\n• Lote teste limitado: Mostarda Wasabi (15 bandejas)\n• Corte de pedidos: Ter e Qui 14h00 para entrega refrigerada"
+      },
+      {
+        "id": "ig-man-ipm-triage",
+        "mode": "manual",
+        "title": "Resumo de Monitoramento MIP e Controle Biológico",
+        "timeSaved": "20 min",
+        "apps": [
+          "drive",
+          "gmail"
+        ],
+        "summary": "Analisa planilhas de armadilhas adesivas e e-mails de fornecedores para gerar um plano rápido de controle biológico.",
+        "template": "Revise meus registros de monitoramento MIP no @Google Drive e e-mails de controle biológico no @Gmail para {room}. Resuma a tendência de pragas por zona e monte um checklist imediato de liberação de benéficos e higienização.",
+        "vars": {
+          "room": "Sala Vegetativa 2 OU Berçário"
+        },
+        "simSteps": [
+          "Lê planilhas de MIP no Drive",
+          "Confere e-mails de benéficos",
+          "Gera plano de ação imediata"
+        ],
+        "simOutput": "Plano MIP Pronto:\n• Pressão de pragas mapeada por rack\n• Checklist de benéficos e sanitização"
+      },
+      {
+        "id": "ig-man-energy-audit",
+        "mode": "manual",
+        "title": "Análise de Picos de Energia, HVAC e Iluminação",
+        "timeSaved": "18 min",
+        "apps": [
+          "gmail",
+          "drive"
+        ],
+        "summary": "Cruza faturas de energia no Gmail com logs de climatização e LEDs no Drive para identificar desperdícios.",
+        "template": "Encontre faturas recentes de energia/água no @Gmail e compare com logs de clima e iluminação no @Google Drive referentes a {period}. Aponte picos atípicos de kWh, oportunidades de horário fora de ponta e checagens de HVAC.",
+        "vars": {
+          "period": "últimos 60 dias"
+        },
+        "simSteps": [
+          "Busca faturas no Gmail",
+          "Cruza logs de salas no Drive",
+          "Sinaliza picos e economia"
+        ],
+        "simOutput": "Auditoria Energética:\n• Pico fora da curva detectado na Sala B\n• 2 ajustes de fotoperíodo/desumidificador"
       }
     ]
   }
