@@ -17,3 +17,5 @@ README.md
 
 # Marketing ad video archive (landing page serves lightweight copies from assets/)
 ad-videos/
+# Internal consulting delivery kits (archived in GitHub, not needed inside Cloud Run container)
+consulting-kits/
