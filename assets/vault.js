@@ -846,6 +846,29 @@ function applyGooglePlanUi() {
 
   // Sync "Hide unavailable workflows" switch in settings menu & quick pill in filter bar
   const isPaid = plan === 'ai_pro' || plan === 'workspace';
+  const onbPromo = document.getElementById('onboarding-workspace-promo-card');
+  if (onbPromo) {
+    onbPromo.classList.toggle('hidden', isPaid);
+    const setTxt = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+    setTxt('onb-ws-eyebrow', isPt ? 'Google Workspace · Piloto Automático' : 'Google Workspace · Auto-Pilot');
+    setTxt('onb-ws-title', isPt ? 'Desbloqueie o Piloto Automático e Ações Agendadas' : 'Unlock Gemini Auto-Pilot & Scheduled Actions');
+    setTxt('onb-ws-desc', isPt
+      ? 'Este guia é 100% gratuito e os prompts Sob Demanda funcionam em contas gratuitas do Google. Faça upgrade para o Google Workspace para rodar automações diárias e semanais no Gmail, Agenda e Drive.'
+      : 'This playbook is 100% free and On-Demand prompts work on any free Google account. Upgrade to Google Workspace to run daily & weekly automations across Gmail, Calendar, and Drive.');
+    setTxt('onb-ws-cta-label', isPt ? 'Conhecer Planos Google Workspace' : 'Explore Google Workspace Plans');
+    setTxt('onb-ws-discount-label', isPt ? 'Pedir cupom de desconto 1º ano (WhatsApp)' : 'Request 1st-year discount code (WhatsApp)');
+    const onbCta = document.getElementById('onb-ws-cta');
+    if (onbCta && ADVISORY_CONFIG.workspaceReferralUrl) onbCta.href = ADVISORY_CONFIG.workspaceReferralUrl;
+    const onbDisc = document.getElementById('onb-ws-discount');
+    if (onbDisc && ADVISORY_CONFIG.whatsapp) {
+      const msg = encodeURIComponent(
+        isPt
+          ? 'Olá Kaio! Quero assinar o Google Workspace pelo Gemini Playbook e gostaria de um cupom de desconto para o 1º ano (Starter / Standard / Plus).'
+          : "Hi Kaio! I'm signing up for Google Workspace via the Gemini Playbook and would love a 1st-year discount code (Starter / Standard / Plus)."
+      );
+      onbDisc.href = `https://wa.me/${ADVISORY_CONFIG.whatsapp}?text=${msg}`;
+    }
+  }
   const hideOn = Boolean(bridge?.state?.hideUnavailable);
   const menuSwitch = document.getElementById('menu-hide-unavailable-btn');
   const menuSwitchLabel = document.getElementById('menu-hide-unavailable-label');
