@@ -2983,6 +2983,7 @@ function wireOwnerConsole() {
   document.getElementById('onboarding-owner-btn')?.addEventListener('click', openOwnerStatsModal);
   document.getElementById('menu-owner-btn')?.addEventListener('click', openOwnerStatsModal);
   document.getElementById('close-owner-modal-btn')?.addEventListener('click', closeOwnerStatsModal);
+  document.getElementById('close-owner-modal-back-btn')?.addEventListener('click', closeOwnerStatsModal);
   document.getElementById('owner-refresh-btn')?.addEventListener('click', loadOwnerStats);
   document.getElementById('owner-stats-modal')?.addEventListener('click', (e) => {
     if (e.target.id === 'owner-stats-modal') closeOwnerStatsModal();
