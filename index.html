@@ -2862,33 +2862,6 @@
       const autoCollapsed = !q && Boolean(state.collapsedGroups && state.collapsedGroups.auto);
       const manualCollapsed = !q && Boolean(state.collapsedGroups && state.collapsedGroups.manual);
 
-      if (autoList.length) {
-        sections.push(`
-          <div class="${manualList.length ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-2.5">
-            <button type="button" data-toggle-group="auto" aria-expanded="${!autoCollapsed}" title="${escapeHtml(autoCollapsed ? t('groupExpand') : t('groupCollapse'))}" class="w-full flex items-center justify-between gap-2 text-left rounded-2xl transition ${autoCollapsed ? 'glass border border-slate-700/60 hover:border-emerald-400/35 px-3.5 py-3' : 'px-2 py-1.5 -mx-1 hover:bg-white/[0.03] border border-transparent hover:border-slate-700/40'}">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
-                  <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-                </span>
-                <div class="min-w-0">
-                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">${t('groupAutoTitle')}</h3>
-                  <p class="text-[11px] text-slate-400 truncate">${t('groupAutoSub')}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">${autoList.length}</span>
-                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 ${!autoCollapsed ? 'rotate-180 text-emerald-300/80' : ''}"></i>
-              </div>
-            </button>
-            ${!autoCollapsed ? `
-              <div class="space-y-2 fade-in">
-                ${autoList.map(renderCollectionCard).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `);
-      }
-
       if (manualList.length) {
         sections.push(`
           <div class="${autoList.length ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-2.5">
@@ -2910,6 +2883,33 @@
             ${!manualCollapsed ? `
               <div class="space-y-2 fade-in">
                 ${manualList.map(renderCollectionCard).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `);
+      }
+
+      if (autoList.length) {
+        sections.push(`
+          <div class="${manualList.length ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-2.5">
+            <button type="button" data-toggle-group="auto" aria-expanded="${!autoCollapsed}" title="${escapeHtml(autoCollapsed ? t('groupExpand') : t('groupCollapse'))}" class="w-full flex items-center justify-between gap-2 text-left rounded-2xl transition ${autoCollapsed ? 'glass border border-slate-700/60 hover:border-emerald-400/35 px-3.5 py-3' : 'px-2 py-1.5 -mx-1 hover:bg-white/[0.03] border border-transparent hover:border-slate-700/40'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+                  <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">${t('groupAutoTitle')}</h3>
+                  <p class="text-[11px] text-slate-400 truncate">${t('groupAutoSub')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">${autoList.length}</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 ${!autoCollapsed ? 'rotate-180 text-emerald-300/80' : ''}"></i>
+              </div>
+            </button>
+            ${!autoCollapsed ? `
+              <div class="space-y-2 fade-in">
+                ${autoList.map(renderCollectionCard).join('')}
               </div>
             ` : ''}
           </div>
@@ -3309,33 +3309,6 @@
       const autoCollapsed = !q && Boolean(state.collapsedGroups && state.collapsedGroups.auto);
       const manualCollapsed = !q && Boolean(state.collapsedGroups && state.collapsedGroups.manual);
 
-      if (autoList.length) {
-        sections.push(`
-          <div class="${manualList.length ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-2.5">
-            <button type="button" data-toggle-group="auto" aria-expanded="${!autoCollapsed}" title="${escapeHtml(autoCollapsed ? t('groupExpand') : t('groupCollapse'))}" class="w-full flex items-center justify-between gap-2 text-left rounded-2xl transition ${autoCollapsed ? 'glass border border-slate-700/60 hover:border-emerald-400/35 px-3.5 py-3' : 'px-2 py-1.5 -mx-1 hover:bg-white/[0.03] border border-transparent hover:border-slate-700/40'}">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
-                  <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
-                </span>
-                <div class="min-w-0">
-                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">${t('groupAutoTitle')}</h3>
-                  <p class="text-[11px] text-slate-400 truncate">${t('groupAutoSub')}</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">${autoList.length}</span>
-                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 ${!autoCollapsed ? 'rotate-180 text-emerald-300/80' : ''}"></i>
-              </div>
-            </button>
-            ${!autoCollapsed ? `
-              <div class="space-y-2 fade-in">
-                ${autoList.map(renderCard).join('')}
-              </div>
-            ` : ''}
-          </div>
-        `);
-      }
-
       if (manualList.length) {
         sections.push(`
           <div class="${autoList.length ? 'lg:col-span-5' : 'lg:col-span-12'} space-y-2.5">
@@ -3357,6 +3330,33 @@
             ${!manualCollapsed ? `
               <div class="space-y-2 fade-in">
                 ${manualList.map(renderCard).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `);
+      }
+
+      if (autoList.length) {
+        sections.push(`
+          <div class="${manualList.length ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-2.5">
+            <button type="button" data-toggle-group="auto" aria-expanded="${!autoCollapsed}" title="${escapeHtml(autoCollapsed ? t('groupExpand') : t('groupCollapse'))}" class="w-full flex items-center justify-between gap-2 text-left rounded-2xl transition ${autoCollapsed ? 'glass border border-slate-700/60 hover:border-emerald-400/35 px-3.5 py-3' : 'px-2 py-1.5 -mx-1 hover:bg-white/[0.03] border border-transparent hover:border-slate-700/40'}">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+                  <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-300">${t('groupAutoTitle')}</h3>
+                  <p class="text-[11px] text-slate-400 truncate">${t('groupAutoSub')}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">${autoList.length}</span>
+                <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200 ${!autoCollapsed ? 'rotate-180 text-emerald-300/80' : ''}"></i>
+              </div>
+            </button>
+            ${!autoCollapsed ? `
+              <div class="space-y-2 fade-in">
+                ${autoList.map(renderCard).join('')}
               </div>
             ` : ''}
           </div>
