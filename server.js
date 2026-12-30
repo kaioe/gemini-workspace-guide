@@ -21,6 +21,8 @@ const MIME_TYPES = {
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
   ".ico": "image/x-icon",
+  ".mp4": "video/mp4",
+  ".webm": "video/webm",
 };
 
 const COMPRESSIBLE_EXTS = new Set([".html", ".css", ".js", ".json", ".svg"]);
@@ -178,9 +180,37 @@ const server = http.createServer((req, res) => {
       "Cache-Control": cacheControl,
     };
 
+    const rangeHeader = req.headers.range;
+    if (!shouldGzip && rangeHeader && /^bytes=\d*-\d*$/i.test(rangeHeader.trim())) {
+      const match = rangeHeader.trim().match(/^bytes=(\d*)-(\d*)$/i);
+      const start = match[1] ? parseInt(match[1], 10) : 0;
+      const end = match[2] ? Math.min(parseInt(match[2], 10), stats.size - 1) : stats.size - 1;
+      if (Number.isNaN(start) || Number.isNaN(end) || start > end || start >= stats.size) {
+        res.writeHead(416, { "Content-Range": `bytes */${stats.size}` });
+        res.end();
+        return;
+      }
+      const chunkSize = end - start + 1;
+      res.writeHead(206, {
+        ...headers,
+        "Accept-Ranges": "bytes",
+        "Content-Range": `bytes ${start}-${end}/${stats.size}`,
+        "Content-Length": chunkSize,
+      });
+      if (req.method === "HEAD") {
+        res.end();
+        return;
+      }
+      const rangeStream = fs.createReadStream(filePath, { start, end });
+      rangeStream.on("error", () => res.end());
+      rangeStream.pipe(res);
+      return;
+    }
+
     if (shouldGzip) {
       headers["Content-Encoding"] = "gzip";
     } else {
+      headers["Accept-Ranges"] = "bytes";
       headers["Content-Length"] = stats.size;
     }
 

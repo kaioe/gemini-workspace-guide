@@ -228,6 +228,19 @@
           <h1 class="font-editorial text-3xl sm:text-4xl lg:text-[2.65rem] font-medium text-white leading-[1.08] mb-2">
             <span data-i18n="heroTitlePrefix">Connect Gemini to</span> <span class="gemini-text italic font-normal" data-i18n="heroTitleApps">Gmail, Calendar & Drive</span>
           </h1>
+          <button id="open-promo-video-btn" type="button" class="group relative w-full mt-4 rounded-xl overflow-hidden border border-amber-300/30 bg-[#0A0A0B]/90 shadow-xl aspect-video text-left focus:outline-none focus:ring-2 focus:ring-amber-300/60 transition hover:border-amber-300/65" aria-label="Watch 30-second promotional video">
+            <img id="promo-poster-img" src="assets/promo-poster-en.webp" alt="Gemini Workspace Executive Playbook — 30s Preview" class="w-full h-full object-cover opacity-90 group-hover:scale-[1.03] transition duration-500" />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#0A0A0B]/90 via-[#0A0A0B]/20 to-transparent"></div>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center bg-gradient-to-br from-[#F0D6A3] to-[#C29B57] text-[#12100E] shadow-[0_0_32px_rgba(216,183,124,0.65)] group-hover:scale-110 transition">
+                <i data-lucide="play" class="w-5 h-5 sm:w-6 sm:h-6 fill-current ml-0.5"></i>
+              </span>
+            </div>
+            <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-white" data-i18n="promoWatchLabel">Watch 30s Film</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-black/70 text-[#E5C794] border border-amber-300/30">0:30 · HD</span>
+            </div>
+          </button>
           <div class="hidden sm:grid grid-cols-3 gap-3 mt-5 pt-4 border-t border-white/15">
             <div>
               <div class="text-[11px] font-semibold tracking-tight text-white" data-i18n="trust1Title">One-Tap Prompts</div>
@@ -960,6 +973,26 @@
     </div>
   </div>
 
+  <!-- PROMO VIDEO CINEMA MODAL -->
+  <div id="promo-video-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-3 sm:p-6">
+    <div class="w-full max-w-4xl rounded-2xl overflow-hidden border border-amber-300/30 bg-[#0A0A0B] shadow-2xl fade-in">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10 bg-[#0E0E10]">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#D8B77C]"></span>
+          <span class="text-xs font-semibold tracking-wide text-slate-200" data-i18n="promoModalTitle">Gemini Workspace — 30s Overview</span>
+        </div>
+        <button id="close-promo-video-btn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" aria-label="Close video">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="relative w-full aspect-video bg-black">
+        <video id="promo-video-player" class="w-full h-full object-contain" controls playsinline preload="none" poster="assets/promo-poster-en.webp">
+          <source id="promo-video-source" src="assets/promo-en.mp4" type="video/mp4" />
+        </video>
+      </div>
+    </div>
+  </div>
+
   <!-- GLOBAL PROFILE CONTEXT MODAL -->
   <div id="context-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4">
     <div class="glass-strong w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl border-white/10 fade-in space-y-4">
@@ -1094,6 +1127,8 @@
         trust1Title: 'One-Tap Prompts', trust1Sub: 'Copy or launch live',
         trust2Title: 'Guided Setup', trust2Sub: 'Personal & Work',
         trust3Title: 'Opt-In Privacy', trust3Sub: 'You stay in control',
+        promoWatchLabel: 'Watch 30s Film',
+        promoModalTitle: 'Gemini Workspace — 30s Overview',
         tabUseCases: 'Use Cases', tabSetup: 'Setup Wizard', tabBuilder: 'Prompt Builder', tabLimits: 'Tips & Limits',
         navCases: 'Cases', navSetup: 'Setup', navBuilder: 'Builder', navLimits: 'Limits',
         preConfiguredFor: 'Pre-Configured for',
@@ -1254,6 +1289,8 @@
         trust1Title: 'Prompts Prontos', trust1Sub: 'Copie ou abra direto',
         trust2Title: 'Passo a Passo', trust2Sub: 'Pessoal e Trabalho',
         trust3Title: 'Privacidade Ativa', trust3Sub: 'Você no controle',
+        promoWatchLabel: 'Assistir Vídeo (30s)',
+        promoModalTitle: 'Gemini Workspace — Prévia de 30s',
         tabUseCases: 'Casos de Uso', tabSetup: 'Configuração', tabBuilder: 'Criador', tabLimits: 'Dicas e Limites',
         navCases: 'Casos', navSetup: 'Config.', navBuilder: 'Criador', navLimits: 'Limites',
         preConfiguredFor: 'Pré-configurado para',
@@ -2183,6 +2220,7 @@
 
       renderOnboardingGrid();
       renderUseCases();
+      if (typeof syncPromoVideoLang === 'function') syncPromoVideoLang();
       renderSetup();
       renderBuilder();
       renderLimits();
@@ -3812,12 +3850,59 @@
     }
 
     // =========================================================================
+    // PROMO VIDEO CINEMA MODAL (BILINGUAL EN / PT-BR)
+    // =========================================================================
+    function syncPromoVideoLang() {
+      const lang = state.lang === 'pt' ? 'pt' : 'en';
+      const posterSrc = `assets/promo-poster-${lang}.webp`;
+      const videoSrc = `assets/promo-${lang}.mp4`;
+      const posterImg = document.getElementById('promo-poster-img');
+      if (posterImg && posterImg.getAttribute('src') !== posterSrc) {
+        posterImg.setAttribute('src', posterSrc);
+      }
+      const videoEl = document.getElementById('promo-video-player');
+      const sourceEl = document.getElementById('promo-video-source');
+      if (videoEl && sourceEl && sourceEl.getAttribute('src') !== videoSrc) {
+        const wasPlaying = !videoEl.paused;
+        videoEl.setAttribute('poster', posterSrc);
+        sourceEl.setAttribute('src', videoSrc);
+        videoEl.load();
+        if (wasPlaying) videoEl.play().catch(() => {});
+      }
+    }
+
+    function openPromoVideoModal() {
+      syncPromoVideoLang();
+      const modal = document.getElementById('promo-video-modal');
+      const videoEl = document.getElementById('promo-video-player');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (videoEl) {
+        videoEl.currentTime = 0;
+        videoEl.play().catch(() => {});
+      }
+    }
+
+    function closePromoVideoModal() {
+      const modal = document.getElementById('promo-video-modal');
+      const videoEl = document.getElementById('promo-video-player');
+      if (videoEl) videoEl.pause();
+      if (modal) modal.classList.add('hidden');
+    }
+
+    // =========================================================================
     // INIT
     // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       loadState();
       applyLanguage();
       applyTheme();
+
+      document.getElementById('open-promo-video-btn')?.addEventListener('click', openPromoVideoModal);
+      document.getElementById('close-promo-video-btn')?.addEventListener('click', closePromoVideoModal);
+      document.getElementById('promo-video-modal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'promo-video-modal') closePromoVideoModal();
+      });
 
       // Language switch buttons
       document.querySelectorAll('.lang-btn').forEach(btn => {

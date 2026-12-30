@@ -2438,6 +2438,7 @@ function wirePolishInteractions() {
     'paid-plan-modal',
     'ai-key-modal',
     'context-modal',
+    'promo-video-modal',
     'feedback-modal',
     'share-modal',
     'simulator-modal',
@@ -2464,6 +2465,9 @@ function wirePolishInteractions() {
       MODAL_IDS.forEach((id) => {
         const el = document.getElementById(id);
         if (el && !el.classList.contains('hidden')) {
+          if (id === 'promo-video-modal') {
+            document.getElementById('promo-video-player')?.pause();
+          }
           el.classList.add('hidden');
           closedAny = true;
         }
