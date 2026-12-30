@@ -213,6 +213,7 @@ const MIME_TYPES = {
   ".ico": "image/x-icon",
   ".mp4": "video/mp4",
   ".webm": "video/webm",
+  ".pdf": "application/pdf",
 };
 
 const COMPRESSIBLE_EXTS = new Set([".html", ".css", ".js", ".json", ".svg"]);

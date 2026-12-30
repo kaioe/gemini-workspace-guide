@@ -1112,6 +1112,10 @@
             <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">Planos IA</span>
           </a>
+          <a id="owner-drive-kits-btn" href="https://drive.google.com/drive/folders/1ft3vtmFCi43llZMoeZxADPKZsnfrxE77" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 transition" title="Abrir pasta privada de Consulting Kits no Google Drive (apenas Owner)">
+            <i data-lucide="folder-lock" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Kits (Drive)</span>
+          </a>
           <button id="owner-export-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 transition" title="Export Registered Users CSV">
             <i data-lucide="download" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">CSV</span>
@@ -1236,6 +1240,10 @@
           </span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <a id="consulting-brochure-btn" href="/assets/consulting-brochure-pt.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-200 transition" title="Baixar brochura executiva em PDF">
+            <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+            <span id="consulting-brochure-label" class="hidden sm:inline">Brochura PDF</span>
+          </a>
           <button id="copy-consulting-link-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 transition" title="Copiar link dos planos">
             <i data-lucide="link-2" class="w-3.5 h-3.5"></i>
             <span id="copy-consulting-link-label" class="hidden sm:inline">Copiar Link</span>
@@ -4447,6 +4455,13 @@
       setTxt('consulting-back-label', isPt ? 'Voltar' : 'Back');
       setTxt('consulting-eyebrow', isPt ? 'Consultoria em IA · Kaio Andrade' : 'AI Advisory · Kaio Andrade');
       setTxt('copy-consulting-link-label', isPt ? 'Copiar Link' : 'Copy Link');
+      const brochureHref = isPt ? '/assets/consulting-brochure-pt.pdf' : '/assets/consulting-brochure-en.pdf';
+      const brochureBtn = document.getElementById('consulting-brochure-btn');
+      if (brochureBtn) {
+        brochureBtn.setAttribute('href', brochureHref);
+        brochureBtn.setAttribute('title', isPt ? 'Baixar brochura executiva em PDF' : 'Download Executive Brochure (PDF)');
+      }
+      setTxt('consulting-brochure-label', isPt ? 'Brochura PDF' : 'Brochure PDF');
 
       const body = document.getElementById('consulting-plans-body');
       if (!body) return;
@@ -4617,12 +4632,19 @@
           `).join('')}
         </div>
 
-        <div class="rounded-xl bg-[#0d111a]/70 border border-white/10 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-slate-400">
+        <div class="rounded-xl bg-[#0d111a]/70 border border-white/10 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[11.5px] text-slate-400">
           <span>${isPt ? 'Dúvida sobre qual plano faz mais sentido? Vamos conversar 15 minutos sem compromisso.' : 'Not sure which tier fits best? Book a free 15-minute discovery chat.'}</span>
-          <a href="https://kaioandrade.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-indigo-300 hover:text-indigo-200 shrink-0">
-            <span>kaioandrade.com</span>
-            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-          </a>
+          <div class="flex items-center gap-3 shrink-0">
+            <a href="${brochureHref}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-emerald-300 hover:text-emerald-200">
+              <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
+              <span>${isPt ? 'Baixar Brochura (PDF)' : 'Download Brochure (PDF)'}</span>
+            </a>
+            <span class="text-white/20">·</span>
+            <a href="https://kaioandrade.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-indigo-300 hover:text-indigo-200">
+              <span>kaioandrade.com</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
         </div>
       `;
       if (window.lucide) lucide.createIcons({ nodes: [body] });
