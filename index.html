@@ -356,11 +356,17 @@
         </div>
       </div>
       <div class="flex flex-col sm:items-end gap-2 shrink-0">
-        <a id="onb-adv-wa" href="https://wa.me/61426652622?text=Hi%20Kaio!%20I%27m%20using%20a%20paid%20Google%20plan%20with%20your%20Gemini%20Playbook%20and%20would%20love%20to%20discuss%20AI%20%26%20Automation%20consulting%20for%20my%20business." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold gemini-gradient active:scale-[0.98] transition whitespace-nowrap">
-          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
-          <span id="onb-adv-wa-label">Chat on WhatsApp</span>
-          <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="/consulting" data-open-consulting="1" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 transition whitespace-nowrap">
+            <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+            <span data-i18n="viewPlans">View Plans</span>
+          </a>
+          <a id="onb-adv-wa" href="https://wa.me/61426652622?text=Hi%20Kaio!%20I%27m%20using%20a%20paid%20Google%20plan%20with%20your%20Gemini%20Playbook%20and%20would%20love%20to%20discuss%20AI%20%26%20Automation%20consulting%20for%20my%20business." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold gemini-gradient active:scale-[0.98] transition whitespace-nowrap">
+            <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+            <span id="onb-adv-wa-label">Chat on WhatsApp</span>
+            <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
         <a id="onb-adv-site" href="https://kaioandrade.com" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-1 text-[11px] font-medium text-indigo-300 hover:text-indigo-200 transition whitespace-nowrap">
           <span id="onb-adv-site-label">Visit kaioandrade.com</span>
           <i data-lucide="arrow-up-right" class="w-3 h-3"></i>
@@ -387,6 +393,8 @@
         <span id="advisory-footer-byline">Curated by <strong class="text-slate-200 font-medium">Kaio Andrade</strong> · AI &amp; Automation Advisory</span>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-3.5">
+        <a href="/consulting" data-open-consulting="1" class="text-amber-300 hover:text-amber-200 font-medium transition" data-i18n="consultingPlansLink">Consulting Plans</a>
+        <span class="text-slate-600">·</span>
         <a href="/privacy" data-open-legal="privacy" class="hover:text-white transition" data-i18n="legalPrivacyLink">Privacy Policy</a>
         <span class="text-slate-600">·</span>
         <a href="/terms" data-open-legal="terms" class="hover:text-white transition" data-i18n="legalTermsLink">Terms of Use</a>
@@ -541,7 +549,11 @@
             From custom Google Workspace agents to end-to-end operational workflows — designed and implemented 1-on-1 for leaders and teams.
           </p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="/consulting" data-open-consulting="1" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/35 text-amber-200 transition">
+            <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+            <span data-i18n="viewPlans">View Plans</span>
+          </a>
           <a id="advisory-card-wa" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-semibold gemini-gradient active:scale-[0.98] transition">
             <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
             <span id="advisory-wa-label">WhatsApp</span>
@@ -1257,6 +1269,34 @@
     </div>
   </div>
 
+  <!-- AUTO-PILOT PACK CONFIRMATION MODAL -->
+  <div id="autopack-confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4">
+    <div class="glass-strong w-full max-w-md rounded-2xl shadow-2xl border border-emerald-400/35 overflow-hidden fade-in">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-2 bg-[#0f1523]">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center text-emerald-300 shrink-0">
+            <i data-lucide="zap" class="w-4 h-4"></i>
+          </div>
+          <h3 id="autopack-confirm-title" class="font-editorial text-lg font-semibold text-white truncate">Adicionar Pacote Automático?</h3>
+        </div>
+        <button id="autopack-confirm-close-x" type="button" class="p-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-300 transition" aria-label="Close">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs sm:text-[13px] text-slate-300 leading-relaxed">
+        <p id="autopack-confirm-desc"></p>
+        <div id="autopack-confirm-note" class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 px-3.5 py-2.5 text-[11.5px] text-emerald-200/95"></div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-white/10 bg-[#0d111a]/80 flex items-center justify-end gap-2">
+        <button id="autopack-confirm-cancel-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-800/90 hover:bg-slate-700 border border-white/10 text-slate-200 transition">Cancelar</button>
+        <button id="autopack-confirm-ok-btn" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 active:scale-[0.98] transition">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          <span id="autopack-confirm-ok-label">Confirmar e Adicionar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- GLOBAL PROFILE CONTEXT MODAL -->
   <div id="context-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/80 backdrop-blur-sm p-0 sm:p-4">
     <div class="glass-strong w-full max-w-md rounded-t-2xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl border-white/10 fade-in space-y-4">
@@ -1445,6 +1485,8 @@
         hoursSavedShort: h => `~${h}h/wk`,
         customPromptTag: 'Custom',
         addAutoPack: '+ Auto-Pilot Pack',
+        viewPlans: 'View Plans',
+        consultingPlansLink: 'Consulting Plans',
         toastAutoPackAdded: n => `Added ${n} Auto-Pilot workflows to My Stack!`,
         turnedOnCount: (d, t) => `${d}/${t} turned on`,
         compatFree: 'Free Account',
@@ -1609,6 +1651,8 @@
         hoursSavedShort: h => `~${h}h/sem`,
         customPromptTag: 'Personalizado',
         addAutoPack: '+ Pacote Automático',
+        viewPlans: 'Ver Planos',
+        consultingPlansLink: 'Planos de Consultoria',
         toastAutoPackAdded: n => `${n} fluxos do Piloto Automático salvos!`,
         turnedOnCount: (d, t) => `${d}/${t} ativados`,
         compatFree: 'Conta Gratuita',
@@ -3270,6 +3314,22 @@
           renderUseCases();
         });
 
+        const autoPackModal = document.getElementById('autopack-confirm-modal');
+        const closeAutoPackModal = () => autoPackModal?.classList.add('hidden');
+        document.getElementById('autopack-confirm-cancel-btn')?.addEventListener('click', closeAutoPackModal);
+        document.getElementById('autopack-confirm-close-x')?.addEventListener('click', closeAutoPackModal);
+        autoPackModal?.addEventListener('click', e => {
+          if (e.target.id === 'autopack-confirm-modal') closeAutoPackModal();
+        });
+        document.getElementById('autopack-confirm-ok-btn')?.addEventListener('click', () => {
+          const autos = getCurrentWorkflows().filter(w => w.mode === 'auto');
+          autos.forEach(w => { state.savedStack[w.id] = true; });
+          saveState();
+          renderUseCases();
+          closeAutoPackModal();
+          showToast(t('toastAutoPackAdded')(autos.length));
+        });
+
         document.getElementById('add-autopack-btn').addEventListener('click', () => {
           if (state.professionId === MY_COLLECTION_ID) {
             state.creatingCollectionPrompt = !state.creatingCollectionPrompt;
@@ -3280,10 +3340,29 @@
             return;
           }
           const autos = getCurrentWorkflows().filter(w => w.mode === 'auto');
-          autos.forEach(w => { state.savedStack[w.id] = true; });
-          saveState();
-          renderUseCases();
-          showToast(t('toastAutoPackAdded')(autos.length));
+          const isPt = state.lang === 'pt';
+          const prof = PROFESSIONS.find(p => p.id === state.professionId);
+          const profName = prof ? (isPt ? (prof.namePt || prof.name) : prof.name) : (state.customRole || (isPt ? 'esta área' : 'this profession'));
+          const titleEl = document.getElementById('autopack-confirm-title');
+          const descEl = document.getElementById('autopack-confirm-desc');
+          const noteEl = document.getElementById('autopack-confirm-note');
+          const cancelBtn = document.getElementById('autopack-confirm-cancel-btn');
+          const okLabel = document.getElementById('autopack-confirm-ok-label');
+          if (titleEl) titleEl.textContent = isPt ? 'Adicionar Pacote Automático?' : 'Add Auto-Pilot Pack?';
+          if (descEl) {
+            descEl.textContent = isPt
+              ? `Esta ação vai adicionar automaticamente todos os ${autos.length} fluxos de Piloto Automático de "${profName}" à sua Coleção / Pacote Pessoal para você copiar, exportar ou gerenciar em um só lugar.`
+              : `This action will automatically add all ${autos.length} Auto-Pilot workflows from "${profName}" to your Personal Stack so you can copy, export, or manage them in one place.`;
+          }
+          if (noteEl) {
+            noteEl.textContent = isPt
+              ? 'Seus prompts e fluxos salvos anteriormente não serão apagados nem substituídos.'
+              : 'Your previously saved prompts and workflows will not be deleted or overwritten.';
+          }
+          if (cancelBtn) cancelBtn.textContent = isPt ? 'Cancelar' : 'Cancel';
+          if (okLabel) okLabel.textContent = isPt ? `Confirmar (+${autos.length})` : `Confirm (+${autos.length})`;
+          autoPackModal?.classList.remove('hidden');
+          if (window.lucide && autoPackModal) lucide.createIcons({ nodes: [autoPackModal] });
         });
         document.getElementById('clear-stats-btn').addEventListener('click', () => {
           state.localStats = { roles: {}, copies: 0, launches: 0, sims: 0 };
@@ -4471,8 +4550,10 @@
         {
           badge: 'Entrada · Acessível',
           name: 'Diagnóstico & Setup Rápido',
-          price: 'AU$ 490',
-          priceNote: 'ou R$ 1.500 · pagamento único',
+          originalPrice: 'R$ 1.800',
+          discountBadge: '-30% OFF',
+          price: 'R$ 1.260',
+          priceNote: 'pagamento único · entrega em até 48h úteis',
           desc: 'Ideal para autônomos, consultores e pequenos negócios que querem sair do zero e economizar horas já nesta semana.',
           featured: false,
           items: [
@@ -4483,30 +4564,34 @@
             '7 dias de suporte direto via WhatsApp após entrega',
           ],
           cta: 'Quero o Plano Essencial',
-          waMsg: 'Olá Kaio! Tenho interesse no plano de consultoria "Diagnóstico & Setup Rápido" (AU$ 490 / R$ 1.500). Podemos agendar uma conversa?',
+          waMsg: 'Olá Kaio! Tenho interesse no plano de consultoria "Diagnóstico & Setup Rápido" (R$ 1.260 com 30% OFF). Podemos agendar uma conversa?',
         },
         {
           badge: 'Mais Popular · Melhor ROI',
           name: 'Sprint de Automação de Equipe',
-          price: 'AU$ 1.850',
-          priceNote: 'ou R$ 5.500 · sprint de 2 semanas',
+          originalPrice: 'R$ 6.800',
+          discountBadge: '-30% OFF',
+          price: 'R$ 4.760',
+          priceNote: 'sprint estruturado de 2 semanas',
           desc: 'Para PMEs e times (3–25 pessoas) prontos para eliminar trabalho manual repetitivo e economizar 10 a 20h/semana.',
           featured: true,
           items: [
             'Mapeamento completo de processos (Gmail, Drive, Agenda, CRM)',
-            'Implantação de 2–3 automações ponta a ponta (Gemini, Apps Script / Make / n8n)',
-            'Treinamento prático ao vivo para toda a equipe',
-            'Biblioteca corporativa de prompts + regras de segurança',
+            'Implantação de 5–8 automações ponta a ponta (Gemini, Apps Script / Make / n8n)',
+            'Workshop prático ao vivo de 90 min para toda a equipe',
+            'Biblioteca corporativa de prompts + Política de Uso Seguro de IA',
             '30 dias de acompanhamento e ajustes prioritários via WhatsApp',
           ],
           cta: 'Agendar Sprint de Equipe',
-          waMsg: 'Olá Kaio! Tenho interesse no plano "Sprint de Automação de Equipe" (AU$ 1.850 / R$ 5.500). Gostaria de alinhar os detalhes para minha empresa.',
+          waMsg: 'Olá Kaio! Tenho interesse no plano "Sprint de Automação de Equipe" (R$ 4.760 com 30% OFF). Gostaria de alinhar os detalhes para minha empresa.',
         },
         {
           badge: 'Alto Impacto · Sob Medida',
           name: 'Parceiro de IA & Agentes Exclusivos',
-          price: 'AU$ 4.500/mês',
-          priceNote: 'ou a partir de R$ 12.000 · projeto / retainer',
+          originalPrice: 'R$ 16.560',
+          discountBadge: '-30% OFF',
+          price: 'R$ 11.590/mês',
+          priceNote: 'ciclo inicial de 90 dias · projeto ou retainer',
           desc: 'Para empresas em escala que precisam de agentes de IA proprietários, apps internos e liderança técnica dedicada.',
           featured: false,
           items: [
@@ -4517,7 +4602,7 @@
             'Canal VIP direto com Kaio Andrade para evolução contínua',
           ],
           cta: 'Solicitar Proposta Executiva',
-          waMsg: 'Olá Kaio! Gostaria de conversar sobre o plano "Parceiro de IA & Agentes Exclusivos" (Executive / Enterprise) para minha empresa.',
+          waMsg: 'Olá Kaio! Gostaria de conversar sobre o plano "Parceiro de IA & Agentes Exclusivos" (R$ 11.590/mês com 30% OFF) para minha empresa.',
         },
       ] : [
         {
@@ -4602,7 +4687,13 @@
                 </div>
                 <div>
                   <h4 class="font-editorial text-xl sm:text-2xl font-semibold text-white leading-snug">${tier.name}</h4>
-                  <div class="mt-2 flex items-baseline gap-2">
+                  ${tier.originalPrice ? `
+                    <div class="mt-2 flex items-center gap-2">
+                      <span class="text-xs text-slate-400 line-through">${tier.originalPrice}</span>
+                      <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">${tier.discountBadge || '-30% OFF'}</span>
+                    </div>
+                  ` : ''}
+                  <div class="${tier.originalPrice ? 'mt-0.5' : 'mt-2'} flex items-baseline gap-2">
                     <span class="text-2xl sm:text-3xl font-bold text-amber-200">${tier.price}</span>
                   </div>
                   <div class="text-[11px] text-slate-400 mt-0.5">${tier.priceNote}</div>
