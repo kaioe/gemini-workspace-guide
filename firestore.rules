@@ -366,6 +366,37 @@ service cloud.firestore {
         && areImmutableFieldsUnchanged(['uid', 'firstSeenAt']);
     }
 
+    function isValidOptionalHttpsUrl(data, field) {
+      return !(field in data)
+        || (data[field] is string
+          && data[field].size() <= 500
+          && (data[field] == '' || data[field].matches('^https://.*')));
+    }
+
+    function isValidConsultingLinks(data) {
+      return hasRequiredFields(data, ['updatedAt'])
+        && hasOnlyAllowedFields(data, [
+          'bookingUrl',
+          'stripeTier1Url',
+          'stripeTier2Url',
+          'stripeTier3Url',
+          'updatedAt'
+        ])
+        && isValidOptionalHttpsUrl(data, 'bookingUrl')
+        && isValidOptionalHttpsUrl(data, 'stripeTier1Url')
+        && isValidOptionalHttpsUrl(data, 'stripeTier2Url')
+        && isValidOptionalHttpsUrl(data, 'stripeTier3Url')
+        && data.updatedAt is timestamp;
+    }
+
+    match /appConfig/consultingLinks {
+      // Intentional public get for non-PII booking & payment links rendered on /consulting and /planos; admin-only writes.
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if isAdmin() && isValidConsultingLinks(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

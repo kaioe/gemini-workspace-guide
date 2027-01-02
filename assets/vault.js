@@ -2678,6 +2678,61 @@ window.__aiResearchApi = {
   },
 };
 
+// Publicly readable, Owner-editable Booking & Payment Links (appConfig/consultingLinks)
+let cachedConsultingLinks = { bookingUrl: '', stripeTier1Url: '', stripeTier2Url: '', stripeTier3Url: '' };
+window.__consultingLinks = cachedConsultingLinks;
+
+function sanitizeHttpsUrl(val) {
+  const s = String(val || '').trim().slice(0, 500);
+  if (!s) return '';
+  if (!/^https:\/\//i.test(s)) throw new Error('Links must start with https://');
+  return s;
+}
+
+async function loadConsultingLinks() {
+  try {
+    const snap = await getDoc(doc(db, 'appConfig', 'consultingLinks'));
+    if (snap.exists()) {
+      const d = snap.data() || {};
+      cachedConsultingLinks = {
+        bookingUrl: typeof d.bookingUrl === 'string' && /^https:\/\//i.test(d.bookingUrl) ? d.bookingUrl : '',
+        stripeTier1Url: typeof d.stripeTier1Url === 'string' && /^https:\/\//i.test(d.stripeTier1Url) ? d.stripeTier1Url : '',
+        stripeTier2Url: typeof d.stripeTier2Url === 'string' && /^https:\/\//i.test(d.stripeTier2Url) ? d.stripeTier2Url : '',
+        stripeTier3Url: typeof d.stripeTier3Url === 'string' && /^https:\/\//i.test(d.stripeTier3Url) ? d.stripeTier3Url : '',
+      };
+      window.__consultingLinks = cachedConsultingLinks;
+      if (typeof window.renderConsultingPlans === 'function') window.renderConsultingPlans();
+    }
+  } catch (err) {
+    console.warn('Could not load consulting links:', err?.message || err);
+  }
+  return cachedConsultingLinks;
+}
+
+async function saveConsultingLinks(input) {
+  if (!isOwnerUser(currentUser)) throw new Error('Owner authentication required');
+  const payload = {
+    bookingUrl: sanitizeHttpsUrl(input?.bookingUrl),
+    stripeTier1Url: sanitizeHttpsUrl(input?.stripeTier1Url),
+    stripeTier2Url: sanitizeHttpsUrl(input?.stripeTier2Url),
+    stripeTier3Url: sanitizeHttpsUrl(input?.stripeTier3Url),
+    updatedAt: serverTimestamp(),
+  };
+  await setDoc(doc(db, 'appConfig', 'consultingLinks'), payload);
+  cachedConsultingLinks = {
+    bookingUrl: payload.bookingUrl,
+    stripeTier1Url: payload.stripeTier1Url,
+    stripeTier2Url: payload.stripeTier2Url,
+    stripeTier3Url: payload.stripeTier3Url,
+  };
+  window.__consultingLinks = cachedConsultingLinks;
+  if (typeof window.renderConsultingPlans === 'function') window.renderConsultingPlans();
+  return cachedConsultingLinks;
+}
+
+// Preload consulting links in background for /consulting & /planos
+loadConsultingLinks();
+
 // Expose Vault API for My Collection virtual profession view
 window.__vaultApi = {
   isSignedIn: () => Boolean(currentUser),
@@ -2685,6 +2740,9 @@ window.__vaultApi = {
   createPrompt: (opts) => createCloudPrompt(opts),
   updatePrompt: (docId, updates) => updateCloudPrompt(docId, updates),
   deletePrompt: (docId) => deleteCloudPrompt(docId),
+  getConsultingLinks: () => cachedConsultingLinks,
+  loadConsultingLinks,
+  saveConsultingLinks,
   extractTemplateVars,
   substituteTemplateVars: (text, vals) => {
     const map = vals || {};

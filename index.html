@@ -1267,6 +1267,43 @@
             <button type="button" data-ads-filter="assets" class="owner-ads-filter px-2.5 py-1 rounded-full text-[11px] font-medium bg-white/5 text-slate-300 border border-white/10 hover:text-white transition">Assets &amp; Modals</button>
           </div>
         </div>
+
+        <!-- Live Booking & Payment Links Config (Firestore-backed, zero redeploy) -->
+        <div id="owner-links-config-card" class="rounded-xl bg-[#0d111a]/85 border border-amber-400/30 p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="inline-flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-300">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+                <span>Live Conversion Links · No Redeploy Needed</span>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-0.5">Paste your Google Calendar / Calendly booking URL and optional Stripe Payment Links. Changes go live immediately on <code class="text-slate-200">/consulting</code> &amp; <code class="text-slate-200">/planos</code>.</p>
+            </div>
+            <button id="owner-links-save-btn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold gemini-gradient text-white active:scale-[0.98] transition shrink-0">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span id="owner-links-save-label">Save Live Links</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <label class="space-y-1">
+              <span class="text-[11px] font-medium text-slate-300">15-Min Fit Call Booking URL (Calendar / Calendly)</span>
+              <input id="owner-cfg-booking" type="url" placeholder="https://calendar.app.google/..." class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/60" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[11px] font-medium text-slate-300">Tier 01 Stripe Payment Link (Quick-Start)</span>
+              <input id="owner-cfg-stripe1" type="url" placeholder="https://buy.stripe.com/..." class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/60" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[11px] font-medium text-slate-300">Tier 02 Stripe Payment Link (Growth Sprint)</span>
+              <input id="owner-cfg-stripe2" type="url" placeholder="https://buy.stripe.com/..." class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/60" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[11px] font-medium text-slate-300">Tier 03 Stripe Payment Link (Executive Partner)</span>
+              <input id="owner-cfg-stripe3" type="url" placeholder="https://buy.stripe.com/..." class="w-full px-3 py-2 rounded-xl bg-slate-950/80 border border-white/10 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-400/60" />
+            </label>
+          </div>
+          <div id="owner-links-status" class="hidden text-[11px]"></div>
+        </div>
+
         <div id="owner-ads-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
       </div>
       </div>
@@ -4741,7 +4778,7 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
-          ${tiers.map((tier) => `
+          ${tiers.map((tier, idx) => `
             <div class="rounded-2xl p-5 flex flex-col justify-between transition ${
               tier.featured
                 ? 'bg-gradient-to-b from-amber-500/[0.12] to-[#0d111a]/90 border-2 border-amber-400/55 shadow-xl shadow-amber-950/30'
@@ -4778,7 +4815,18 @@
                   `).join('')}
                 </ul>
               </div>
-              <div class="pt-5 mt-5 border-t border-white/10">
+              <div class="pt-5 mt-5 border-t border-white/10 space-y-2">
+                ${(() => {
+                  const links = window.__consultingLinks || {};
+                  const stripeUrl = idx === 0 ? links.stripeTier1Url : idx === 1 ? links.stripeTier2Url : links.stripeTier3Url;
+                  return stripeUrl ? `
+                    <a href="${escapeHtml(stripeUrl)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/45 text-emerald-200 transition active:scale-[0.98]">
+                      <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+                      <span>${isPt ? 'Pagar Online (Stripe)' : 'Pay Online (Stripe)'}</span>
+                      <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                    </a>
+                  ` : '';
+                })()}
                 <a href="${waBase}${encodeURIComponent(tier.waMsg)}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl text-xs font-semibold transition active:scale-[0.98] ${
                   tier.featured
                     ? 'gemini-gradient text-white'
@@ -4795,7 +4843,13 @@
 
         <div class="rounded-xl bg-[#0d111a]/70 border border-white/10 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-[11.5px] text-slate-400">
           <span>${isPt ? 'Dúvida sobre qual plano faz mais sentido? Vamos conversar 15 minutos sem compromisso.' : 'Not sure which tier fits best? Book a free 15-minute discovery chat.'}</span>
-          <div class="flex items-center gap-3 shrink-0">
+          <div class="flex flex-wrap items-center justify-center gap-3 shrink-0">
+            ${(window.__consultingLinks && window.__consultingLinks.bookingUrl) ? `
+              <a href="${escapeHtml(window.__consultingLinks.bookingUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg font-semibold bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 transition">
+                <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i>
+                <span>${isPt ? 'Agendar Call (15 min)' : 'Book 15-Min Call'}</span>
+              </a>
+            ` : ''}
             <a href="${brochureHref}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-emerald-300 hover:text-emerald-200">
               <i data-lucide="file-down" class="w-3.5 h-3.5"></i>
               <span>${isPt ? 'Baixar Brochura (PDF)' : 'Download Brochure (PDF)'}</span>
@@ -4810,6 +4864,7 @@
       `;
       if (window.lucide) lucide.createIcons({ nodes: [body] });
     }
+    window.renderConsultingPlans = renderConsultingPlans;
 
     function openConsultingModal() {
       renderConsultingPlans();
@@ -5109,6 +5164,16 @@
       if (window.lucide) lucide.createIcons({ nodes: [grid] });
     }
 
+    async function populateOwnerLinksForm() {
+      const api = window.__vaultApi;
+      const links = api && api.loadConsultingLinks ? await api.loadConsultingLinks() : (window.__consultingLinks || {});
+      const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+      setVal('owner-cfg-booking', links.bookingUrl);
+      setVal('owner-cfg-stripe1', links.stripeTier1Url);
+      setVal('owner-cfg-stripe2', links.stripeTier2Url);
+      setVal('owner-cfg-stripe3', links.stripeTier3Url);
+    }
+
     function switchOwnerSubtab(tab) {
       const isAds = tab === 'ads';
       document.getElementById('owner-panel-analytics')?.classList.toggle('hidden', isAds);
@@ -5127,7 +5192,10 @@
           ? 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/40 transition'
           : 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white border border-transparent transition';
       }
-      if (isAds) renderOwnerPromoCards(_ownerAdsFilter);
+      if (isAds) {
+        renderOwnerPromoCards(_ownerAdsFilter);
+        populateOwnerLinksForm();
+      }
     }
 
     // =========================================================================
@@ -5143,6 +5211,38 @@
       });
       document.querySelectorAll('.owner-ads-filter').forEach(btn => {
         btn.addEventListener('click', () => renderOwnerPromoCards(btn.dataset.adsFilter));
+      });
+      document.getElementById('owner-links-save-btn')?.addEventListener('click', async () => {
+        const statusEl = document.getElementById('owner-links-status');
+        const btn = document.getElementById('owner-links-save-btn');
+        const lbl = document.getElementById('owner-links-save-label');
+        const api = window.__vaultApi;
+        if (!api || !api.saveConsultingLinks) return;
+        try {
+          if (btn) btn.disabled = true;
+          if (lbl) lbl.textContent = state.lang === 'pt' ? 'Salvando…' : 'Saving…';
+          await api.saveConsultingLinks({
+            bookingUrl: document.getElementById('owner-cfg-booking')?.value || '',
+            stripeTier1Url: document.getElementById('owner-cfg-stripe1')?.value || '',
+            stripeTier2Url: document.getElementById('owner-cfg-stripe2')?.value || '',
+            stripeTier3Url: document.getElementById('owner-cfg-stripe3')?.value || '',
+          });
+          if (statusEl) {
+            statusEl.className = 'text-[11px] text-emerald-300';
+            statusEl.textContent = state.lang === 'pt'
+              ? 'Salvo! Links já ativos em /consulting e /planos (sem precisar de redeploy).'
+              : 'Saved! Links are now live immediately on /consulting & /planos.';
+          }
+          showToast(state.lang === 'pt' ? 'Links de agendamento e pagamento salvos!' : 'Booking & payment links saved!');
+        } catch (err) {
+          if (statusEl) {
+            statusEl.className = 'text-[11px] text-rose-300';
+            statusEl.textContent = err?.message || 'Could not save links.';
+          }
+        } finally {
+          if (btn) btn.disabled = false;
+          if (lbl) lbl.textContent = state.lang === 'pt' ? 'Salvar Links' : 'Save Live Links';
+        }
       });
 
       document.querySelectorAll('[data-open-consulting]').forEach(el => {

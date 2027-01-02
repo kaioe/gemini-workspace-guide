@@ -1,7 +1,7 @@
 # Proposta Executiva & Statement of Work (SOW)
 **Programa:** Parceiro de IA & Agentes Exclusivos (Fractional AI Partner)  
 **Cliente:** [NOME DA EMPRESA] · **Consultor:** Kaio Andrade (`kaioandrade.com` · `+61 426 652 622`)  
-**Investimento:** `AU$ 4.500/mês` *(ou escopo fechado a partir de `R$ 12.000`)* · **Ciclo Inicial:** 90 dias
+**Investimento:** `R$ 11.590/mês` *(de R$ 16.560 · -30% OFF · projeto ou retainer)* · **Ciclo Inicial:** 90 dias
 
 ---
 

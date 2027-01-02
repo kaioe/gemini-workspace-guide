@@ -1,5 +1,5 @@
 # Mapa de Processos & Calculadora de ROI — Sprint de Equipe
-**Plano:** Sprint de Automação de Equipe (`AU$ 1.850` / `R$ 5.500` · 2 semanas)  
+**Plano:** Sprint de Automação de Equipe (`R$ 4.760` · *de R$ 6.800 · -30% OFF* · 2 semanas)  
 **Consultor:** Kaio Andrade (`kaioandrade.com`)
 
 ---

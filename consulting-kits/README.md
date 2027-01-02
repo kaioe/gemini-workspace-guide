@@ -5,7 +5,7 @@ Biblioteca operacional completa para entregar os **3 planos de consultoria** pub
 ---
 
 ## Escada de Valor (Jornada do Cliente)
-`App Gratuito (Lead Magnet)` → **Plano 1 (`AU$ 490` / `R$ 1.500`)** → **Plano 2 (`AU$ 1.850` / `R$ 5.500`)** → **Plano 3 (`AU$ 4.500/mês` / `R$ 12.000+`)**
+`App Gratuito (Lead Magnet)` → **Plano 1 (`R$ 1.260` · -30% OFF / `AU$ 490`)** → **Plano 2 (`R$ 4.760` · -30% OFF / `AU$ 1.850`)** → **Plano 3 (`R$ 11.590/mês` · -30% OFF / `AU$ 4.500/mês`)**
 
 ---
 

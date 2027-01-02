@@ -1,5 +1,5 @@
 # Roteiro da Sessão de Diagnóstico — 60 Minutos
-**Plano:** Diagnóstico & Setup Rápido (`AU$ 490` / `R$ 1.500`)  
+**Plano:** Diagnóstico & Setup Rápido (`R$ 1.260` · *de R$ 1.800 · -30% OFF*)  
 **Consultor:** Kaio Andrade (`kaioandrade.com`)
 
 ---
